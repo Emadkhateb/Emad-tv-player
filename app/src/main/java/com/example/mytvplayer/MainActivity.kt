@@ -261,7 +261,8 @@ class MainActivity : AppCompatActivity() {
         setPadding(dp(12), dp(7), dp(12), dp(7))
         layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { setMargins(dp(6), 0, 0, 0) }        setOnClickListener { onClick() }
+        ).apply { setMargins(dp(6), 0, 0, 0) }    
+        setOnClickListener { onClick() }
     }
 
     private fun card(title: String, onClick: () -> Unit): TextView = TextView(this).apply {
