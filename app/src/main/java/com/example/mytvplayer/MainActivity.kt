@@ -360,7 +360,7 @@ class MainActivity : AppCompatActivity() {
         ).apply { setMargins(dp(7), dp(4), dp(7), dp(4)) }
         setOnClickListener { onClick() }
     }
-
+}
     private fun bg(normalHex: String, focusHex: String, radiusDp: Int): StateListDrawable {
         val f = GradientDrawable().apply {
             cornerRadius = dp(radiusDp).toFloat()
