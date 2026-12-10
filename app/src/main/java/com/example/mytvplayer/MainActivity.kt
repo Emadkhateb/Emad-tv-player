@@ -277,13 +277,35 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 runOnUiThread {
-                    channels = list.take(500)
+                channels=balancePlaylist(list)
+
                     statusView.text = "تم تحميل ${channels.size} قناة"
                 }
             } catch (e: Exception) {
                 runOnUiThread { statusView.text = "فشل: ${e.message}" }
             }
         }
+    private fun balancePlaylist(all: List<ChannelItem>): List<ChannelItem> {
+        val seriesRegex = Regex("(?i)S\\d{1,2}[\\s._-]*E\\d{1,3}")
+        val movies = ArrayList<ChannelItem>()
+        val series = ArrayList<ChannelItem>()
+        val live = ArrayList<ChannelItem>()
+
+        for (item in all) {
+            val u = item.url.lowercase()
+            val g = item.group.lowercase()
+            when {
+                u.contains("/series/") || g.contains("series") || g.contains("مسلسل") || seriesRegex.containsMatchIn(item.name) ->
+                    if (series.size < 400) series.add(item)
+                u.contains("/movie/") || g.contains("movie") || g.contains("vod") || g.contains("أفلام") || g.contains("افلام") ->
+                    if (movies.size < 400) movies.add(item)
+                else ->
+                    if (live.size < 400) live.add(item)
+            }
+            if (live.size >= 400 && movies.size >= 400 && series.size >= 400) break
+        }
+        return live + movies + series
+    }
     }
 
     private fun readGroup(line: String): String {
