@@ -285,6 +285,8 @@ class MainActivity : AppCompatActivity() {
                 runOnUiThread { statusView.text = "فشل: ${e.message}" }
             }
         }
+        }
+    
     private fun balancePlaylist(all: List<ChannelItem>): List<ChannelItem> {
         val seriesRegex = Regex("(?i)S\\d{1,2}[\\s._-]*E\\d{1,3}")
         val movies = ArrayList<ChannelItem>()
