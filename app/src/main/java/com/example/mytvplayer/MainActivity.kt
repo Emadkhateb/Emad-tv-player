@@ -261,4 +261,42 @@ class MainActivity : AppCompatActivity() {
         setPadding(dp(12), dp(7), dp(12), dp(7))
         layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { setMargins(dp(6), 0, 0, 0) }
+        ).apply { setMargins(dp(6), 0, 0, 0) }        setOnClickListener { onClick() }
+    }
+
+    private fun card(title: String, onClick: () -> Unit): TextView = TextView(this).apply {
+        text = title
+        textSize = 16f
+        maxLines = 1
+        gravity = Gravity.CENTER
+        setTypeface(null, Typeface.BOLD)
+        setTextColor(Color.WHITE)
+        isFocusable = true
+        isClickable = true
+        background = bg("#1D4E89", "#0284C7", 18)
+        layoutParams = LinearLayout.LayoutParams(
+            0, LinearLayout.LayoutParams.MATCH_PARENT, 1f
+        ).apply { setMargins(dp(7), dp(4), dp(7), dp(4)) }
+        setOnClickListener { onClick() }
+    }
+
+    private fun bg(normalHex: String, focusHex: String, radiusDp: Int): StateListDrawable {
+        val f = GradientDrawable().apply {
+            cornerRadius = dp(radiusDp).toFloat()
+            setColor(Color.parseColor(focusHex))
+            setStroke(dp(2), Color.parseColor("#38BDF8"))
+        }
+        val n = GradientDrawable().apply {
+            cornerRadius = dp(radiusDp).toFloat()
+            setColor(Color.parseColor(normalHex))
+            setStroke(dp(1), Color.parseColor("#2B4162"))
+        }
+        return StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_focused), f)
+            addState(intArrayOf(), n)
+        }
+    }
+
+    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+}
+
