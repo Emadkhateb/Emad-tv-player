@@ -306,7 +306,6 @@ class MainActivity : AppCompatActivity() {
         }
         return live + movies + series
     }
-
     private fun readGroup(line: String): String {
         val marker = "group-title=" + '"'
         val start = line.indexOf(marker, ignoreCase = true)
@@ -380,4 +379,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 }
+
+    
 
