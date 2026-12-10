@@ -12,10 +12,17 @@ import android.text.InputType
 import android.view.Gravity
 import android.view.View
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
@@ -25,6 +32,10 @@ data class ChannelItem(val name: String, val url: String)
 
 class MainActivity : AppCompatActivity() {
     private lateinit var statusView: TextView
+    private lateinit var homeView: LinearLayout
+    private lateinit var playerBox: FrameLayout
+    private lateinit var playerView: PlayerView
+    private var player: ExoPlayer? = null
     private var channels: List<ChannelItem> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,7 +52,7 @@ class MainActivity : AppCompatActivity() {
                 prefs.edit().putString("device_key", it).apply()
             }
 
-        val root = LinearLayout(this).apply {
+        homeView = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_LTR
             background = GradientDrawable(
@@ -70,7 +81,7 @@ class MainActivity : AppCompatActivity() {
         topBar.addView(pill("الإعدادات") {
             Toast.makeText(this, "القنوات: ${channels.size}", Toast.LENGTH_SHORT).show()
         })
-        root.addView(topBar)
+        homeView.addView(topBar)
 
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -81,7 +92,7 @@ class MainActivity : AppCompatActivity() {
         listOf("البث المباشر", "الأفلام", "المسلسلات", "متابعة").forEach { title ->
             row.addView(card(title) { showChannels(title) })
         }
-        root.addView(row)
+        homeView.addView(row)
 
         val bottom = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -105,11 +116,71 @@ class MainActivity : AppCompatActivity() {
             textSize = 12f
             setTextColor(Color.WHITE)
         })
-        root.addView(bottom)
-        setContentView(root)
+        homeView.addView(bottom)
+
+        playerView = PlayerView(this)
+        playerBox = FrameLayout(this).apply {
+            setBackgroundColor(Color.BLACK)
+            visibility = View.GONE
+            addView(playerView)
+        }
+
+        val container = FrameLayout(this).apply {
+            addView(homeView)
+            addView(playerBox)
+        }
+        setContentView(container)
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (playerBox.visibility == View.VISIBLE) {
+                    closePlayer()
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
 
         val saved = prefs.getString("m3u_url", "").orEmpty()
         if (saved.isNotBlank()) loadM3u(saved)
+    }
+
+    private fun playChannel(item: ChannelItem) {
+        homeView.visibility = View.GONE
+        playerBox.visibility = View.VISIBLE
+        if (player == null) {
+            player = ExoPlayer.Builder(this).build().also { exo ->
+                exo.addListener(object : Player.Listener {
+                    override fun onPlayerError(error: PlaybackException) {
+                        Toast.makeText(
+                            this@MainActivity,
+                            "تعذر التشغيل: ${error.errorCodeName}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                })
+                playerView.player = exo
+            }
+        }
+        player?.apply {
+            setMediaItem(MediaItem.fromUri(item.url))
+            prepare()
+            playWhenReady = true
+        }
+    }
+
+    private fun closePlayer() {
+        player?.stop()
+        playerBox.visibility = View.GONE
+        homeView.visibility = View.VISIBLE
+    }
+
+    override fun onStop() {
+        super.onStop()
+        player?.release()
+        player = null
+        playerView.player = null
     }
 
     private fun openUrlDialog(prefs: android.content.SharedPreferences) {
@@ -173,7 +244,7 @@ class MainActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle("$section (${channels.size})")
             .setItems(shown.map { it.name }.toTypedArray()) { _, i ->
-                Toast.makeText(this, shown[i].name, Toast.LENGTH_SHORT).show()
+                playChannel(shown[i])
             }
             .setNegativeButton("إغلاق", null)
             .show()
@@ -191,41 +262,3 @@ class MainActivity : AppCompatActivity() {
         layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { setMargins(dp(6), 0, 0, 0) }
-        setOnClickListener { onClick() }
-    }
-
-    private fun card(title: String, onClick: () -> Unit): TextView = TextView(this).apply {
-        text = title
-        textSize = 16f
-        maxLines = 1
-        gravity = Gravity.CENTER
-        setTypeface(null, Typeface.BOLD)
-        setTextColor(Color.WHITE)
-        isFocusable = true
-        isClickable = true
-        background = bg("#1D4E89", "#0284C7", 18)
-        layoutParams = LinearLayout.LayoutParams(
-            0, LinearLayout.LayoutParams.MATCH_PARENT, 1f
-        ).apply { setMargins(dp(7), dp(4), dp(7), dp(4)) }
-        setOnClickListener { onClick() }
-    }
-
-    private fun bg(normalHex: String, focusHex: String, radiusDp: Int): StateListDrawable {
-        val f = GradientDrawable().apply {
-            cornerRadius = dp(radiusDp).toFloat()
-            setColor(Color.parseColor(focusHex))
-            setStroke(dp(2), Color.parseColor("#38BDF8"))
-        }
-        val n = GradientDrawable().apply {
-            cornerRadius = dp(radiusDp).toFloat()
-            setColor(Color.parseColor(normalHex))
-            setStroke(dp(1), Color.parseColor("#2B4162"))
-        }
-        return StateListDrawable().apply {
-            addState(intArrayOf(android.R.attr.state_focused), f)
-            addState(intArrayOf(), n)
-        }
-    }
-
-    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
-}
