@@ -306,7 +306,6 @@ class MainActivity : AppCompatActivity() {
         }
         return live + movies + series
     }
-    }
 
     private fun readGroup(line: String): String {
         val marker = "group-title=" + '"'
