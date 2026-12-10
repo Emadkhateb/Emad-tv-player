@@ -21,13 +21,20 @@ class LiveTvScreen(
     private val onClose: () -> Unit
 ) : LinearLayout(context) {
 
+    private val groupsScroll: ScrollView
+    private val channelsScroll: ScrollView
     private val groupsBox: LinearLayout
     private val channelsBox: LinearLayout
     private val nowPlayingText: TextView
+    private val searchBox: EditText
+    private val backBtn: TextView
+    private val hintText: TextView
     val previewSlot: FrameLayout
 
     private var selectedGroup = "الكل"
     private var query = ""
+    private var lastUrl = ""
+    private var isFull = false
 
     init {
         orientation = HORIZONTAL
@@ -36,13 +43,13 @@ class LiveTvScreen(
         setPadding(dp(10), dp(10), dp(10), dp(10))
 
         groupsBox = LinearLayout(context).apply { orientation = VERTICAL }
-        val groupsScroll = ScrollView(context).apply {
+        groupsScroll = ScrollView(context).apply {
             addView(groupsBox)
             layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, 1.15f)
         }
 
         channelsBox = LinearLayout(context).apply { orientation = VERTICAL }
-        val channelsScroll = ScrollView(context).apply {
+        channelsScroll = ScrollView(context).apply {
             addView(channelsBox)
             layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, 1.65f).apply {
                 setMargins(dp(8), 0, dp(8), 0)
@@ -59,6 +66,25 @@ class LiveTvScreen(
             layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f)
         }
 
+        val tapCatcher = View(context).apply {
+            setBackgroundColor(Color.TRANSPARENT)
+            setOnClickListener {
+                if (isFull) setFull(false)
+            }
+        }
+
+        val previewWrap = FrameLayout(context).apply {
+            layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f)
+            addView(previewSlot, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            ))
+            addView(tapCatcher, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            ))
+        }
+
         nowPlayingText = TextView(context).apply {
             text = "اختر قناة للمعاينة"
             textSize = 14f
@@ -66,10 +92,17 @@ class LiveTvScreen(
             ellipsize = TextUtils.TruncateAt.END
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
-            setPadding(dp(6), dp(8), dp(6), dp(8))
+            setPadding(dp(6), dp(8), dp(6), dp(2))
         }
 
-        val searchBox = EditText(context).apply {
+        hintText = TextView(context).apply {
+            text = "اضغط نفس القناة مرة ثانية لملء الشاشة"
+            textSize = 11f
+            setTextColor(Color.parseColor("#94A3B8"))
+            setPadding(dp(6), 0, dp(6), dp(6))
+        }
+
+        searchBox = EditText(context).apply {
             hint = "البحث في البث المباشر"
             setHintTextColor(Color.parseColor("#94A3B8"))
             setTextColor(Color.WHITE)
@@ -91,7 +124,7 @@ class LiveTvScreen(
             })
         }
 
-        val backBtn = TextView(context).apply {
+        backBtn = TextView(context).apply {
             text = "رجوع للرئيسية"
             textSize = 12f
             setTypeface(null, Typeface.BOLD)
@@ -100,8 +133,9 @@ class LiveTvScreen(
             setOnClickListener { onClose() }
         }
 
-        rightPane.addView(previewSlot)
+        rightPane.addView(previewWrap)
         rightPane.addView(nowPlayingText)
+        rightPane.addView(hintText)
         rightPane.addView(searchBox)
         rightPane.addView(backBtn)
 
@@ -113,12 +147,37 @@ class LiveTvScreen(
         renderChannels()
     }
 
+    private fun sectionOf(item: ChannelItem): String {
+        if (item.group.isNotBlank() && item.group != "عام") return item.group
+        val colon = item.name.substringBefore(":", "").trim()
+        if (colon.length in 2..16 && colon != item.name) return colon
+        val pipe = item.name.substringBefore("|", "").trim()
+        if (pipe.length in 2..16 && pipe != item.name) return pipe
+        return "عام"
+    }
+
+    private fun setFull(full: Boolean) {
+        isFull = full
+        val v = if (full) View.GONE else View.VISIBLE
+        groupsScroll.visibility = v
+        channelsScroll.visibility = v
+        nowPlayingText.visibility = v
+        hintText.visibility = v
+        searchBox.visibility = v
+        backBtn.visibility = v
+        setPadding(
+            if (full) 0 else dp(10),
+            if (full) 0 else dp(10),
+            if (full) 0 else dp(10),
+            if (full) 0 else dp(10)
+        )
+    }
+
     private fun renderGroups() {
         groupsBox.removeAllViews()
-        val groups = listOf("الكل") + channels.map { it.group }.distinct()
+        val groups = listOf("الكل") + channels.map { sectionOf(it) }.distinct()
         groups.forEach { group ->
-            val active = group == selectedGroup
-            groupsBox.addView(rowItem(group, active) {
+            groupsBox.addView(rowItem(group, group == selectedGroup) {
                 selectedGroup = group
                 renderGroups()
                 renderChannels()
@@ -129,16 +188,22 @@ class LiveTvScreen(
     private fun renderChannels() {
         channelsBox.removeAllViews()
         val filtered = channels.filter { item ->
-            val okGroup = selectedGroup == "الكل" || item.group == selectedGroup
+            val okGroup = selectedGroup == "الكل" || sectionOf(item) == selectedGroup
             val okQuery = query.isBlank() || item.name.contains(query, ignoreCase = true)
             okGroup && okQuery
         }.take(120)
 
         filtered.forEachIndexed { index, item ->
-            val label = "${index + 1}  ${item.name}"
-            channelsBox.addView(rowItem(label, false) {
-                nowPlayingText.text = item.name
-                onSelectChannel(item)
+            val selected = item.url == lastUrl
+            channelsBox.addView(rowItem("${index + 1}  ${item.name}", selected) {
+                if (item.url == lastUrl) {
+                    setFull(true)
+                } else {
+                    lastUrl = item.url
+                    nowPlayingText.text = item.name
+                    renderChannels()
+                    onSelectChannel(item)
+                }
             })
         }
     }
