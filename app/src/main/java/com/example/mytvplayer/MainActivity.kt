@@ -267,4 +267,96 @@ class MainActivity : AppCompatActivity() {
                 var group = "عام"
                 conn.inputStream.bufferedReader(Charsets.UTF_8).forEachLine { raw ->
                     val line = raw.trim()
-                    if (line.startsWith("#EXTINF:", true)) {
+                    if (line.startsWith("#EXTINF:", true)) {            
+                        group = readGroup(line)
+                        title = line.substringAfterLast(",", "").trim()
+                    } else if (line.startsWith("http", true)) {
+                        list.add(ChannelItem(title.ifBlank { "قناة" }, line, group))
+                        title = ""
+                        group = "عام"
+                    }
+                }
+                runOnUiThread {
+                    channels = list.take(500)
+                    statusView.text = "تم تحميل ${channels.size} قناة"
+                }
+            } catch (e: Exception) {
+                runOnUiThread { statusView.text = "فشل: ${e.message}" }
+            }
+        }
+    }
+
+    private fun readGroup(line: String): String {
+        val marker = "group-title=" + '"'
+        val start = line.indexOf(marker, ignoreCase = true)
+        if (start == -1) return "عام"
+        val valueStart = start + marker.length
+        val end = line.indexOf('"', valueStart)
+        if (end == -1) return "عام"
+        return line.substring(valueStart, end).trim().ifBlank { "عام" }
+    }
+
+    private fun showChannels(section: String) {
+        if (channels.isEmpty()) {
+            Toast.makeText(this, "أضف M3U من Add Playlist", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val shown = channels.take(100)
+        AlertDialog.Builder(this)
+            .setTitle("$section (${channels.size})")
+            .setItems(shown.map { it.name }.toTypedArray()) { _, i -> playFull(shown[i]) }
+            .setNegativeButton("إغلاق", null)
+            .show()
+    }
+
+    private fun pill(text: String, onClick: () -> Unit): TextView = TextView(this).apply {
+        this.text = text
+        textSize = 12f
+        setTypeface(null, Typeface.BOLD)
+        setTextColor(Color.WHITE)
+        isFocusable = true
+        isClickable = true
+        background = bg("#162238", "#0284C7", 10)
+        setPadding(dp(12), dp(7), dp(12), dp(7))
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { setMargins(dp(6), 0, 0, 0) }
+        setOnClickListener { onClick() }
+    }
+
+    private fun card(title: String, onClick: () -> Unit): TextView = TextView(this).apply {
+        text = title
+        textSize = 16f
+        maxLines = 1
+        gravity = Gravity.CENTER
+        setTypeface(null, Typeface.BOLD)
+        setTextColor(Color.WHITE)
+        isFocusable = true
+        isClickable = true
+        background = bg("#1D4E89", "#0284C7", 18)
+        layoutParams = LinearLayout.LayoutParams(
+            0, LinearLayout.LayoutParams.MATCH_PARENT, 1f
+        ).apply { setMargins(dp(7), dp(4), dp(7), dp(4)) }
+        setOnClickListener { onClick() }
+    }
+
+    private fun bg(normalHex: String, focusHex: String, radiusDp: Int): StateListDrawable {
+        val f = GradientDrawable().apply {
+            cornerRadius = dp(radiusDp).toFloat()
+            setColor(Color.parseColor(focusHex))
+            setStroke(dp(2), Color.parseColor("#38BDF8"))
+        }
+        val n = GradientDrawable().apply {
+            cornerRadius = dp(radiusDp).toFloat()
+            setColor(Color.parseColor(normalHex))
+            setStroke(dp(1), Color.parseColor("#2B4162"))
+        }
+        return StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_focused), f)
+            addState(intArrayOf(), n)
+        }
+    }
+
+    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+}
+
