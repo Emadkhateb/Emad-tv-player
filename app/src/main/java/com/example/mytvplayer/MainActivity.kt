@@ -1,85 +1,229 @@
 package com.example.mytvplayer
 
+import android.content.Context
+import android.content.pm.ActivityInfo
 import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import java.util.UUID
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+
+        val (deviceId, deviceKey) = loadOrCreateDeviceIdentity()
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#111318"))
-            setPadding(48, 48, 48, 48)
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(
+                    Color.parseColor("#1D1711"),
+                    Color.parseColor("#0E1015"),
+                    Color.parseColor("#0A0B0E")
+                )
+            )
+            setPadding(dp(24), dp(18), dp(24), dp(16))
         }
 
-        val title = TextView(this).apply {
-            text = "Emad TV Player"
-            textSize = 26f
-            setTextColor(Color.parseColor("#F5C469"))
-            setPadding(0, 0, 0, 36)
-        }
-        root.addView(title)
-
-        val row = LinearLayout(this).apply {
+        val topBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+
+        val brand = TextView(this).apply {
+            text = "EMAD TV"
+            textSize = 22f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#F5C469"))
+        }
+        topBar.addView(brand)
+
+        val spacer = View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+        }
+        topBar.addView(spacer)
+
+        listOf("Add Playlist", "Change Server", "الإعدادات").forEach { label ->
+            topBar.addView(topPill(label))
+        }
+        root.addView(topBar)
+
+        val cardsRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 0,
                 1f
-            )
-        }
-
-        val items = listOf("البث المباشر", "الأفلام", "المسلسلات", "متابعة")
-        items.forEach { label ->
-            val card = TextView(this).apply {
-                text = label
-                textSize = 20f
-                gravity = Gravity.CENTER
-                setTextColor(Color.WHITE)
-                isFocusable = true
-                isFocusableInTouchMode = true
-                isClickable = true
-                background = cardBackground()
-                layoutParams = LinearLayout.LayoutParams(
-                    0,
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    1f
-                ).apply {
-                    setMargins(14, 14, 14, 14)
-                }
-                setOnClickListener {
-                    Toast.makeText(this@MainActivity, label, Toast.LENGTH_SHORT).show()
-                }
+            ).apply {
+                setMargins(0, dp(18), 0, dp(16))
             }
-            row.addView(card)
         }
 
-        root.addView(row)
+        val sections = listOf(
+            Triple("البث المباشر", "قنوات مباشرة", "#6D471B"),
+            Triple("الأفلام", "مكتبة الأفلام", "#4C3720"),
+            Triple("المسلسلات", "حلقات ومواسم", "#3E3024"),
+            Triple("متابعة", "استكمال المشاهدة", "#2F2A26")
+        )
+
+        sections.forEach { (title, sub, topTint) ->
+            cardsRow.addView(mainCard(title, sub, topTint))
+        }
+        root.addView(cardsRow)
+
+        val bottomBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = GradientDrawable().apply {
+                cornerRadius = dp(14).toFloat()
+                setColor(Color.parseColor("#16181F"))
+                setStroke(dp(1), Color.parseColor("#2A2E39"))
+            }
+            setPadding(dp(16), dp(10), dp(16), dp(10))
+        }
+
+        val idText = TextView(this).apply {
+            text = "Device ID: $deviceId   |   Key: $deviceKey"
+            textSize = 13f
+            setTextColor(Color.parseColor("#D4D7DF"))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        bottomBar.addView(idText)
+
+        val status = TextView(this).apply {
+            text = "جاهز لإضافة قائمة"
+            textSize = 13f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#F5C469"))
+        }
+        bottomBar.addView(status)
+
+        root.addView(bottomBar)
         setContentView(root)
     }
 
-    private fun cardBackground(): StateListDrawable {
-        val focused = GradientDrawable().apply {
-            cornerRadius = 28f
-            setColor(Color.parseColor("#8A5A22"))
-            setStroke(6, Color.parseColor("#F5C469"))
+    private fun topPill(label: String): TextView = TextView(this).apply {
+        text = label
+        textSize = 13f
+        setTypeface(null, Typeface.BOLD)
+        setTextColor(Color.WHITE)
+        isFocusable = true
+        isFocusableInTouchMode = true
+        isClickable = true
+        background = pillBg()
+        setPadding(dp(14), dp(8), dp(14), dp(8))
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            setMargins(dp(8), 0, 0, 0)
         }
-        val normal = GradientDrawable().apply {
-            cornerRadius = 28f
-            setColor(Color.parseColor("#2A241D"))
-            setStroke(2, Color.parseColor("#4A3F32"))
+        setOnClickListener {
+            Toast.makeText(this@MainActivity, label, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun mainCard(title: String, subtitle: String, topTint: String): LinearLayout =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.BOTTOM
+            isFocusable = true
+            isFocusableInTouchMode = true
+            isClickable = true
+            background = cardBg(topTint)
+            setPadding(dp(18), dp(18), dp(18), dp(20))
+            layoutParams = LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                1f
+            ).apply {
+                setMargins(dp(8), dp(6), dp(8), dp(6))
+            }
+
+            addView(TextView(this@MainActivity).apply {
+                text = title
+                textSize = 20f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.WHITE)
+            })
+
+            addView(TextView(this@MainActivity).apply {
+                text = subtitle
+                textSize = 12f
+                setTextColor(Color.parseColor("#D6C7B2"))
+                setPadding(0, dp(6), 0, 0)
+            })
+
+            setOnClickListener {
+                Toast.makeText(this@MainActivity, title, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+    private fun cardBg(topTint: String): StateListDrawable {
+        val focused = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(Color.parseColor("#9A6526"), Color.parseColor("#2A2118"))
+        ).apply {
+            cornerRadius = dp(20).toFloat()
+            setStroke(dp(3), Color.parseColor("#F5C469"))
+        }
+        val normal = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(Color.parseColor(topTint), Color.parseColor("#181A20"))
+        ).apply {
+            cornerRadius = dp(20).toFloat()
+            setStroke(dp(1), Color.parseColor("#3B352E"))
         }
         return StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_focused), focused)
             addState(intArrayOf(), normal)
         }
     }
+
+    private fun pillBg(): StateListDrawable {
+        val focused = GradientDrawable().apply {
+            cornerRadius = dp(999).toFloat()
+            setColor(Color.parseColor("#8A5A22"))
+            setStroke(dp(2), Color.parseColor("#F5C469"))
+        }
+        val normal = GradientDrawable().apply {
+            cornerRadius = dp(999).toFloat()
+            setColor(Color.parseColor("#22252E"))
+            setStroke(dp(1), Color.parseColor("#3B404E"))
+        }
+        return StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_focused), focused)
+            addState(intArrayOf(), normal)
+        }
+    }
+
+    private fun loadOrCreateDeviceIdentity(): Pair<String, String> {
+        val prefs = getSharedPreferences("emad_player", Context.MODE_PRIVATE)
+        val id = prefs.getString("device_id", null)
+            ?: UUID.randomUUID().toString().replace("-", "").take(12).uppercase().also {
+                prefs.edit().putString("device_id", it).apply()
+            }
+        val key = prefs.getString("device_key", null)
+            ?: UUID.randomUUID().toString().replace("-", "").take(6).uppercase().also {
+                prefs.edit().putString("device_key", it).apply()
+            }
+        return id to key
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }
