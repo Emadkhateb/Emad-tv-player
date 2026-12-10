@@ -277,4 +277,27 @@ class VodScreen(
                 VodEntry(item.name, sectionOf(item), year, listOf(item))
             }
         }
+        val grouped = LinkedHashMap<String, MutableList<ChannelItem>>()
+        rawItems.forEach { item ->
+            val clean = item.name.replace(epRegex, "").trim().ifBlank { item.name }
+            grouped.getOrPut(clean) { ArrayList<ChannelItem>() }.add(item)
+        }
+        return grouped.map { (showTitle, eps) ->
+            val first = eps.first()
+            val year = yearRegex.find(showTitle)?.value.orEmpty()
+            VodEntry(showTitle, sectionOf(first), year, eps)
+        }
+    }
+
+    private fun sectionOf(item: ChannelItem): String {
+        if (item.group.isNotBlank() && item.group != "عام") return item.group
+        val colon = item.name.substringBefore(":", "").trim()
+        if (colon.length in 2..16 && colon != item.name) return colon
+        val pipe = item.name.substringBefore("|", "").trim()
+        if (pipe.length in 2..16 && pipe != item.name) return pipe
+        return "عام"
+    }
+
+    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+}
 
