@@ -7,6 +7,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
 import android.os.Bundle
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
@@ -18,7 +19,7 @@ import java.util.UUID
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
 
         val (deviceId, deviceKey) = loadOrCreateDeviceIdentity()
 
@@ -32,7 +33,7 @@ class MainActivity : AppCompatActivity() {
                     Color.parseColor("#0A0B0E")
                 )
             )
-            setPadding(dp(24), dp(18), dp(24), dp(16))
+            setPadding(dp(22), dp(16), dp(22), dp(14))
         }
 
         val topBar = LinearLayout(this).apply {
@@ -46,16 +47,15 @@ class MainActivity : AppCompatActivity() {
 
         val brand = TextView(this).apply {
             text = "EMAD TV"
-            textSize = 22f
+            textSize = 21f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#F5C469"))
         }
         topBar.addView(brand)
 
-        val spacer = View(this).apply {
+        topBar.addView(View(this).apply {
             layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
-        }
-        topBar.addView(spacer)
+        })
 
         listOf("Add Playlist", "Change Server", "الإعدادات").forEach { label ->
             topBar.addView(topPill(label))
@@ -70,7 +70,7 @@ class MainActivity : AppCompatActivity() {
                 0,
                 1f
             ).apply {
-                setMargins(0, dp(18), 0, dp(16))
+                setMargins(0, dp(16), 0, dp(14))
             }
         }
 
@@ -97,21 +97,23 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(16), dp(10), dp(16), dp(10))
         }
 
-        val idText = TextView(this).apply {
-            text = "Device ID: $deviceId   |   Key: $deviceKey"
-            textSize = 13f
-            setTextColor(Color.parseColor("#D4D7DF"))
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        }
-        bottomBar.addView(idText)
-
         val status = TextView(this).apply {
             text = "جاهز لإضافة قائمة"
             textSize = 13f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#F5C469"))
+            setPadding(dp(12), 0, 0, 0)
         }
         bottomBar.addView(status)
+
+        val idText = TextView(this).apply {
+            text = "\u200EID: $deviceId  •  Key: $deviceKey"
+            textSize = 13f
+            gravity = Gravity.END
+            setTextColor(Color.parseColor("#D4D7DF"))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        bottomBar.addView(idText)
 
         root.addView(bottomBar)
         setContentView(root)
@@ -146,18 +148,20 @@ class MainActivity : AppCompatActivity() {
             isFocusableInTouchMode = true
             isClickable = true
             background = cardBg(topTint)
-            setPadding(dp(18), dp(18), dp(18), dp(20))
+            setPadding(dp(12), dp(16), dp(12), dp(18))
             layoutParams = LinearLayout.LayoutParams(
                 0,
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 1f
             ).apply {
-                setMargins(dp(8), dp(6), dp(8), dp(6))
+                setMargins(dp(7), dp(6), dp(7), dp(6))
             }
 
             addView(TextView(this@MainActivity).apply {
                 text = title
-                textSize = 20f
+                textSize = 17f
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(Color.WHITE)
             })
@@ -165,6 +169,8 @@ class MainActivity : AppCompatActivity() {
             addView(TextView(this@MainActivity).apply {
                 text = subtitle
                 textSize = 12f
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
                 setTextColor(Color.parseColor("#D6C7B2"))
                 setPadding(0, dp(6), 0, 0)
             })
