@@ -392,7 +392,9 @@ class MainActivity : AppCompatActivity() {
         statusView.text = "جاري التحميل..."
         thread {
             try {
-                val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                    val fixedUrl = url.replace("type=m3u&", "type=m3u_plus&", ignoreCase = true)
+                val conn = (URL(fixedUrl).openConnection() as HttpURLConnection).apply {
+        
                     connectTimeout = 15000
                     readTimeout = 20000
                 }
