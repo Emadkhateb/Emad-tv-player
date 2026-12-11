@@ -72,8 +72,47 @@ class MainActivity : AppCompatActivity() {
         homeView = HomeDashboard.build(
             context = this,
             statusView = statusView,
-                        onAddPlaylist = { askM3u(prefs) },
-            onChangeServer = { askM3u(prefs) },
+                    onAddPlaylist = {
+                val input = EditText(this).apply {
+                    setText(prefs.getString("m3u_url", ""))
+                    hint = "http://..."
+                }
+                AlertDialog.Builder(this)
+                    .setTitle("رابط M3U")
+                    .setView(input)
+                    .setPositiveButton("موافق") { _, _ ->
+                        val url = input.text.toString().trim()
+                        if (!url.startsWith("http://", true) && !url.startsWith("https://", true)) {
+                            Toast.makeText(this, "ابدأ الرابط بـ http:// أو https://", Toast.LENGTH_SHORT).show()
+                            return@setPositiveButton
+                        }
+                        prefs.edit().putString("m3u_url", url).apply()
+                        loadM3u(url)
+                    }
+                    .setNegativeButton("إلغاء", null)
+                    .show()
+            },
+            onChangeServer = {
+                val input = EditText(this).apply {
+                    setText(prefs.getString("m3u_url", ""))
+                    hint = "http://..."
+                }
+                AlertDialog.Builder(this)
+                    .setTitle("تغيير السيرفر")
+                    .setView(input)
+                    .setPositiveButton("موافق") { _, _ ->
+                        val url = input.text.toString().trim()
+                        if (!url.startsWith("http://", true) && !url.startsWith("https://", true)) {
+                            Toast.makeText(this, "ابدأ الرابط بـ http:// أو https://", Toast.LENGTH_SHORT).show()
+                            return@setPositiveButton
+                        }
+                        prefs.edit().putString("m3u_url", url).apply()
+                        loadM3u(url)
+                    }
+                    .setNegativeButton("إلغاء", null)
+                    .show()
+            },
+
 
             onSettings = {
                 val options = arrayOf("Media3 (مدمج)", "مشغّل خارجي (VLC / MX)")
