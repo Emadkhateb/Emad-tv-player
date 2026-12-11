@@ -14,7 +14,8 @@ import android.widget.ScrollView
 import android.widget.TextView
 
 object SeriesOverlay {
-    fun show(context: Context, entry: VodEntry, onPlay: (ChannelItem) -> Unit) {
+        fun show(context: Context, entry: VodEntry, isSeries: Boolean = true, onPlay: (ChannelItem) -> Unit) {
+
         fun dp(v: Int) = (v * context.resources.displayMetrics.density).toInt()
         fun dpf(v: Float) = v * context.resources.displayMetrics.density
 
@@ -146,8 +147,8 @@ object SeriesOverlay {
             }
             addView(plotView)
             val m3u = context.getSharedPreferences("emad_player", Context.MODE_PRIVATE)
-                .getString("m3u_url", "").orEmpty()
-            XtreamInfo.fetchSeries(m3u, entry.title) { meta ->
+                    val first = entry.episodes.first()
+            val onMeta: (XtreamInfo.Meta?) -> Unit = { meta ->
                 plotView.post {
                     val head = listOfNotNull(
                         meta?.year?.takeIf { it.isNotBlank() },
@@ -156,6 +157,30 @@ object SeriesOverlay {
                     val body = meta?.plot.orEmpty().ifBlank { "لا يوجد شرح من السيرفر" }
                     plotView.text = if (head.isBlank()) body else "$head — $body"
                 }
+            }
+            if (isSeries) XtreamInfo.fetchSeries(m3u, entry.title, onMeta)
+            else XtreamInfo.fetchMovie(m3u, first.url, onMeta)
+
+            if (!isSeries) {
+                addView(TextView(context).apply {
+                    text = "تشغيل"
+                    textSize = 15f
+                    gravity = Gravity.CENTER
+                    setTypeface(null, Typeface.BOLD)
+                    setTextColor(Color.WHITE)
+                    isFocusable = true
+                    isClickable = true
+                    background = pill(true)
+                    setPadding(dp(18), dp(12), dp(18), dp(12))
+                    layoutParams = LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 0, 0, dp(12)) }
+                    post { requestFocus() }
+                    setOnClickListener {
+                        dialog.dismiss()
+                        onPlay(first)
+                    }
+                })
+            }
+        
             }
          
             addView(ScrollView(context).apply { addView(episodesBox) })
