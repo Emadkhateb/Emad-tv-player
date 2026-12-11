@@ -197,42 +197,37 @@ class VodScreen(
         }
     }
 
-       private fun posterCard(entry: VodEntry): FrameLayout = FrameLayout(context).apply {
+           private fun posterCard(entry: VodEntry): FrameLayout = FrameLayout(context).apply {
         isFocusable = true
         isClickable = true
-        layoutParams = LayoutParams(0, dp(164), 1f).apply {
-            setMargins(dp(5), 0, dp(5), 0)
-        }
-        background = GradientDrawable(
+        descendantFocusability = FOCUS_BLOCK_DESCENDANTS
+        layoutParams = LayoutParams(0, dp(164), 1f).apply { setMargins(dp(5), 0, dp(5), 0) }
+
+        fun cardFrame(focused: Boolean) = GradientDrawable(
             GradientDrawable.Orientation.TOP_BOTTOM,
             intArrayOf(Color.parseColor("#1D4E89"), Color.parseColor("#0F172A"))
         ).apply {
             cornerRadius = dp(12).toFloat()
-            setStroke(dp(1), Color.parseColor("#2B4162"))
+            setStroke(dp(if (focused) 3 else 1), Color.parseColor(if (focused) "#F5C451" else "#2B4162"))
         }
+        background = cardFrame(false)
 
-        val poster = ImageView(context).apply {
-            scaleType = ImageView.ScaleType.CENTER_CROP
-        }
+        val poster = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
         PosterLoader.load(entry.episodes.first().logo, poster)
-        addView(poster, FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.MATCH_PARENT
-        ))
+        addView(poster, FrameLayout.LayoutParams(-1, -1))
 
         val scrim = View(context).apply {
+            visibility = GONE
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.parseColor("#33070D18"), Color.parseColor("#E6070D18"))
+                intArrayOf(Color.parseColor("#1A070D18"), Color.parseColor("#EB070D18"))
             )
         }
-        addView(scrim, FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.MATCH_PARENT
-        ))
+        addView(scrim, FrameLayout.LayoutParams(-1, -1))
 
         val content = LinearLayout(context).apply {
             orientation = VERTICAL
+            visibility = GONE
             setPadding(dp(10), dp(10), dp(10), dp(10))
         }
         val badge = when {
@@ -241,33 +236,28 @@ class VodScreen(
             else -> "VOD"
         }
         content.addView(TextView(context).apply {
-            text = badge
-            textSize = 11f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#38BDF8"))
+            text = badge; textSize = 11f; setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#F5C451"))
         })
         content.addView(View(context).apply { layoutParams = LayoutParams(1, 0, 1f) })
         content.addView(TextView(context).apply {
-            text = entry.title
-            textSize = 13f
-            maxLines = 2
-            ellipsize = TextUtils.TruncateAt.END
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.WHITE)
+            text = entry.title; textSize = 13f; maxLines = 2; ellipsize = TextUtils.TruncateAt.END
+            setTypeface(null, Typeface.BOLD); setTextColor(Color.WHITE)
         })
         content.addView(TextView(context).apply {
-            text = entry.group
-            textSize = 11f
-            maxLines = 1
-            ellipsize = TextUtils.TruncateAt.END
-            setTextColor(Color.parseColor("#CBD5E1"))
-            setPadding(0, dp(4), 0, 0)
+            text = entry.group; textSize = 11f; maxLines = 1; ellipsize = TextUtils.TruncateAt.END
+            setTextColor(Color.parseColor("#CBD5E1")); setPadding(0, dp(4), 0, 0)
         })
-        addView(content, FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.MATCH_PARENT
-        ))
+        addView(content, FrameLayout.LayoutParams(-1, -1))
 
+        setOnFocusChangeListener { v, hasFocus ->
+            val scale = if (hasFocus) 1.07f else 1f
+            v.animate().scaleX(scale).scaleY(scale).setDuration(130).start()
+            v.elevation = if (hasFocus) dp(8).toFloat() else 0f
+            background = cardFrame(hasFocus)
+            scrim.visibility = if (hasFocus) VISIBLE else GONE
+            content.visibility = if (hasFocus) VISIBLE else GONE
+        }
         setOnClickListener { openDetails(entry) }
     }
 
