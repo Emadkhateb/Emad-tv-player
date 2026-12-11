@@ -38,6 +38,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var fullPlayerBox: FrameLayout
     private lateinit var playerView: PlayerView
     private var liveScreen: LiveTvScreen? = null
+        private var vodScreen: VodScreen? = null
+
     private var player: ExoPlayer? = null
     private var channels: List<ChannelItem> = emptyList()
 
@@ -94,7 +96,13 @@ class MainActivity : AppCompatActivity() {
         }
         listOf("البث المباشر", "الأفلام", "المسلسلات", "متابعة").forEach { title ->
             row.addView(card(title) {
-                if (title == "البث المباشر") openLiveScreen() else showChannels(title)
+                              when (title) {
+                    "البث المباشر" -> openLiveScreen()
+                    "الأفلام" -> openVodScreen("الأفلام", false)
+                    "المسلسلات" -> openVodScreen("المسلسلات", true)
+                    else -> showChannels(title)
+                }
+  
             })
         }
         homeView.addView(row)
@@ -140,6 +148,8 @@ class MainActivity : AppCompatActivity() {
                 when {
                     fullPlayerBox.visibility == View.VISIBLE -> closeFullPlayer()
                     liveScreen != null -> closeLiveScreen()
+                                        vodScreen != null -> closeVodScreen()
+
                     else -> {
                         isEnabled = false
                         onBackPressedDispatcher.onBackPressed()
@@ -175,6 +185,46 @@ class MainActivity : AppCompatActivity() {
         liveScreen?.let { container.removeView(it) }
         liveScreen = null
         homeView.visibility = View.VISIBLE
+    }
+    private fun openVodScreen(title: String, isSeries: Boolean) {
+        val list = filterForVod(isSeries)
+        if (list.isEmpty()) {
+            Toast.makeText(this, "لا توجد عناصر في $title", Toast.LENGTH_SHORT).show()
+            return
+        }
+        closeVodScreen()
+        val screen = VodScreen(
+            context = this,
+            screenTitle = title,
+            isSeries = isSeries,
+            rawItems = list,
+            onPlay = { item -> playFull(item) },
+            onClose = { closeVodScreen() }
+        )
+        vodScreen = screen
+        homeView.visibility = View.GONE
+        container.addView(screen)
+    }
+
+    private fun closeVodScreen() {
+        vodScreen?.let { container.removeView(it) }
+        vodScreen = null
+        if (fullPlayerBox.visibility != View.VISIBLE && liveScreen == null) {
+            homeView.visibility = View.VISIBLE
+        }
+    }
+
+    private fun filterForVod(isSeries: Boolean): List<ChannelItem> {
+        val seriesRegex = Regex("(?i)S\\d{1,2}[\\s._-]*E\\d{1,3}")
+        return channels.filter { item ->
+            val u = item.url.lowercase()
+            val g = item.group.lowercase()
+            if (isSeries) {
+                u.contains("/series/") || g.contains("series") || g.contains("مسلسل") || seriesRegex.containsMatchIn(item.name)
+            } else {
+                u.contains("/movie/") || g.contains("movie") || g.contains("vod") || g.contains("أفلام") || g.contains("افلام")
+            }
+        }
     }
 
     private fun playFull(item: ChannelItem) {
