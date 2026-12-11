@@ -45,6 +45,7 @@ class MainActivity : AppCompatActivity() {
 
     private var player: ExoPlayer? = null
     private var channels: List<ChannelItem> = emptyList()
+    private var currentItem: ChannelItem? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -195,6 +196,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun closeLiveScreen() {
+             savePlaybackPosition()
+   
         player?.stop()
         detachPlayerView()
         liveScreen?.let { container.removeView(it) }
@@ -251,6 +254,8 @@ class MainActivity : AppCompatActivity() {
     }
 
         private fun closeFullPlayer() {
+                    savePlaybackPosition()
+
         player?.stop()
         detachPlayerView()
                 if (vodScreen != null) {
@@ -262,6 +267,30 @@ class MainActivity : AppCompatActivity() {
         fullPlayerBox.visibility = View.GONE
     
     }
+            private fun isVodItem(item: ChannelItem): Boolean {
+        val u = item.url.lowercase()
+        val g = item.group.lowercase()
+        return u.contains("/movie/") || u.contains("/series/") ||
+            g.contains("movie") || g.contains("series") || g.contains("vod") ||
+            g.contains("أفلام") || g.contains("افلام") || g.contains("مسلسل")
+    }
+
+    private fun savePlaybackPosition() {
+        val item = currentItem ?: return
+        val pos = player?.currentPosition ?: return
+        if (!isVodItem(item) || pos < 15_000L) return
+        getSharedPreferences("emad_player", Context.MODE_PRIVATE)
+            .edit()
+            .putLong("pos_${item.url.hashCode()}", pos)
+            .apply()
+    }
+
+    private fun loadPlaybackPosition(item: ChannelItem): Long {
+        if (!isVodItem(item)) return 0L
+        return getSharedPreferences("emad_player", Context.MODE_PRIVATE)
+            .getLong("pos_${item.url.hashCode()}", 0L)
+    }
+
     private fun openExternalPlayer(item: ChannelItem) {
         val intent = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(Uri.parse(item.url), "video/*")
@@ -275,6 +304,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun playInSlot(item: ChannelItem, slot: FrameLayout) {
                 saveRecent(item)
+                        savePlaybackPosition()
+        currentItem = item
+
                      val mode = getSharedPreferences("emad_player", Context.MODE_PRIVATE)
             .getString("player_mode", "media3")
         if (mode == "external") {
@@ -306,6 +338,9 @@ class MainActivity : AppCompatActivity() {
         }
         player?.apply {
             setMediaItem(MediaItem.fromUri(item.url))
+                        val resumeMs = loadPlaybackPosition(item)
+            if (resumeMs > 0L) seekTo(resumeMs)
+
             prepare()
             playWhenReady = true
         }
@@ -317,7 +352,10 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
+         savePlaybackPosition()
         player?.release()
+       
+
         player = null
         playerView.player = null
     }
