@@ -316,21 +316,8 @@ class MainActivity : AppCompatActivity() {
             onOpenLive = { _ -> openLiveScreen() },
             onOpenVod = { title, isSeries, _ -> openVodScreen(title, isSeries) },
             onPlayItem = { item -> playFull(item) },
-            onSettings = {
-                val options = arrayOf("تغيير رابط M3U", "Media3 (مدمج)", "مشغّل خارجي (VLC / MX)")
-                AlertDialog.Builder(this)
-                    .setTitle("الإعدادات")
-                    .setItems(options) { _, which ->
-                        when (which) {
-                                                        0 -> PlaylistStore.openManager(this, prefs) { url -> loadM3u(url) }
+                        onSettings = { SettingsOverlay.show(this, prefs) { url -> loadM3u(url) } }
 
-                            1 -> prefs.edit().putString("player_mode", "media3").apply()
-                            2 -> prefs.edit().putString("player_mode", "external").apply()
-                        }
-                    }
-                    .setNegativeButton("إغلاق", null)
-                    .show()
-            }
         )
 
     private fun rebuildHome() {
