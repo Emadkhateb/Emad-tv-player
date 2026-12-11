@@ -175,6 +175,8 @@ object HomeDashboard {
             isClickable = true
             background = tileBg(topHex, "#0D1422")
             setPadding(dp(16), dp(12), dp(16), dp(12))
+                        descendantFocusability = LinearLayout.FOCUS_BLOCK_DESCENDANTS
+
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 0,
@@ -288,6 +290,8 @@ object HomeDashboard {
             isFocusable = true
             isClickable = true
             background = tileBg("#123548", "#0C1424")
+                        descendantFocusability = LinearLayout.FOCUS_BLOCK_DESCENDANTS
+
             setPadding(dp(22), dp(20), dp(22), dp(20))
             layoutParams = LinearLayout.LayoutParams(
                 0,
