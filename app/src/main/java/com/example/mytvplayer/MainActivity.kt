@@ -476,13 +476,13 @@ class MainActivity : AppCompatActivity() {
             val g = item.group.lowercase()
             when {
                 u.contains("/series/") || g.contains("series") || g.contains("مسلسل") || seriesRegex.containsMatchIn(item.name) ->
-                    if (series.size < 400) series.add(item)
+                    if (series.size < 4000) series.add(item)
                 u.contains("/movie/") || g.contains("movie") || g.contains("vod") || g.contains("أفلام") || g.contains("افلام") ->
-                    if (movies.size < 400) movies.add(item)
+                    if (movies.size < 4000) movies.add(item)
                 else ->
-                    if (live.size < 400) live.add(item)
+                    if (live.size < 4000) live.add(item)
             }
-            if (live.size >= 400 && movies.size >= 400 && series.size >= 400) break
+            if (live.size >= 4000 && movies.size >= 4000 && series.size >= 4000) break
         }
         return live + movies + series
     }
