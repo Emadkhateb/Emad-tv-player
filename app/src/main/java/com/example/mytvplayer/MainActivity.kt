@@ -2,6 +2,9 @@ package com.example.mytvplayer
 
 import android.app.AlertDialog
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+
 import android.content.pm.ActivityInfo
 import android.graphics.Color
 import android.graphics.Typeface
@@ -83,8 +86,19 @@ class MainActivity : AppCompatActivity() {
             val saved = prefs.getString("m3u_url", "").orEmpty()
             if (saved.isBlank()) openUrlDialog(prefs) else loadM3u(saved)
         })
-        topBar.addView(pill("الإعدادات") {
-            Toast.makeText(this, "القنوات: ${channels.size}", Toast.LENGTH_SHORT).show()
+                topBar.addView(pill("الإعدادات") {
+            val options = arrayOf("Media3 (مدمج)", "مشغّل خارجي (VLC / MX)")
+            val current = if (prefs.getString("player_mode", "media3") == "external") 1 else 0
+            AlertDialog.Builder(this)
+                .setTitle("اختيار المشغّل")
+                .setSingleChoiceItems(options, current) { dialog, which ->
+                    val mode = if (which == 1) "external" else "media3"
+                    prefs.edit().putString("player_mode", mode).apply()
+                    Toast.makeText(this, options[which], Toast.LENGTH_SHORT).show()
+                    dialog.dismiss()
+                }
+                .setNegativeButton("إغلاق", null)
+                .show()
         })
         homeView.addView(topBar)
 
@@ -248,9 +262,26 @@ class MainActivity : AppCompatActivity() {
         fullPlayerBox.visibility = View.GONE
     
     }
+    private fun openExternalPlayer(item: ChannelItem) {
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(Uri.parse(item.url), "video/*")
+        }
+        try {
+            startActivity(Intent.createChooser(intent, item.name))
+        } catch (_: Exception) {
+            Toast.makeText(this, "ثبّت مشغّل فيديو مثل VLC أولاً", Toast.LENGTH_LONG).show()
+        }
+    }
 
     private fun playInSlot(item: ChannelItem, slot: FrameLayout) {
                 saveRecent(item)
+                     val mode = getSharedPreferences("emad_player", Context.MODE_PRIVATE)
+            .getString("player_mode", "media3")
+        if (mode == "external") {
+            openExternalPlayer(item)
+            return
+        }
+   
         detachPlayerView()
         slot.addView(
             playerView,
