@@ -108,7 +108,9 @@ class VodScreen(
             setTextColor(Color.parseColor("#E5E7EB"))
             setPadding(0, dp(4), 0, 0)
         }
-        leftPane.addView(LinearLayout(context).apply {
+        rightPane.addView(LinearLayout(context).apply {
+
+
             orientation = VERTICAL
             setPadding(dp(14), dp(10), dp(14), dp(10))
             background = GradientDrawable().apply {
