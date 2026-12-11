@@ -334,7 +334,8 @@ class VodScreen(
             return
         }
         if (isSeries) {
-            SeriesOverlay.show(context, entry, onPlay)
+         SeriesOverlay.show(context, entry, true, onPlay)
+
             return
         }
 
