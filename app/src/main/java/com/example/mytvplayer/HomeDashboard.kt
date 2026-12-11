@@ -245,3 +245,86 @@ object HomeDashboard {
             ).apply { setMargins(0, dp(20), 0, dp(20)) }
         }
         cardsRow.addView(mainCard("live", "البث المباشر"))
+         cardsRow.addView(mainCard("movies", "الأفلام"))
+        cardsRow.addView(mainCard("series", "المسلسلات"))
+        cardsRow.addView(mainCard("recent", "متابعة"))
+        root.addView(cardsRow)
+
+        val rawId = Settings.Secure.getString(
+            context.contentResolver,
+            Settings.Secure.ANDROID_ID
+        ).orEmpty().ifBlank { "emad0001" }
+        val appKey = rawId.take(6).uppercase(Locale.US)
+
+        val leftInfo = footerBox().apply {
+            layoutParams = LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                1f
+            ).apply { setMargins(0, 0, dp(28), 0) }
+            addView(TextView(context).apply {
+                text = "معرّف الجهاز: $rawId"
+                textSize = 12.5f
+                gravity = Gravity.END
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.WHITE)
+            })
+            addView(TextView(context).apply {
+                text = "مفتاح الجهاز: $appKey"
+                textSize = 12.5f
+                gravity = Gravity.END
+                setTextColor(Color.parseColor("#E5E7EB"))
+                setPadding(0, dp(2), 0, dp(2))
+            })
+            statusView.apply {
+                textSize = 12.5f
+                gravity = Gravity.END
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.parseColor("#FBBF24"))
+            }
+            addView(statusView)
+        }
+
+        val ar = Locale("ar")
+        val now = Date()
+        val rightClock = footerBox().apply {
+            layoutParams = LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                1f
+            ).apply { setMargins(dp(28), 0, 0, 0) }
+            addView(TextView(context).apply {
+                text = "EMAD IPTV"
+                textSize = 13.5f
+                gravity = Gravity.END
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.WHITE)
+            })
+            addView(TextView(context).apply {
+                text = SimpleDateFormat("EEEE، d MMMM yyyy", ar).format(now)
+                textSize = 12.5f
+                gravity = Gravity.END
+                setTextColor(Color.WHITE)
+                setPadding(0, dp(2), 0, dp(2))
+            })
+            addView(TextView(context).apply {
+                text = SimpleDateFormat("HH:mm", ar).format(now)
+                textSize = 14f
+                gravity = Gravity.END
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.parseColor("#E5E7EB"))
+            })
+        }
+
+        val footer = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.BOTTOM
+        }
+        footer.addView(leftInfo)
+        footer.addView(rightClock)
+        root.addView(footer)
+
+        return root
+    }
+}
+       
