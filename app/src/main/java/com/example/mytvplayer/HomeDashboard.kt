@@ -33,14 +33,14 @@ object HomeDashboard {
 
         fun pillBg(): StateListDrawable {
             val f = GradientDrawable().apply {
-                cornerRadius = dpf(10f)
+                cornerRadius = dpf(8f)
                 setColor(Color.parseColor("#B87B28"))
                 setStroke(dp(2), Color.parseColor("#FDE68A"))
             }
             val n = GradientDrawable().apply {
-                cornerRadius = dpf(10f)
-                setColor(Color.parseColor("#8014161B"))
-                setStroke(dp(1), Color.parseColor("#4DFFFFFF"))
+                cornerRadius = dpf(8f)
+                setColor(Color.parseColor("#59121418"))
+                setStroke(dp(1), Color.parseColor("#2EFFFFFF"))
             }
             return StateListDrawable().apply {
                 addState(intArrayOf(android.R.attr.state_focused), f)
@@ -51,17 +51,25 @@ object HomeDashboard {
         fun cardBg(): StateListDrawable {
             val f = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.parseColor("#E6C48332"), Color.parseColor("#CC35281A"))
+                intArrayOf(
+                    Color.parseColor("#BA9B6A2B"),
+                    Color.parseColor("#99594226"),
+                    Color.parseColor("#8C221F1E")
+                )
             ).apply {
-                cornerRadius = dpf(14f)
+                cornerRadius = dpf(12f)
                 setStroke(dp(2), Color.parseColor("#FDE68A"))
             }
             val n = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.parseColor("#BF9E6A2B"), Color.parseColor("#B3262423"))
+                intArrayOf(
+                    Color.parseColor("#8C8F6229"),
+                    Color.parseColor("#734A3823"),
+                    Color.parseColor("#661C1B1B")
+                )
             ).apply {
-                cornerRadius = dpf(14f)
-                setStroke(dp(1), Color.parseColor("#26FFFFFF"))
+                cornerRadius = dpf(12f)
+                setStroke(dp(1), Color.parseColor("#14FFFFFF"))
             }
             return StateListDrawable().apply {
                 addState(intArrayOf(android.R.attr.state_focused), f)
@@ -71,18 +79,18 @@ object HomeDashboard {
 
         fun whiteIcon(kind: String): Drawable = object : Drawable() {
             private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.WHITE
+                color = Color.parseColor("#E6FFFFFF")
                 style = Paint.Style.STROKE
-                strokeWidth = dpf(3.2f)
+                strokeWidth = dpf(2.8f)
                 strokeCap = Paint.Cap.ROUND
                 strokeJoin = Paint.Join.ROUND
             }
             private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.WHITE
+                color = Color.parseColor("#E6FFFFFF")
                 style = Paint.Style.FILL
             }
             private val cut = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#6E512B")
+                color = Color.parseColor("#CC4A3823")
                 style = Paint.Style.FILL
             }
 
@@ -95,7 +103,7 @@ object HomeDashboard {
                     "live" -> {
                         canvas.drawRoundRect(
                             RectF(w * 0.16f, h * 0.30f, w * 0.84f, h * 0.78f),
-                            dpf(6f), dpf(6f), stroke
+                            dpf(5f), dpf(5f), stroke
                         )
                         canvas.drawLine(cx, h * 0.30f, w * 0.36f, h * 0.14f, stroke)
                         canvas.drawLine(cx, h * 0.30f, w * 0.64f, h * 0.14f, stroke)
@@ -104,13 +112,13 @@ object HomeDashboard {
                     "movies" -> {
                         canvas.drawRoundRect(
                             RectF(w * 0.18f, h * 0.38f, w * 0.82f, h * 0.82f),
-                            dpf(5f), dpf(5f), fill
+                            dpf(4f), dpf(4f), fill
                         )
                         canvas.save()
                         canvas.rotate(-14f, w * 0.20f, h * 0.34f)
                         canvas.drawRoundRect(
                             RectF(w * 0.18f, h * 0.20f, w * 0.82f, h * 0.34f),
-                            dpf(4f), dpf(4f), fill
+                            dpf(3.5f), dpf(3.5f), fill
                         )
                         canvas.restore()
                     }
@@ -148,13 +156,13 @@ object HomeDashboard {
 
         fun topBtn(label: String, onClick: () -> Unit): TextView = TextView(context).apply {
             text = label
-            textSize = 13f
+            textSize = 12.5f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.WHITE)
+            setTextColor(Color.parseColor("#E6FFFFFF"))
             isFocusable = true
             isClickable = true
             background = pillBg()
-            setPadding(dp(14), dp(8), dp(14), dp(8))
+            setPadding(dp(14), dp(7), dp(14), dp(7))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -168,37 +176,37 @@ object HomeDashboard {
             isFocusable = true
             isClickable = true
             background = cardBg()
-            setPadding(dp(12), dp(18), dp(12), dp(18))
+            setPadding(dp(12), dp(16), dp(12), dp(16))
             layoutParams = LinearLayout.LayoutParams(
                 0,
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 1f
-            ).apply { setMargins(dp(7), 0, dp(7), 0) }
+            ).apply { setMargins(dp(6), 0, dp(6), 0) }
 
             addView(View(context).apply {
                 background = whiteIcon(kind)
-                layoutParams = LinearLayout.LayoutParams(dp(58), dp(58)).apply {
-                    setMargins(0, 0, 0, dp(16))
+                layoutParams = LinearLayout.LayoutParams(dp(46), dp(46)).apply {
+                    setMargins(0, 0, 0, dp(12))
                 }
             })
             addView(TextView(context).apply {
                 text = title
-                textSize = 16f
+                textSize = 14.5f
                 maxLines = 1
                 gravity = Gravity.CENTER
                 setTypeface(null, Typeface.BOLD)
-                setTextColor(Color.WHITE)
+                setTextColor(Color.parseColor("#E6FFFFFF"))
             })
             setOnClickListener { onSection(title) }
         }
 
         fun footerBox(): LinearLayout = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(11), dp(16), dp(11))
+            setPadding(dp(16), dp(10), dp(16), dp(10))
             background = GradientDrawable().apply {
                 cornerRadius = dpf(18f)
-                setColor(Color.parseColor("#80080A0F"))
-                setStroke(dp(1), Color.parseColor("#2EFFFFFF"))
+                setColor(Color.parseColor("#7306080C"))
+                setStroke(dp(1), Color.parseColor("#24FFFFFF"))
             }
         }
 
@@ -209,10 +217,10 @@ object HomeDashboard {
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
                 intArrayOf(
-                    Color.parseColor("#07090D"),
-                    Color.parseColor("#472D12"),
-                    Color.parseColor("#1B140C"),
-                    Color.parseColor("#07090D")
+                    Color.parseColor("#06080B"),
+                    Color.parseColor("#3B250F"),
+                    Color.parseColor("#18120B"),
+                    Color.parseColor("#06080B")
                 )
             )
         }
@@ -222,8 +230,8 @@ object HomeDashboard {
             gravity = Gravity.CENTER_VERTICAL
         }
         topBar.addView(TextView(context).apply {
-            text = "EMAD IPTV"
-            textSize = 22f
+            text = "EMAD 8K"
+            textSize = 21f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#F5C451"))
             setPadding(0, 0, dp(16), 0)
@@ -237,94 +245,3 @@ object HomeDashboard {
         root.addView(topBar)
 
         val cardsRow = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                0,
-                1f
-            ).apply { setMargins(0, dp(20), 0, dp(20)) }
-        }
-        cardsRow.addView(mainCard("live", "البث المباشر"))
-         cardsRow.addView(mainCard("movies", "الأفلام"))
-        cardsRow.addView(mainCard("series", "المسلسلات"))
-        cardsRow.addView(mainCard("recent", "متابعة"))
-        root.addView(cardsRow)
-
-        val rawId = Settings.Secure.getString(
-            context.contentResolver,
-            Settings.Secure.ANDROID_ID
-        ).orEmpty().ifBlank { "emad0001" }
-        val appKey = rawId.take(6).uppercase(Locale.US)
-
-        val leftInfo = footerBox().apply {
-            layoutParams = LinearLayout.LayoutParams(
-                0,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                1f
-            ).apply { setMargins(0, 0, dp(28), 0) }
-            addView(TextView(context).apply {
-                text = "معرّف الجهاز: $rawId"
-                textSize = 12.5f
-                gravity = Gravity.END
-                setTypeface(null, Typeface.BOLD)
-                setTextColor(Color.WHITE)
-            })
-            addView(TextView(context).apply {
-                text = "مفتاح الجهاز: $appKey"
-                textSize = 12.5f
-                gravity = Gravity.END
-                setTextColor(Color.parseColor("#E5E7EB"))
-                setPadding(0, dp(2), 0, dp(2))
-            })
-            statusView.apply {
-                textSize = 12.5f
-                gravity = Gravity.END
-                setTypeface(null, Typeface.BOLD)
-                setTextColor(Color.parseColor("#FBBF24"))
-            }
-            addView(statusView)
-        }
-
-        val ar = Locale("ar")
-        val now = Date()
-        val rightClock = footerBox().apply {
-            layoutParams = LinearLayout.LayoutParams(
-                0,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                1f
-            ).apply { setMargins(dp(28), 0, 0, 0) }
-            addView(TextView(context).apply {
-                text = "EMAD IPTV"
-                textSize = 13.5f
-                gravity = Gravity.END
-                setTypeface(null, Typeface.BOLD)
-                setTextColor(Color.WHITE)
-            })
-            addView(TextView(context).apply {
-                text = SimpleDateFormat("EEEE، d MMMM yyyy", ar).format(now)
-                textSize = 12.5f
-                gravity = Gravity.END
-                setTextColor(Color.WHITE)
-                setPadding(0, dp(2), 0, dp(2))
-            })
-            addView(TextView(context).apply {
-                text = SimpleDateFormat("HH:mm", ar).format(now)
-                textSize = 14f
-                gravity = Gravity.END
-                setTypeface(null, Typeface.BOLD)
-                setTextColor(Color.parseColor("#E5E7EB"))
-            })
-        }
-
-        val footer = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.BOTTOM
-        }
-        footer.addView(leftInfo)
-        footer.addView(rightClock)
-        root.addView(footer)
-
-        return root
-    }
-}
-       
