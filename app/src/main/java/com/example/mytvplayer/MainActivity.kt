@@ -72,8 +72,9 @@ class MainActivity : AppCompatActivity() {
         homeView = HomeDashboard.build(
             context = this,
             statusView = statusView,
-            onAddPlaylist = { askPlaylistUrl(prefs) },
-            onChangeServer = { askPlaylistUrl(prefs) },
+                        onAddPlaylist = { askM3u(prefs) },
+            onChangeServer = { askM3u(prefs) },
+
             onSettings = {
                 val options = arrayOf("Media3 (مدمج)", "مشغّل خارجي (VLC / MX)")
                 val current = if (prefs.getString("player_mode", "media3") == "external") 1 else 0
