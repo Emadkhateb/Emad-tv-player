@@ -412,8 +412,6 @@ class MainActivity : AppCompatActivity() {
                         logo = ""
                     }
           
-                        group = "عام"
-                    }
                 }
                 runOnUiThread {
                 channels=balancePlaylist(list)
