@@ -235,8 +235,9 @@ class MainActivity : AppCompatActivity() {
         playInSlot(item, fullPlayerBox)
     }
 
-    private fun closeFullPlayer() {
-        player?.stop
+        private fun closeFullPlayer() {
+        player?.stop()
+        detachPlayerView()
                 if (vodScreen != null) {
             vodScreen?.visibility = View.VISIBLE
         } else {
