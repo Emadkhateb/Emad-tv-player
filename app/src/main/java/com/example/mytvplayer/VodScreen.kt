@@ -11,6 +11,9 @@ import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageView
+
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -194,11 +197,10 @@ class VodScreen(
         }
     }
 
-    private fun posterCard(entry: VodEntry): LinearLayout = LinearLayout(context).apply {
-        orientation = VERTICAL
+       private fun posterCard(entry: VodEntry): FrameLayout = FrameLayout(context).apply {
         isFocusable = true
         isClickable = true
-        layoutParams = LayoutParams(0, dp(158), 1f).apply {
+        layoutParams = LayoutParams(0, dp(164), 1f).apply {
             setMargins(dp(5), 0, dp(5), 0)
         }
         background = GradientDrawable(
@@ -208,24 +210,44 @@ class VodScreen(
             cornerRadius = dp(12).toFloat()
             setStroke(dp(1), Color.parseColor("#2B4162"))
         }
-        setPadding(dp(10), dp(10), dp(10), dp(10))
 
+        val poster = ImageView(context).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+        }
+        PosterLoader.load(entry.episodes.first().logo, poster)
+        addView(poster, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
+        ))
+
+        val scrim = View(context).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.parseColor("#33070D18"), Color.parseColor("#E6070D18"))
+            )
+        }
+        addView(scrim, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
+        ))
+
+        val content = LinearLayout(context).apply {
+            orientation = VERTICAL
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+        }
         val badge = when {
             isSeries -> "${entry.episodes.size} حلقة"
             entry.year.isNotBlank() -> entry.year
             else -> "VOD"
         }
-
-        addView(TextView(context).apply {
+        content.addView(TextView(context).apply {
             text = badge
             textSize = 11f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#38BDF8"))
         })
-
-        addView(View(context).apply { layoutParams = LayoutParams(1, 0, 1f) })
-
-        addView(TextView(context).apply {
+        content.addView(View(context).apply { layoutParams = LayoutParams(1, 0, 1f) })
+        content.addView(TextView(context).apply {
             text = entry.title
             textSize = 13f
             maxLines = 2
@@ -233,15 +255,18 @@ class VodScreen(
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
         })
-
-        addView(TextView(context).apply {
+        content.addView(TextView(context).apply {
             text = entry.group
             textSize = 11f
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
-            setTextColor(Color.parseColor("#94A3B8"))
+            setTextColor(Color.parseColor("#CBD5E1"))
             setPadding(0, dp(4), 0, 0)
         })
+        addView(content, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
+        ))
 
         setOnClickListener { openDetails(entry) }
     }
