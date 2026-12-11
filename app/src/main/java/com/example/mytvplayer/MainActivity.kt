@@ -32,7 +32,12 @@ import java.net.URL
 import java.util.UUID
 import kotlin.concurrent.thread
 
-data class ChannelItem(val name: String, val url: String, val group: String = "عام")
+data class ChannelItem(
+    val name: String,
+    val url: String,
+    val group: String = "عام",
+    val logo: String = ""
+)
 
 class MainActivity : AppCompatActivity() {
     private lateinit var statusView: TextView
@@ -394,14 +399,19 @@ class MainActivity : AppCompatActivity() {
                 val list = ArrayList<ChannelItem>()
                 var title = ""
                 var group = "عام"
-                conn.inputStream.bufferedReader(Charsets.UTF_8).forEachLine { raw ->
-                    val line = raw.trim()
-                    if (line.startsWith("#EXTINF:", true)) {            
-                        group = readGroup(line)
+                                var logo = ""
+
+                          if (line.startsWith("#EXTINF:", true)) {
+                        group = readAttr(line, "group-title").ifBlank { "عام" }
+                        logo = readAttr(line, "tvg-logo")
                         title = line.substringAfterLast(",", "").trim()
                     } else if (line.startsWith("http", true)) {
-                        list.add(ChannelItem(title.ifBlank { "قناة" }, line, group))
+                        list.add(ChannelItem(title.ifBlank { "قناة" }, line, group, logo))
                         title = ""
+                        group = "عام"
+                        logo = ""
+                    }
+          
                         group = "عام"
                     }
                 }
@@ -437,6 +447,14 @@ class MainActivity : AppCompatActivity() {
                     ChannelItem(parts[0], parts[1], parts.getOrElse(2) { "عام" })
                 } else null
             }
+    }
+    private fun readAttr(line: String, attr: String): String {
+        val marker = attr + "=" + '"'
+        val start = line.indexOf(marker, ignoreCase = true)
+        if (start == -1) return ""
+        val valueStart = start + marker.length
+        val end = line.indexOf('"', valueStart)
+        return if (end == -1) "" else line.substring(valueStart, end).trim()
     }
 
     private fun showRecent() {
