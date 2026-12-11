@@ -100,7 +100,8 @@ class MainActivity : AppCompatActivity() {
                     "البث المباشر" -> openLiveScreen()
                     "الأفلام" -> openVodScreen("الأفلام", false)
                     "المسلسلات" -> openVodScreen("المسلسلات", true)
-                    else -> showChannels(title)
+                                        else -> showRecent()
+
                 }
   
             })
@@ -249,6 +250,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun playInSlot(item: ChannelItem, slot: FrameLayout) {
+                saveRecent(item)
         detachPlayerView()
         slot.addView(
             playerView,
@@ -344,7 +346,50 @@ class MainActivity : AppCompatActivity() {
             }
         }
         }
-    
+       private fun saveRecent(item: ChannelItem) {
+        val prefs = getSharedPreferences("emad_player", Context.MODE_PRIVATE)
+        val sep = "\u001F"
+        val entry = "${item.name.replace(sep, " ")}$sep${item.url}$sep${item.group.replace(sep, " ")}"
+        val old = prefs.getString("recent_items", "").orEmpty()
+            .lines()
+            .filter { it.isNotBlank() && !it.contains("$sep${item.url}$sep") }
+        val updated = (listOf(entry) + old).take(15).joinToString("\n")
+        prefs.edit().putString("recent_items", updated).apply()
+    }
+
+    private fun loadRecent(): List<ChannelItem> {
+        val prefs = getSharedPreferences("emad_player", Context.MODE_PRIVATE)
+        val sep = "\u001F"
+        return prefs.getString("recent_items", "").orEmpty()
+            .lines()
+            .mapNotNull { line ->
+                val parts = line.split(sep)
+                if (parts.size >= 2 && parts[1].isNotBlank()) {
+                    ChannelItem(parts[0], parts[1], parts.getOrElse(2) { "عام" })
+                } else null
+            }
+    }
+
+    private fun showRecent() {
+        val recent = loadRecent()
+        if (recent.isEmpty()) {
+            Toast.makeText(this, "لم تشغّل شيئاً بعد", Toast.LENGTH_SHORT).show()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("متابعة (${recent.size})")
+            .setItems(recent.map { it.name }.toTypedArray()) { _, i -> playFull(recent[i]) }
+            .setNeutralButton("مسح الكل") { _, _ ->
+                getSharedPreferences("emad_player", Context.MODE_PRIVATE)
+                    .edit()
+                    .remove("recent_items")
+                    .apply()
+                Toast.makeText(this, "تم مسح السجل", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("إغلاق", null)
+            .show()
+    }
+ 
     private fun balancePlaylist(all: List<ChannelItem>): List<ChannelItem> {
         val seriesRegex = Regex("(?i)S\\d{1,2}[\\s._-]*E\\d{1,3}")
         val movies = ArrayList<ChannelItem>()
