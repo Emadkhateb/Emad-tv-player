@@ -19,7 +19,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 
-private data class VodEntry(
+ data class VodEntry(
     val title: String,
     val group: String,
     val year: String,
