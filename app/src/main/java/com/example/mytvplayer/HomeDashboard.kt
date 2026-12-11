@@ -10,7 +10,6 @@ import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
-import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
@@ -39,65 +38,53 @@ object HomeDashboard {
         }
 
         fun pillBg(): StateListDrawable {
-            val focused = GradientDrawable().apply {
-                cornerRadius = dpf(9f)
-                setColor(Color.parseColor("#C2812B"))
-                setStroke(dp(2), Color.parseColor("#FDE68A"))
+            val f = GradientDrawable().apply {
+                cornerRadius = dpf(99f)
+                setColor(Color.parseColor("#164E63"))
+                setStroke(dp(2), Color.parseColor("#22D3EE"))
             }
-            val normal = GradientDrawable().apply {
-                cornerRadius = dpf(9f)
-                setColor(Color.parseColor("#6612151B"))
-                setStroke(dp(1), Color.parseColor("#33FFFFFF"))
+            val n = GradientDrawable().apply {
+                cornerRadius = dpf(99f)
+                setColor(Color.parseColor("#141C2B"))
+                setStroke(dp(1), Color.parseColor("#263449"))
             }
             return StateListDrawable().apply {
-                addState(intArrayOf(android.R.attr.state_focused), focused)
-                addState(intArrayOf(), normal)
+                addState(intArrayOf(android.R.attr.state_focused), f)
+                addState(intArrayOf(), n)
             }
         }
 
-        fun cardBg(): StateListDrawable {
-            val focused = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(
-                    Color.parseColor("#CC9E6B2B"),
-                    Color.parseColor("#AD5B4326"),
-                    Color.parseColor("#99211E1D")
-                )
+        fun tileBg(topHex: String, bottomHex: String): StateListDrawable {
+            val f = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.parseColor(topHex), Color.parseColor("#0F172A"))
             ).apply {
-                cornerRadius = dpf(14f)
-                setStroke(dp(2), Color.parseColor("#FDE68A"))
+                cornerRadius = dpf(18f)
+                setStroke(dp(2), Color.parseColor("#22D3EE"))
             }
-            val normal = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(
-                    Color.parseColor("#8C8F6229"),
-                    Color.parseColor("#734A3823"),
-                    Color.parseColor("#661C1B1B")
-                )
+            val n = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.parseColor(topHex), Color.parseColor(bottomHex))
             ).apply {
-                cornerRadius = dpf(14f)
-                setStroke(dp(1), Color.parseColor("#1AFFFFFF"))
+                cornerRadius = dpf(18f)
+                setStroke(dp(1), Color.parseColor("#243247"))
             }
             return StateListDrawable().apply {
-                addState(intArrayOf(android.R.attr.state_focused), focused)
-                addState(intArrayOf(), normal)
+                addState(intArrayOf(android.R.attr.state_focused), f)
+                addState(intArrayOf(), n)
             }
         }
 
-        fun whiteIcon(kind: String): Drawable = object : Drawable() {
+        fun iconDrawable(kind: String, tintHex: String): Drawable = object : Drawable() {
             private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#EBFFFFFF")
+                color = Color.parseColor(tintHex)
                 style = Paint.Style.STROKE
-                strokeWidth = dpf(2.8f)
+                strokeWidth = dpf(2.6f)
                 strokeCap = Paint.Cap.ROUND
                 strokeJoin = Paint.Join.ROUND
             }
             private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#EBFFFFFF")
-                style = Paint.Style.FILL
-            }
-            private val cut = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#CC4A3823")
+                color = Color.parseColor(tintHex)
                 style = Paint.Style.FILL
             }
 
@@ -109,45 +96,42 @@ object HomeDashboard {
                 when (kind) {
                     "live" -> {
                         canvas.drawRoundRect(
-                            RectF(w * 0.16f, h * 0.30f, w * 0.84f, h * 0.78f),
-                            dpf(5f), dpf(5f), stroke
+                            RectF(w * 0.14f, h * 0.24f, w * 0.86f, h * 0.76f),
+                            dpf(6f), dpf(6f), stroke
                         )
-                        canvas.drawLine(cx, h * 0.30f, w * 0.36f, h * 0.14f, stroke)
-                        canvas.drawLine(cx, h * 0.30f, w * 0.64f, h * 0.14f, stroke)
-                        canvas.drawLine(w * 0.32f, h * 0.86f, w * 0.68f, h * 0.86f, stroke)
+                        val play = Path().apply {
+                            moveTo(w * 0.44f, h * 0.39f)
+                            lineTo(w * 0.44f, h * 0.61f)
+                            lineTo(w * 0.63f, cy)
+                            close()
+                        }
+                        canvas.drawPath(play, fill)
+                        canvas.drawLine(w * 0.34f, h * 0.86f, w * 0.66f, h * 0.86f, stroke)
                     }
                     "movies" -> {
                         canvas.drawRoundRect(
-                            RectF(w * 0.18f, h * 0.38f, w * 0.82f, h * 0.82f),
-                            dpf(4f), dpf(4f), fill
+                            RectF(w * 0.16f, h * 0.22f, w * 0.84f, h * 0.78f),
+                            dpf(5f), dpf(5f), stroke
                         )
-                        canvas.save()
-                        canvas.rotate(-14f, w * 0.20f, h * 0.34f)
-                        canvas.drawRoundRect(
-                            RectF(w * 0.18f, h * 0.20f, w * 0.82f, h * 0.34f),
-                            dpf(3.5f), dpf(3.5f), fill
-                        )
-                        canvas.restore()
+                        canvas.drawLine(w * 0.32f, h * 0.22f, w * 0.32f, h * 0.78f, stroke)
+                        canvas.drawLine(w * 0.68f, h * 0.22f, w * 0.68f, h * 0.78f, stroke)
+                        canvas.drawLine(w * 0.16f, cy, w * 0.84f, cy, stroke)
                     }
                     "series" -> {
-                        val r = w * 0.32f
-                        canvas.drawCircle(cx, cy, r, fill)
-                        canvas.drawCircle(cx, cy, r * 0.16f, cut)
-                        val offsets = arrayOf(
-                            0f to -0.52f, 0.50f to -0.16f, 0.31f to 0.42f,
-                            -0.31f to 0.42f, -0.50f to -0.16f
+                        canvas.drawRoundRect(
+                            RectF(w * 0.18f, h * 0.34f, w * 0.82f, h * 0.80f),
+                            dpf(5f), dpf(5f), stroke
                         )
-                        for ((ox, oy) in offsets) {
-                            canvas.drawCircle(cx + r * ox, cy + r * oy, r * 0.20f, cut)
-                        }
+                        canvas.drawLine(w * 0.26f, h * 0.24f, w * 0.74f, h * 0.24f, stroke)
+                        canvas.drawLine(w * 0.34f, h * 0.15f, w * 0.66f, h * 0.15f, stroke)
                     }
                     else -> {
-                        val oval = RectF(w * 0.22f, h * 0.22f, w * 0.78f, h * 0.78f)
-                        canvas.drawArc(oval, -60f, 290f, false, stroke)
+                        val oval = RectF(w * 0.20f, h * 0.20f, w * 0.80f, h * 0.80f)
+                        canvas.drawArc(oval, -55f, 285f, false, stroke)
                         val arrow = Path().apply {
-                            moveTo(w * 0.24f, h * 0.24f)
-                            lineTo(w * 0.24f, h * 0.42f)
-                            lineTo(w * 0.42f, h * 0.36f)
+                            moveTo(w * 0.22f, h * 0.22f)
+                            lineTo(w * 0.22f, h * 0.42f)
+                            lineTo(w * 0.42f, h * 0.35f)
                             close()
                         }
                         canvas.drawPath(arrow, fill)
@@ -163,9 +147,9 @@ object HomeDashboard {
 
         fun topBtn(label: String, onClick: () -> Unit): TextView = TextView(context).apply {
             text = label
-            textSize = 12.5f
+            textSize = 12f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#EBFFFFFF"))
+            setTextColor(Color.parseColor("#E2E8F0"))
             isFocusable = true
             isClickable = true
             background = pillBg()
@@ -173,202 +157,224 @@ object HomeDashboard {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { setMargins(dp(10), 0, 0, 0) }
+            ).apply { setMargins(dp(8), 0, 0, 0) }
             bindFocus(this, 1.03f)
             setOnClickListener { onClick() }
         }
 
-        fun mainCard(kind: String, title: String, subtitle: String): LinearLayout =
-            LinearLayout(context).apply {
+        fun sideTile(
+            kind: String,
+            title: String,
+            subtitle: String,
+            tintHex: String,
+            topHex: String
+        ): LinearLayout = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            isFocusable = true
+            isClickable = true
+            background = tileBg(topHex, "#0D1422")
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                0,
+                1f
+            ).apply { setMargins(0, dp(5), 0, dp(5)) }
+
+            addView(View(context).apply {
+                background = iconDrawable(kind, tintHex)
+                layoutParams = LinearLayout.LayoutParams(dp(34), dp(34))
+            })
+            val texts = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                isFocusable = true
-                isClickable = true
-                background = cardBg()
-                setPadding(dp(12), dp(16), dp(12), dp(16))
                 layoutParams = LinearLayout.LayoutParams(
                     0,
-                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
                     1f
-                ).apply { setMargins(dp(6), 0, dp(6), 0) }
-
-                addView(View(context).apply {
-                    background = whiteIcon(kind)
-                    layoutParams = LinearLayout.LayoutParams(dp(46), dp(46)).apply {
-                        setMargins(0, 0, 0, dp(12))
-                    }
-                })
+                ).apply { setMargins(dp(14), 0, 0, 0) }
                 addView(TextView(context).apply {
                     text = title
-                    textSize = 15f
-                    maxLines = 1
-                    gravity = Gravity.CENTER
+                    textSize = 16f
+                    gravity = Gravity.END
                     setTypeface(null, Typeface.BOLD)
-                    setTextColor(Color.parseColor("#F5FFFFFF"))
+                    setTextColor(Color.parseColor("#F8FAFC"))
                 })
                 addView(TextView(context).apply {
                     text = subtitle
-                    textSize = 11f
-                    maxLines = 1
-                    gravity = Gravity.CENTER
-                    setTextColor(Color.parseColor("#B8E5E7EB"))
-                    setPadding(0, dp(4), 0, 0)
+                    textSize = 11.5f
+                    gravity = Gravity.END
+                    setTextColor(Color.parseColor("#94A3B8"))
+                    setPadding(0, dp(2), 0, 0)
                 })
-                bindFocus(this, 1.04f)
-                if (kind == "live") post { requestFocus() }
-                setOnClickListener { onSection(title) }
             }
-
-        fun footerBox(): LinearLayout = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(10), dp(16), dp(10))
-            background = GradientDrawable().apply {
-                cornerRadius = dpf(16f)
-                setColor(Color.parseColor("#7806080C"))
-                setStroke(dp(1), Color.parseColor("#24FFFFFF"))
-            }
+            addView(texts)
+            bindFocus(this, 1.02f)
+            setOnClickListener { onSection(title) }
         }
 
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_LTR
-            setPadding(dp(20), dp(16), dp(20), dp(16))
+            setPadding(dp(22), dp(16), dp(22), dp(14))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
                 intArrayOf(
-                    Color.parseColor("#06080B"),
-                    Color.parseColor("#3B250F"),
-                    Color.parseColor("#18120B"),
-                    Color.parseColor("#06080B")
+                    Color.parseColor("#060A12"),
+                    Color.parseColor("#0C1829"),
+                    Color.parseColor("#070B12")
                 )
             )
         }
+
+        val ar = Locale("ar")
+        val timeFmt = SimpleDateFormat("HH:mm", ar)
+        val dateFmt = SimpleDateFormat("EEEE، d MMMM", ar)
+        val clockText = TextView(context).apply {
+            textSize = 15f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#F8FAFC"))
+        }
+        val dateText = TextView(context).apply {
+            textSize = 11.5f
+            setTextColor(Color.parseColor("#94A3B8"))
+            setPadding(0, 0, dp(10), 0)
+        }
+        val tick = object : Runnable {
+            override fun run() {
+                val now = Date()
+                clockText.text = timeFmt.format(now)
+                dateText.text = dateFmt.format(now)
+                clockText.postDelayed(this, 30_000L)
+            }
+        }
+        clockText.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) {
+                clockText.removeCallbacks(tick)
+                tick.run()
+            }
+
+            override fun onViewDetachedFromWindow(v: View) {
+                clockText.removeCallbacks(tick)
+            }
+        })
 
         val topBar = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
         topBar.addView(TextView(context).apply {
-            text = "EMAD 8K"
-            textSize = 21f
+            text = "EMAD"
+            textSize = 20f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#F5C451"))
-            setPadding(0, 0, dp(16), 0)
+            setTextColor(Color.WHITE)
         })
-        topBar.addView(topBtn("Add Playlist", onAddPlaylist))
-        topBar.addView(topBtn("Change Server", onChangeServer))
+        topBar.addView(TextView(context).apply {
+            text = " 8K"
+            textSize = 20f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#22D3EE"))
+            setPadding(0, 0, dp(14), 0)
+        })
+        topBar.addView(topBtn("قائمة جديدة", onAddPlaylist))
+        topBar.addView(topBtn("السيرفر", onChangeServer))
         topBar.addView(topBtn("الإعدادات", onSettings))
         topBar.addView(View(context).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) })
+        topBar.addView(dateText)
+        topBar.addView(clockText)
         root.addView(topBar)
 
-        val cardsRow = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
+        val heroLive = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            isFocusable = true
+            isClickable = true
+            background = tileBg("#123548", "#0C1424")
+            setPadding(dp(22), dp(20), dp(22), dp(20))
             layoutParams = LinearLayout.LayoutParams(
+                0,
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                0,
-                1f
-            ).apply { setMargins(0, dp(22), 0, dp(22)) }
-        }
-        cardsRow.addView(mainCard("live", "البث المباشر", "قنوات وباقات"))
-        cardsRow.addView(mainCard("movies", "الأفلام", "مكتبة VOD"))
-        cardsRow.addView(mainCard("series", "المسلسلات", "مواسم وحلقات"))
-        cardsRow.addView(mainCard("recent", "متابعة", "آخر 15 عنصراً"))
-        root.addView(cardsRow)
+                1.18f
+            ).apply { setMargins(0, dp(5), dp(14), dp(5)) }
 
-        val rawId = Settings.Secure.getString(
-            context.contentResolver,
-            Settings.Secure.ANDROID_ID
-        ).orEmpty().ifBlank { "emad0001" }
-        val appKey = rawId.take(6).uppercase(Locale.US)
-
-        val leftInfo = footerBox().apply {
-            layoutParams = LinearLayout.LayoutParams(
-                0,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                1f
-            ).apply { setMargins(0, 0, dp(36), 0) }
             addView(TextView(context).apply {
-                text = "معرّف الجهاز: $rawId"
-                textSize = 12f
+                text = "LIVE"
+                textSize = 11f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.parseColor("#22D3EE"))
+            })
+            addView(View(context).apply { layoutParams = LinearLayout.LayoutParams(1, 0, 1f) })
+            addView(View(context).apply {
+                background = iconDrawable("live", "#22D3EE")
+                layoutParams = LinearLayout.LayoutParams(dp(56), dp(56)).apply {
+                    gravity = Gravity.END
+                    setMargins(0, 0, 0, dp(14))
+                }
+            })
+            addView(TextView(context).apply {
+                text = "البث المباشر"
+                textSize = 24f
                 gravity = Gravity.END
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(Color.WHITE)
             })
             addView(TextView(context).apply {
-                text = "مفتاح الجهاز: $appKey"
-                textSize = 12f
+                text = "باقات القنوات، البحث الفوري، والمعاينة قبل التكبير"
+                textSize = 12.5f
                 gravity = Gravity.END
-                setTextColor(Color.parseColor("#E5E7EB"))
-                setPadding(0, dp(2), 0, dp(2))
+                setTextColor(Color.parseColor("#CBD5E1"))
+                setPadding(0, dp(6), 0, 0)
             })
+            bindFocus(this, 1.02f)
+            post { requestFocus() }
+            setOnClickListener { onSection("البث المباشر") }
+        }
+
+        val rightStack = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                1f
+            )
+            addView(sideTile("movies", "الأفلام", "بوسترات واستئناف المشاهدة", "#38BDF8", "#16263E"))
+            addView(sideTile("series", "المسلسلات", "تجميع تلقائي للمواسم والحلقات", "#A78BFA", "#1F1D3A"))
+            addView(sideTile("recent", "متابعة", "آخر 15 قناة وفيلم وحلقة", "#34D399", "#132A29"))
+        }
+
+        val body = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                0,
+                1f
+            ).apply { setMargins(0, dp(16), 0, dp(12)) }
+            addView(heroLive)
+            addView(rightStack)
+        }
+        root.addView(body)
+
+        val statusBar = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+            background = GradientDrawable().apply {
+                cornerRadius = dpf(12f)
+                setColor(Color.parseColor("#990B1220"))
+                setStroke(dp(1), Color.parseColor("#1E293B"))
+            }
+            addView(TextView(context).apply {
+                text = "D-pad للتنقل • OK للتشغيل"
+                textSize = 11.5f
+                setTextColor(Color.parseColor("#64748B"))
+            })
+            addView(View(context).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) })
             statusView.apply {
                 textSize = 12f
-                gravity = Gravity.END
                 setTypeface(null, Typeface.BOLD)
-                setTextColor(Color.parseColor("#FBBF24"))
+                setTextColor(Color.parseColor("#22D3EE"))
             }
             addView(statusView)
         }
-
-        val ar = Locale("ar")
-        val dateFmt = SimpleDateFormat("EEEE، d MMMM yyyy", ar)
-        val timeFmt = SimpleDateFormat("HH:mm", ar)
-        val dateText = TextView(context).apply {
-            textSize = 12f
-            gravity = Gravity.END
-            setTextColor(Color.WHITE)
-            setPadding(0, dp(2), 0, dp(2))
-        }
-        val timeText = TextView(context).apply {
-            textSize = 13.5f
-            gravity = Gravity.END
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#E5E7EB"))
-        }
-
-        val tick = object : Runnable {
-            override fun run() {
-                val now = Date()
-                dateText.text = dateFmt.format(now)
-                timeText.text = timeFmt.format(now)
-                timeText.postDelayed(this, 30_000L)
-            }
-        }
-        timeText.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
-            override fun onViewAttachedToWindow(v: View) {
-                timeText.removeCallbacks(tick)
-                tick.run()
-            }
-
-            override fun onViewDetachedFromWindow(v: View) {
-                timeText.removeCallbacks(tick)
-            }
-        })
-
-        val rightClock = footerBox().apply {
-            layoutParams = LinearLayout.LayoutParams(
-                0,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                1f
-            ).apply { setMargins(dp(36), 0, 0, 0) }
-            addView(TextView(context).apply {
-                text = "EMAD 8K"
-                textSize = 13f
-                gravity = Gravity.END
-                setTypeface(null, Typeface.BOLD)
-                setTextColor(Color.parseColor("#F5C451"))
-            })
-            addView(dateText)
-            addView(timeText)
-        }
-
-        val footer = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.BOTTOM
-        }
-        footer.addView(leftInfo)
-        footer.addView(rightClock)
-        root.addView(footer)
+        root.addView(statusBar)
 
         return root
     }
