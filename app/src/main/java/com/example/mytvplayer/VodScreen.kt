@@ -327,6 +327,158 @@ class VodScreen(
                 .show()
             return
         }
+package com.example.mytvplayer
+
+import android.app.Dialog
+import android.content.Context
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
+import android.text.TextUtils
+import android.view.Gravity
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+
+object SeriesOverlay {
+    fun show(context: Context, entry: VodEntry, onPlay: (ChannelItem) -> Unit) {
+        fun dp(v: Int) = (v * context.resources.displayMetrics.density).toInt()
+        fun dpf(v: Float) = v * context.resources.displayMetrics.density
+
+        fun seasonOf(name: String): String {
+            val en = Regex("(?i)S(\\d{1,2})[\\s._-]*E\\d{1,3}").find(name)?.groupValues?.get(1)?.toIntOrNull()
+            val ar = Regex("موسم\\s*(\\d{1,2})").find(name)?.groupValues?.get(1)?.toIntOrNull()
+            return "الموسم ${en ?: ar ?: 1}"
+        }
+
+        fun pill(active: Boolean): StateListDrawable {
+            val focused = GradientDrawable().apply {
+                cornerRadius = dpf(10f)
+                setColor(Color.parseColor("#8A6B32"))
+                setStroke(dp(2), Color.parseColor("#F5C451"))
+            }
+            val normal = GradientDrawable().apply {
+                cornerRadius = dpf(10f)
+                setColor(Color.parseColor(if (active) "#243B5E" else "#121C2E"))
+                setStroke(dp(1), Color.parseColor(if (active) "#F5C451" else "#23344F"))
+            }
+            return StateListDrawable().apply {
+                addState(intArrayOf(android.R.attr.state_focused), focused)
+                addState(intArrayOf(), normal)
+            }
+        }
+
+        val grouped = entry.episodes.groupBy { seasonOf(it.name) }
+        val seasons = grouped.keys.toList()
+        var selected = seasons.first()
+
+        val dialog = Dialog(context, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
+        val seasonsBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        val episodesBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+
+        fun render() {
+            seasonsBox.removeAllViews()
+            seasons.forEach { s ->
+                seasonsBox.addView(TextView(context).apply {
+                    text = "$s (${grouped[s].orEmpty().size})"
+                    textSize = 13.5f
+                    gravity = Gravity.END
+                    setTypeface(null, Typeface.BOLD)
+                    setTextColor(Color.WHITE)
+                    isFocusable = true
+                    isClickable = true
+                    background = pill(s == selected)
+                    setPadding(dp(14), dp(11), dp(14), dp(11))
+                    layoutParams = LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 0, 0, dp(8)) }
+                    setOnClickListener {
+                        selected = s
+                        render()
+                    }
+                })
+            }
+
+            episodesBox.removeAllViews()
+            grouped[selected].orEmpty().forEachIndexed { i, ep ->
+                episodesBox.addView(TextView(context).apply {
+                    text = "${i + 1}. ${ep.name}"
+                    textSize = 14f
+                    maxLines = 2
+                    ellipsize = TextUtils.TruncateAt.END
+                    gravity = Gravity.END
+                    setTextColor(Color.WHITE)
+                    isFocusable = true
+                    isClickable = true
+                    background = pill(false)
+                    setPadding(dp(14), dp(12), dp(14), dp(12))
+                    layoutParams = LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 0, 0, dp(8)) }
+                    setOnClickListener {
+                        dialog.dismiss()
+                        onPlay(ep)
+                    }
+                })
+            }
+        }
+
+        val poster = ImageView(context).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            layoutParams = LinearLayout.LayoutParams(dp(84), dp(116)).apply { setMargins(0, 0, 0, dp(10)) }
+        }
+        PosterLoader.load(entry.episodes.first().logo, poster)
+
+        val left = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(dp(205), -1).apply { setMargins(0, 0, dp(14), 0) }
+            addView(poster)
+            addView(TextView(context).apply {
+                text = "رجوع"
+                textSize = 13.5f
+                gravity = Gravity.CENTER
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.WHITE)
+                isFocusable = true
+                isClickable = true
+                background = pill(false)
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 0, 0, dp(12)) }
+                setOnClickListener { dialog.dismiss() }
+            })
+            addView(ScrollView(context).apply { addView(seasonsBox) })
+        }
+
+        val right = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, -1, 1f)
+            addView(TextView(context).apply {
+                text = entry.title
+                textSize = 20f
+                gravity = Gravity.END
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.parseColor("#F5C451"))
+            })
+            addView(TextView(context).apply {
+                text = "${entry.group} • ${entry.episodes.size} حلقة"
+                textSize = 12f
+                gravity = Gravity.END
+                setTextColor(Color.parseColor("#CBD5E1"))
+                setPadding(0, dp(2), 0, dp(12))
+            })
+            addView(ScrollView(context).apply { addView(episodesBox) })
+        }
+
+        render()
+        dialog.setContentView(LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutDirection = android.view.View.LAYOUT_DIRECTION_LTR
+            setBackgroundColor(Color.parseColor("#070D18"))
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            addView(left)
+            addView(right)
+        })
+        dialog.show()
+    }
+}
 
         val labels = entry.episodes.mapIndexed { idx, ep -> "${idx + 1}. ${ep.name}" }.toTypedArray()
         AlertDialog.Builder(context)
