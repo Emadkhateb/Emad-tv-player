@@ -31,6 +31,37 @@ object XtreamInfo {
             onDone(meta)
         }
     }
+    fun fetchSeries(m3uUrl: String, title: String, onDone: (Meta?) -> Unit) {
+        val clean = title.trim()
+        val key = "s:${clean.lowercase()}"
+        cache.get(key)?.let { return onDone(it) }
+        val listApi = apiUrl(m3uUrl, "get_series") ?: return onDone(null)
+
+        thread {
+            val meta = runCatching {
+                val arr = org.json.JSONArray(getText(listApi))
+                var seriesId = ""
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    val name = o.optString("name").trim()
+                    if (name.equals(clean, true) || name.contains(clean, true) || clean.contains(name, true)) {
+                        seriesId = o.optString("series_id")
+                        if (seriesId.isNotBlank()) break
+                    }
+                }
+                if (seriesId.isBlank()) return@runCatching null
+                val infoApi = apiUrl(m3uUrl, "get_series_info&series_id=$seriesId") ?: return@runCatching null
+                val info = JSONObject(getText(infoApi)).optJSONObject("info") ?: return@runCatching null
+                Meta(
+                    plot = info.optString("plot").ifBlank { info.optString("description") }.trim(),
+                    rating = info.optString("rating").trim(),
+                    year = info.optString("releaseDate").ifBlank { info.optString("releasedate") }.take(4).trim()
+                )
+            }.getOrNull()
+            if (meta != null) cache.put(key, meta)
+            onDone(meta)
+        }
+    }
 
     private fun apiUrl(m3uUrl: String, action: String): String? {
         val uri = runCatching { Uri.parse(m3uUrl) }.getOrNull() ?: return null
