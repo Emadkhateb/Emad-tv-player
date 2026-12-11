@@ -66,91 +66,37 @@ class MainActivity : AppCompatActivity() {
                 prefs.edit().putString("device_key", it).apply()
             }
 
-        homeView = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutDirection = View.LAYOUT_DIRECTION_LTR
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.parseColor("#0B1628"), Color.parseColor("#060911"))
-            )
-            setPadding(dp(18), dp(14), dp(18), dp(14))
+                statusView = TextView(this).apply {
+            text = "جاهز"
         }
-
-        val topBar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        topBar.addView(TextView(this).apply {
-            text = "EMAD"
-            textSize = 22f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#38BDF8"))
-            setPadding(0, 0, dp(14), 0)
-        })
-        topBar.addView(pill("Add Playlist") { openUrlDialog(prefs) })
-        topBar.addView(pill("Change Server") {
-            val saved = prefs.getString("m3u_url", "").orEmpty()
-            if (saved.isBlank()) openUrlDialog(prefs) else loadM3u(saved)
-        })
-                topBar.addView(pill("الإعدادات") {
-            val options = arrayOf("Media3 (مدمج)", "مشغّل خارجي (VLC / MX)")
-            val current = if (prefs.getString("player_mode", "media3") == "external") 1 else 0
-            AlertDialog.Builder(this)
-                .setTitle("اختيار المشغّل")
-                .setSingleChoiceItems(options, current) { dialog, which ->
-                    val mode = if (which == 1) "external" else "media3"
-                    prefs.edit().putString("player_mode", mode).apply()
-                    Toast.makeText(this, options[which], Toast.LENGTH_SHORT).show()
-                    dialog.dismiss()
-                }
-                .setNegativeButton("إغلاق", null)
-                .show()
-        })
-        homeView.addView(topBar)
-
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
-            ).apply { setMargins(0, dp(14), 0, dp(14)) }
-        }
-        listOf("البث المباشر", "الأفلام", "المسلسلات", "متابعة").forEach { title ->
-            row.addView(card(title) {
-                              when (title) {
+        homeView = HomeDashboard.build(
+            context = this,
+            statusView = statusView,
+            onAddPlaylist = { askPlaylistUrl(prefs) },
+            onChangeServer = { askPlaylistUrl(prefs) },
+            onSettings = {
+                val options = arrayOf("Media3 (مدمج)", "مشغّل خارجي (VLC / MX)")
+                val current = if (prefs.getString("player_mode", "media3") == "external") 1 else 0
+                AlertDialog.Builder(this)
+                    .setTitle("اختيار المشغّل")
+                    .setSingleChoiceItems(options, current) { dialog, which ->
+                        val mode = if (which == 1) "external" else "media3"
+                        prefs.edit().putString("player_mode", mode).apply()
+                        Toast.makeText(this, options[which], Toast.LENGTH_SHORT).show()
+                        dialog.dismiss()
+                    }
+                    .setNegativeButton("إغلاق", null)
+                    .show()
+            },
+            onSection = { title ->
+                when (title) {
                     "البث المباشر" -> openLiveScreen()
                     "الأفلام" -> openVodScreen("الأفلام", false)
                     "المسلسلات" -> openVodScreen("المسلسلات", true)
-                                        else -> showRecent()
-
+                    else -> showRecent()
                 }
-  
-            })
-        }
-        homeView.addView(row)
-
-        val bottom = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            background = GradientDrawable().apply {
-                cornerRadius = dp(12).toFloat()
-                setColor(Color.parseColor("#0D1524"))
-                setStroke(dp(1), Color.parseColor("#243654"))
             }
-            setPadding(dp(14), dp(10), dp(14), dp(10))
-        }
-        statusView = TextView(this).apply {
-            text = "جاهز لإضافة M3U"
-            textSize = 12f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#38BDF8"))
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        }
-        bottom.addView(statusView)
-        bottom.addView(TextView(this).apply {
-            text = "ID: $deviceId  |  Key: $deviceKey"
-            textSize = 12f
-            setTextColor(Color.WHITE)
-        })
-        homeView.addView(bottom)
+        )
 
         playerView = PlayerView(this)
         fullPlayerBox = FrameLayout(this).apply {
