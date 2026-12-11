@@ -69,28 +69,8 @@ class MainActivity : AppCompatActivity() {
                 statusView = TextView(this).apply {
             text = "جاهز"
         }
-         homeView = HomeDashboard.build(
-            context = this,
-            statusView = statusView,
-            channels = channels,
-            onOpenLive = { _ -> openLiveScreen() },
-            onOpenVod = { title, isSeries, _ -> openVodScreen(title, isSeries) },
-            onPlayItem = { item -> playFull(item) },
-            onSettings = {
-                val options = arrayOf("Media3 (مدمج)", "مشغّل خارجي (VLC / MX)")
-                val current = if (prefs.getString("player_mode", "media3") == "external") 1 else 0
-                AlertDialog.Builder(this)
-                    .setTitle("اختيار المشغّل")
-                    .setSingleChoiceItems(options, current) { dialog, which ->
-                        val mode = if (which == 1) "external" else "media3"
-                        prefs.edit().putString("player_mode", mode).apply()
-                        Toast.makeText(this, options[which], Toast.LENGTH_SHORT).show()
-                        dialog.dismiss()
-                    }
-                    .setNegativeButton("إغلاق", null)
-                    .show()
-            }
-        )
+            homeView = buildHome(prefs)
+     
        
 
         playerView = PlayerView(this)
@@ -328,6 +308,60 @@ class MainActivity : AppCompatActivity() {
             .setNegativeButton("إلغاء", null)
             .show()
     }
+    private fun buildHome(prefs: android.content.SharedPreferences): LinearLayout =
+        HomeDashboard.build(
+            context = this,
+            statusView = statusView,
+            channels = channels,
+            onOpenLive = { _ -> openLiveScreen() },
+            onOpenVod = { title, isSeries, _ -> openVodScreen(title, isSeries) },
+            onPlayItem = { item -> playFull(item) },
+            onSettings = {
+                val options = arrayOf("تغيير رابط M3U", "Media3 (مدمج)", "مشغّل خارجي (VLC / MX)")
+                AlertDialog.Builder(this)
+                    .setTitle("الإعدادات")
+                    .setItems(options) { _, which ->
+                        when (which) {
+                            0 -> {
+                                val input = EditText(this).apply {
+                                    setText(prefs.getString("m3u_url", ""))
+                                    hint = "http://..."
+                                }
+                                AlertDialog.Builder(this)
+                                    .setTitle("رابط M3U")
+                                    .setView(input)
+                                    .setPositiveButton("موافق") { _, _ ->
+                                        val url = input.text.toString().trim()
+                                        if (!url.startsWith("http://", true) && !url.startsWith("https://", true)) {
+                                            Toast.makeText(this, "ابدأ الرابط بـ http:// أو https://", Toast.LENGTH_SHORT).show()
+                                            return@setPositiveButton
+                                        }
+                                        prefs.edit().putString("m3u_url", url).apply()
+                                        loadM3u(url)
+                                    }
+                                    .setNegativeButton("إلغاء", null)
+                                    .show()
+                            }
+                            1 -> prefs.edit().putString("player_mode", "media3").apply()
+                            2 -> prefs.edit().putString("player_mode", "external").apply()
+                        }
+                    }
+                    .setNegativeButton("إغلاق", null)
+                    .show()
+            }
+        )
+
+    private fun rebuildHome() {
+        val prefs = getSharedPreferences("emad_player", Context.MODE_PRIVATE)
+        (statusView.parent as? android.view.ViewGroup)?.removeView(statusView)
+        val fresh = buildHome(prefs)
+        val idx = container.indexOfChild(homeView)
+        val vis = homeView.visibility
+        if (idx >= 0) container.removeViewAt(idx)
+        fresh.visibility = vis
+        homeView = fresh
+        container.addView(homeView, if (idx >= 0) idx else 0)
+    }
 
     private fun loadM3u(url: String) {
         statusView.text = "جاري التحميل..."
@@ -360,6 +394,8 @@ class MainActivity : AppCompatActivity() {
                 }
                 runOnUiThread {
                 channels=balancePlaylist(list)
+                                        rebuildHome()
+
 
                     statusView.text = "تم تحميل ${channels.size} قناة"
                 }
