@@ -181,7 +181,7 @@ object SeriesOverlay {
                 })
             }
         
-            }
+        
          
             addView(ScrollView(context).apply { addView(episodesBox) })
         }
