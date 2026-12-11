@@ -135,6 +135,29 @@ object SeriesOverlay {
                 setTextColor(Color.parseColor("#CBD5E1"))
                 setPadding(0, dp(2), 0, dp(12))
             })
+               val plotView = TextView(context).apply {
+                text = "جاري جلب الشرح..."
+                textSize = 12.5f
+                maxLines = 4
+                ellipsize = TextUtils.TruncateAt.END
+                gravity = Gravity.END
+                setTextColor(Color.parseColor("#E5E7EB"))
+                setPadding(0, 0, 0, dp(10))
+            }
+            addView(plotView)
+            val m3u = context.getSharedPreferences("emad_player", Context.MODE_PRIVATE)
+                .getString("m3u_url", "").orEmpty()
+            XtreamInfo.fetchSeries(m3u, entry.title) { meta ->
+                plotView.post {
+                    val head = listOfNotNull(
+                        meta?.year?.takeIf { it.isNotBlank() },
+                        meta?.rating?.takeIf { it.isNotBlank() }?.let { "★ $it" }
+                    ).joinToString(" • ")
+                    val body = meta?.plot.orEmpty().ifBlank { "لا يوجد شرح من السيرفر" }
+                    plotView.text = if (head.isBlank()) body else "$head — $body"
+                }
+            }
+         
             addView(ScrollView(context).apply { addView(episodesBox) })
         }
 
