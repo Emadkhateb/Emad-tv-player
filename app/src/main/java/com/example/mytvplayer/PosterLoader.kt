@@ -12,27 +12,33 @@ object PosterLoader {
     private val cache = object : LruCache<String, Bitmap>(48) {}
 
     fun load(url: String, target: ImageView) {
-        target.tag = url
-        if (url.isBlank()) {
+        val clean = url.trim()
+        target.tag = clean
+        if (clean.isBlank()) {
             target.setImageDrawable(null)
             return
         }
-        cache.get(url)?.let {
+        cache.get(clean)?.let {
             target.setImageBitmap(it)
             return
         }
         target.setImageDrawable(null)
         thread {
             try {
-                val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                val conn = (URL(clean).openConnection() as HttpURLConnection).apply {
                     connectTimeout = 8000
                     readTimeout = 8000
                     instanceFollowRedirects = true
+                    setRequestProperty("User-Agent", "Mozilla/5.0")
                 }
-                val bmp = conn.inputStream.use { BitmapFactory.decodeStream(it) } ?: return@thread
-                cache.put(url, bmp)
+                val bytes = conn.inputStream.use { it.readBytes() }
+                val opts = BitmapFactory.Options().apply { inSampleSize = 2 }
+                val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
+                    ?: BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                    ?: return@thread
+                cache.put(clean, bmp)
                 target.post {
-                    if (target.tag == url) target.setImageBitmap(bmp)
+                    if (target.tag == clean) target.setImageBitmap(bmp)
                 }
             } catch (_: Exception) {
             }
