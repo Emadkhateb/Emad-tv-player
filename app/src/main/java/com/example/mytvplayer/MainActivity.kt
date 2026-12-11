@@ -322,26 +322,8 @@ class MainActivity : AppCompatActivity() {
                     .setTitle("الإعدادات")
                     .setItems(options) { _, which ->
                         when (which) {
-                            0 -> {
-                                val input = EditText(this).apply {
-                                    setText(prefs.getString("m3u_url", ""))
-                                    hint = "http://..."
-                                }
-                                AlertDialog.Builder(this)
-                                    .setTitle("رابط M3U")
-                                    .setView(input)
-                                    .setPositiveButton("موافق") { _, _ ->
-                                        val url = input.text.toString().trim()
-                                        if (!url.startsWith("http://", true) && !url.startsWith("https://", true)) {
-                                            Toast.makeText(this, "ابدأ الرابط بـ http:// أو https://", Toast.LENGTH_SHORT).show()
-                                            return@setPositiveButton
-                                        }
-                                        prefs.edit().putString("m3u_url", url).apply()
-                                        loadM3u(url)
-                                    }
-                                    .setNegativeButton("إلغاء", null)
-                                    .show()
-                            }
+                                                        0 -> PlaylistStore.openManager(this, prefs) { url -> loadM3u(url) }
+
                             1 -> prefs.edit().putString("player_mode", "media3").apply()
                             2 -> prefs.edit().putString("player_mode", "external").apply()
                         }
