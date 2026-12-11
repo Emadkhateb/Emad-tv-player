@@ -1,6 +1,7 @@
 package com.example.mytvplayer
 
 import android.app.AlertDialog
+import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
