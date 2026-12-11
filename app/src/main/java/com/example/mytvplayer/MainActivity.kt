@@ -400,6 +400,8 @@ class MainActivity : AppCompatActivity() {
                 var title = ""
                 var group = "عام"
                                 var logo = ""
+                conn.inputStream.bufferedReader(Charsets.UTF_8).forEachLine { raw ->
+                    val line = raw.trim()
 
                           if (line.startsWith("#EXTINF:", true)) {
                         group = readAttr(line, "group-title").ifBlank { "عام" }
