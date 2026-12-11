@@ -41,6 +41,8 @@ class VodScreen(
 
     private var selectedGroup = "الكل"
     private var query = ""
+    private val previewTitle = TextView(context)
+    private val previewPlot = TextView(context)
 
     init {
         orientation = HORIZONTAL
@@ -90,6 +92,34 @@ class VodScreen(
                 setMargins(0, 0, 0, dp(10))
             }
         }
+        previewTitle.apply {
+            textSize = 17f
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            gravity = Gravity.END
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#F5C451"))
+        }
+        previewPlot.apply {
+            textSize = 12.5f
+            maxLines = 3
+            ellipsize = TextUtils.TruncateAt.END
+            gravity = Gravity.END
+            setTextColor(Color.parseColor("#E5E7EB"))
+            setPadding(0, dp(4), 0, 0)
+        }
+        leftPane.addView(LinearLayout(context).apply {
+            orientation = VERTICAL
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(12).toFloat()
+                setColor(Color.parseColor("#CC0B1220"))
+                setStroke(dp(1), Color.parseColor("#2B4162"))
+            }
+            layoutParams = LayoutParams(-1, -2).apply { setMargins(dp(5), 0, dp(5), dp(8)) }
+            addView(previewTitle)
+            addView(previewPlot)
+        })
 
         val searchBox = EditText(context).apply {
             hint = "بحث في $screenTitle"
@@ -257,6 +287,28 @@ class VodScreen(
             background = cardFrame(hasFocus)
             scrim.visibility = if (hasFocus) VISIBLE else GONE
             content.visibility = if (hasFocus) VISIBLE else GONE
+                        if (hasFocus) {
+                val first = entry.episodes.first()
+                previewTitle.text = entry.title
+                previewPlot.text = if (isSeries) "${entry.group} • ${entry.episodes.size} حلقة" else "جاري جلب الشرح..."
+                previewPlot.tag = first.url
+                if (!isSeries) {
+                    val m3u = context.getSharedPreferences("emad_player", Context.MODE_PRIVATE)
+                        .getString("m3u_url", "").orEmpty()
+                    XtreamInfo.fetchMovie(m3u, first.url) { meta ->
+                        previewPlot.post {
+                            if (previewPlot.tag != first.url) return@post
+                            val info = listOfNotNull(
+                                meta?.year?.takeIf { it.isNotBlank() },
+                                meta?.rating?.takeIf { it.isNotBlank() }?.let { "★ $it" }
+                            ).joinToString(" • ")
+                            val plot = meta?.plot.orEmpty().ifBlank { entry.group }
+                            previewPlot.text = if (info.isBlank()) plot else "$info — $plot"
+                        }
+                    }
+                }
+            }
+
         }
         setOnClickListener { openDetails(entry) }
     }
