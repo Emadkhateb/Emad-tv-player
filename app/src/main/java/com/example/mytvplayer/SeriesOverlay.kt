@@ -146,7 +146,8 @@ object SeriesOverlay {
                 setPadding(0, 0, 0, dp(10))
             }
             addView(plotView)
-            val m3u = context.getSharedPreferences("emad_player", Context.MODE_PRIVATE)
+             val m3u = context.getSharedPreferences("emad_player", Context.MODE_PRIVATE).getString("m3u_url", "").orEmpty()
+
                     val first = entry.episodes.first()
             val onMeta: (XtreamInfo.Meta?) -> Unit = { meta ->
                 plotView.post {
