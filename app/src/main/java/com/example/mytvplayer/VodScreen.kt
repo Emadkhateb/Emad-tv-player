@@ -317,6 +317,11 @@ class VodScreen(
     }
 
     private fun openDetails(entry: VodEntry) {
+             if (!isSeries) {
+            SeriesOverlay.show(context, entry, false, onPlay)
+            return
+        }
+
         if (!isSeries || entry.episodes.size == 1) {
             val item = entry.episodes.first()
             val meta = listOf(entry.group, entry.year).filter { it.isNotBlank() }.joinToString(" • ")
