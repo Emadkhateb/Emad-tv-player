@@ -229,15 +229,22 @@ class MainActivity : AppCompatActivity() {
 
     private fun playFull(item: ChannelItem) {
         homeView.visibility = View.GONE
+                vodScreen?.visibility = View.GONE
+
         fullPlayerBox.visibility = View.VISIBLE
         playInSlot(item, fullPlayerBox)
     }
 
     private fun closeFullPlayer() {
-        player?.stop()
-        detachPlayerView()
+        player?.stop
+                if (vodScreen != null) {
+            vodScreen?.visibility = View.VISIBLE
+        } else {
+            homeView.visibility = View.VISIBLE
+        }
+
         fullPlayerBox.visibility = View.GONE
-        homeView.visibility = View.VISIBLE
+    
     }
 
     private fun playInSlot(item: ChannelItem, slot: FrameLayout) {
