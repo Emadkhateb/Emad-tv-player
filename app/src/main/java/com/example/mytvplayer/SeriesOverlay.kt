@@ -109,7 +109,8 @@ object SeriesOverlay {
             layoutParams = LinearLayout.LayoutParams(dp(205), -1).apply { setMargins(0, 0, dp(14), 0) }
             addView(poster)
             addView(TextView(context).apply {
-                text = "رجوع"
+                                text = t("رجوع", "Back")
+
                 textSize = 13.5f
                 gravity = Gravity.CENTER
                 setTypeface(null, Typeface.BOLD)
