@@ -147,7 +147,17 @@ object SettingsOverlay {
                     prefs.edit().remove("recent_15").apply()
                     Toast.makeText(context, t("تم مسح سجل المتابعة", "History cleared"), Toast.LENGTH_SHORT).show()
                 },
-                tile("m3u", t("إدارة القائمة", "Playlists")) { PlaylistStore.openManager(context, prefs) { dialog.dismiss(); onLoadUrl(it) } },
+                                tile("m3u", t("إدارة القائمة", "Playlists")) {
+                    PlaylistLoginOverlay.show(context, prefs, startXtream = false) { name, url ->
+                        val out = PlaylistStore.load(prefs).filterNot { it.url == url }.toMutableList()
+                        out.add(0, PlaylistStore.Entry(name, url))
+                        PlaylistStore.save(prefs, out)
+                        prefs.edit().putString("m3u_url", url).apply()
+                        dialog.dismiss()
+                        onLoadUrl(url)
+                    }
+                },
+
                 playerTile
             ))
             addView(rowOf(
