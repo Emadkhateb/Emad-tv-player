@@ -47,12 +47,17 @@ object PlaylistStore {
     }
 
     fun openManager(context: Context, prefs: SharedPreferences, onSelect: (String) -> Unit) {
+                val en = prefs.getString("app_lang", "ar") != "ar"
+        fun t(ar: String, eng: String) = if (en) eng else ar
+
         val list = load(prefs)
         val active = prefs.getString("m3u_url", "").orEmpty().trim()
-        val labels = list.map { if (it.url == active) "● ${it.name}" else it.name } + "+ إضافة سيرفر"
+        val labels = list.map { if (it.url == active) "● ${it.name}" else it.name } t("+ إضافة سيرفر", "+ Add Server")
+
 
         AlertDialog.Builder(context)
-            .setTitle("قوائم M3U")
+                        .setTitle(t("قوائم M3U", "M3U Playlists"))
+
             .setItems(labels.toTypedArray()) { _, which ->
                 if (which == list.size) {
                     askAdd(context, prefs, onSelect)
@@ -62,8 +67,9 @@ object PlaylistStore {
                     onSelect(picked.url)
                 }
             }
-            .setNeutralButton("حذف") { _, _ -> askDelete(context, prefs) }
-            .setNegativeButton("إغلاق", null)
+                  .setNeutralButton(t("حذف", "Delete")) { _, _ -> askDelete(context, prefs) }
+            .setNegativeButton(t("إغلاق", "Close"), null)
+      
             .show()
     }
 
