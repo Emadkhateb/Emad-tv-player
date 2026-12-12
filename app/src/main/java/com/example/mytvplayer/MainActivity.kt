@@ -172,6 +172,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun playFull(item: ChannelItem) {
+        PlayerExtras.recordRecent(this, item)
 
         homeView.visibility = View.GONE
                 vodScreen?.visibility = View.GONE
