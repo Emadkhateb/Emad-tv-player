@@ -13,5 +13,9 @@ jobs:
         with:
           fetch-depth: 0
       - run: |
-          git reset --hard ضع_الـSHA_هنا
-          git push --force origin main
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git rm -rf .
+          git checkout ضع_الـSHA_هنا -- .
+          git commit -m "Restore before icon changes"
+          git push origin main
