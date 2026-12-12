@@ -114,7 +114,14 @@ object SettingsOverlay {
                         prefs.getString("app_lang", "ar").orEmpty()
                     ) { key ->
                         prefs.edit().putString("app_lang", key).apply()
-                        Toast.makeText(context, "تم حفظ اللغة: $key", Toast.LENGTH_SHORT).show()
+                                             val loc = java.util.Locale(key)
+                        java.util.Locale.setDefault(loc)
+                        val cfg = context.resources.configuration
+                        cfg.setLocale(loc)
+                        @Suppress("DEPRECATION")
+                        context.resources.updateConfiguration(cfg, context.resources.displayMetrics)
+                        (context as? android.app.Activity)?.recreate()
+   
                     }
                 }
    
