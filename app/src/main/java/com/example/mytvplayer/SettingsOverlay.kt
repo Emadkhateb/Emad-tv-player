@@ -105,7 +105,17 @@ object SettingsOverlay {
                 setPadding(0, 0, 0, dp(16))
             })
                    addView(rowOf(
-                tile("xtream", t("الشبكة", "Network")) { openXtream(context, prefs) { dialog.dismiss(); onLoadUrl(it) } },
+                                tile("xtream", t("الشبكة", "Network")) {
+                    PlaylistLoginOverlay.show(context, prefs, startXtream = true) { name, url ->
+                        val out = PlaylistStore.load(prefs).filterNot { it.url == url }.toMutableList()
+                        out.add(0, PlaylistStore.Entry(name, url))
+                        PlaylistStore.save(prefs, out)
+                        prefs.edit().putString("m3u_url", url).apply()
+                        dialog.dismiss()
+                        onLoadUrl(url)
+                    }
+                },
+
                 tile("lock", t("رقابة الوالدين", "Parental Control")) { soon(t("رقابة الوالدين", "Parental Control")) },
                 tile("update", t("التحقق من وجود تحديثات", "Check Updates")) { soon(t("التحقق من وجود تحديثات", "Check Updates")) },
                 tile("lang", t("خيارات اللغة", "Language")) {
