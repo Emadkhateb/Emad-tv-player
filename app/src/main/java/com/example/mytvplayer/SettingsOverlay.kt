@@ -102,7 +102,22 @@ object SettingsOverlay {
                 tile("xtream", "الشبكة") { openXtream(context, prefs) { dialog.dismiss(); onLoadUrl(it) } },
                 tile("lock", "رقابة الوالدين") { soon("رقابة الوالدين") },
                 tile("update", "التحقق من وجود تحديثات") { soon("التحقق من وجود تحديثات") },
-                tile("lang", "خيارات اللغة") { soon("خيارات اللغة") }
+                             tile("lang", "خيارات اللغة") {
+                    OptionPickerOverlay.show(
+                        context,
+                        "اختر لغة التطبيق",
+                        listOf(
+                            "en" to "English", "ar" to "Arabic", "ru" to "Russian", "pt" to "Portugal", "de" to "German",
+                            "tr" to "Turkish", "pl" to "Poland", "sv" to "Sweden", "es" to "Spain", "br" to "Brazil",
+                            "sq" to "Albania", "el" to "Greece", "ro" to "Romania", "it" to "Italy", "nl" to "Nederlands"
+                        ),
+                        prefs.getString("app_lang", "ar").orEmpty()
+                    ) { key ->
+                        prefs.edit().putString("app_lang", key).apply()
+                        Toast.makeText(context, "تم حفظ اللغة: $key", Toast.LENGTH_SHORT).show()
+                    }
+                }
+   
             ))
             addView(rowOf(
                 tile("info", "معلومات التطبيق") { showInfo(context) },
