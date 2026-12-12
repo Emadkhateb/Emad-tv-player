@@ -81,20 +81,21 @@ object SettingsOverlay {
             views.forEach { addView(it) }
         }
 
-        fun modeLabel() = if (prefs.getString("player_mode", "media3") == "external") "خارجي" else "Exo"
-        val playerTile = tile("▶", "المشغّل: ${modeLabel()}") {}
+                fun modeLabel() = if (prefs.getString("player_mode", "media3") == "external") "خارجي" else "Exo"
+        val playerTile = tile("player", "اختيار مشغل البث المباشر") {}
         val playerTitle = playerTile.getChildAt(1) as TextView
+        playerTitle.text = "اختيار مشغل البث المباشر (${modeLabel()})"
         playerTile.setOnClickListener {
             val next = if (prefs.getString("player_mode", "media3") == "external") "media3" else "external"
             prefs.edit().putString("player_mode", next).apply()
-            playerTitle.text = "المشغّل: ${modeLabel()}"
+            playerTitle.text = "اختيار مشغل البث المباشر (${modeLabel()})"
         }
 
         val grid = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(22), dp(18), dp(22), dp(22))
             addView(TextView(context).apply {
-                text = "⚙ Settings"
+                text = "Settings"
                 textSize = 24f
                 gravity = Gravity.CENTER
                 setTypeface(null, Typeface.BOLD)
@@ -102,32 +103,33 @@ object SettingsOverlay {
                 setPadding(0, 0, 0, dp(16))
             })
             addView(rowOf(
-                tile("🌐", "خيارات اللغة") { soon("خيارات اللغة") },
-                tile("↻", "التحقق من التحديثات") { soon("التحديثات") },
-                tile("🔒", "رقابة الوالدين") { soon("رقابة الوالدين") },
-                tile("🔑", "دخول Xtream") { openXtream(context, prefs) { dialog.dismiss(); onLoadUrl(it) } }
+                tile("xtream", "الشبكة") { openXtream(context, prefs) { dialog.dismiss(); onLoadUrl(it) } },
+                tile("lock", "رقابة الوالدين") { soon("رقابة الوالدين") },
+                tile("update", "التحقق من وجود تحديثات") { soon("التحقق من وجود تحديثات") },
+                tile("lang", "خيارات اللغة") { soon("خيارات اللغة") }
             ))
             addView(rowOf(
-                tile("📺", "قوائم M3U") { PlaylistStore.openManager(context, prefs) { dialog.dismiss(); onLoadUrl(it) } },
-                playerTile,
-                tile("🗑", "مسح سجل المتابعة") {
+                tile("info", "معلومات التطبيق") { showInfo(context) },
+                tile("trash", "مسح ذاكرة التخزين المؤقت") {
                     prefs.edit().remove("recent_15").apply()
                     Toast.makeText(context, "تم مسح سجل المتابعة", Toast.LENGTH_SHORT).show()
                 },
-                tile("ℹ", "معلومات التطبيق") { showInfo(context) }
+                tile("m3u", "إدارة القائمة") { PlaylistStore.openManager(context, prefs) { dialog.dismiss(); onLoadUrl(it) } },
+                playerTile
             ))
             addView(rowOf(
-                tile("⚡", "التشغيل عند البدء") { soon("التشغيل عند البدء") },
-                tile("▦", "استراتيجية المحتوى") { soon("استراتيجية المحتوى") },
-                tile("🖼", "خلفية الرئيسية") { soon("خلفية الرئيسية") },
-                tile("✕", "إغلاق") { dialog.dismiss() }
+                tile("player", "اختيار مشغل الفيديو عند الطلب") { playerTile.performClick() },
+                tile("wall", "تغيير خلفية الشاشة الرئيسية") { soon("تغيير خلفية الشاشة الرئيسية") },
+                tile("strategy", "استراتيجية المحتوى") { soon("استراتيجية المحتوى") },
+                tile("boot", "التشغيل التلقائي عند البدء") { soon("التشغيل التلقائي عند البدء") }
             ))
             addView(rowOf(
-                tile("⚙", "المزيد من الإعدادات") { soon("المزيد من الإعدادات") },
-                tile("☰", "المزيد من الخيارات") { soon("المزيد من الخيارات") },
+                tile("more", "المزيد من الخيارات") { dialog.dismiss() },
+                tile("gear", "المزيد من الإعدادات") { soon("المزيد من الإعدادات") },
                 spacer(),
                 spacer()
             ))
+
         }
 
         dialog.setContentView(ScrollView(context).apply {
