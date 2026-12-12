@@ -116,7 +116,8 @@ object SeriesOverlay {
                 layoutParams = LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 0, 0, dp(12)) }
                 setOnClickListener { dialog.dismiss() }
             })
-            addView(ScrollView(context).apply { addView(seasonsBox) })
+                   if (isSeries) addView(ScrollView(context).apply { addView(seasonsBox) })
+ 
         }
 
         val right = LinearLayout(context).apply {
@@ -130,7 +131,8 @@ object SeriesOverlay {
                 setTextColor(Color.parseColor("#F5C451"))
             })
             addView(TextView(context).apply {
-                text = "${entry.group} • ${entry.episodes.size} حلقة"
+                                text = if (isSeries) "${entry.group} • ${entry.episodes.size} حلقة" else entry.group
+
                 textSize = 12f
                 gravity = Gravity.END
                 setTextColor(Color.parseColor("#CBD5E1"))
@@ -184,7 +186,9 @@ object SeriesOverlay {
         
         
          
-            addView(ScrollView(context).apply { addView(episodesBox) })
+                if (isSeries) addView(ScrollView(context).apply { addView(episodesBox) })
+                    
+
         }
 
         render()
