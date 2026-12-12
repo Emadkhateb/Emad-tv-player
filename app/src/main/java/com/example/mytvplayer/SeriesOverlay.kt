@@ -18,11 +18,15 @@ object SeriesOverlay {
 
         fun dp(v: Int) = (v * context.resources.displayMetrics.density).toInt()
         fun dpf(v: Float) = v * context.resources.displayMetrics.density
+        val en = context.getSharedPreferences("emad_player", Context.MODE_PRIVATE)
+            .getString("app_lang", "ar") != "ar"
+        fun t(ar: String, eng: String) = if (en) eng else ar
 
         fun seasonOf(name: String): String {
             val en = Regex("(?i)S(\\d{1,2})[\\s._-]*E\\d{1,3}").find(name)?.groupValues?.get(1)?.toIntOrNull()
             val ar = Regex("موسم\\s*(\\d{1,2})").find(name)?.groupValues?.get(1)?.toIntOrNull()
-            return "الموسم ${en ?: ar ?: 1}"
+                        return "${t("الموسم", "Season")} ${en ?: ar ?: 1}"
+
         }
 
         fun pill(active: Boolean): StateListDrawable {
