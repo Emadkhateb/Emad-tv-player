@@ -53,12 +53,8 @@ object SettingsOverlay {
             background = tileBg()
             setPadding(dp(10), dp(16), dp(10), dp(16))
             layoutParams = LinearLayout.LayoutParams(0, dp(96), 1f).apply { setMargins(dp(6), dp(6), dp(6), dp(6)) }
-            addView(TextView(context).apply {
-                text = icon
-                textSize = 22f
-                gravity = Gravity.CENTER
-                setTextColor(Color.WHITE)
-            })
+                        addView(SettingsIcons.view(context, icon))
+
             addView(TextView(context).apply {
                 text = label
                 textSize = 12.5f
