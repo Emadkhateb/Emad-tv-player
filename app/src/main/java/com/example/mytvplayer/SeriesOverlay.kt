@@ -136,7 +136,7 @@ object SeriesOverlay {
                 setTextColor(Color.parseColor("#F5C451"))
             })
             addView(TextView(context).apply {
-                                text = if (isSeries) "${entry.group} • ${entry.episodes.size} حلقة" else entry.group
+                 text = if (isSeries) "${entry.group} • ${entry.episodes.size} ${t("حلقة", "ep")}" else entry.group
 
                 textSize = 12f
                 gravity = Gravity.END
@@ -144,7 +144,8 @@ object SeriesOverlay {
                 setPadding(0, dp(2), 0, dp(12))
             })
                val plotView = TextView(context).apply {
-                text = "جاري جلب الشرح..."
+                                text = t("جاري جلب الشرح...", "Loading description...")
+
                 textSize = 12.5f
            maxLines = if (isSeries) 4 else 10
 
@@ -164,8 +165,9 @@ object SeriesOverlay {
                         meta?.year?.takeIf { it.isNotBlank() },
                         meta?.rating?.takeIf { it.isNotBlank() }?.let { "★ $it" }
                     ).joinToString(" • ")
-                    val body = meta?.plot.orEmpty().ifBlank { "لا يوجد شرح من السيرفر" }
-                    plotView.text = if (head.isBlank()) body else "$head — $body"
+                                   val body = meta?.plot.orEmpty().ifBlank { t("لا يوجد شرح من السيرفر", "No description from server") }
+                plotView.text = if (head.isBlank()) body else "$head — $body"
+ 
                 }
             }
             if (isSeries) XtreamInfo.fetchSeries(m3u, entry.title, onMeta)
@@ -173,7 +175,8 @@ object SeriesOverlay {
 
             if (!isSeries) {
                 addView(TextView(context).apply {
-                    text = "تشغيل"
+                                        text = t("تشغيل", "Play")
+
                     textSize = 15f
                     gravity = Gravity.CENTER
                     setTypeface(null, Typeface.BOLD)
