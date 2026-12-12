@@ -67,7 +67,8 @@ object PlaylistStore {
                     onSelect(picked.url)
                 }
             }
-                           .setNeutralButton(t("حذف", "Delete") as CharSequence) { _, _ -> askDelete(context, prefs) }
+                                       .setNeutralButton(t("حذف", "Delete"), android.content.DialogInterface.OnClickListener { _, _ -> askDelete(context, prefs) })
+
                                 .setNegativeButton(t("إغلاق", "Close") as CharSequence, null)
       
             .show()
