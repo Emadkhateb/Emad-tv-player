@@ -40,7 +40,7 @@ object PlaylistStore {
         return out
     }
 
-    private fun save(prefs: SharedPreferences, list: List<Entry>) {
+     fun save(prefs: SharedPreferences, list: List<Entry>) {
         val arr = JSONArray()
         list.forEach { arr.put(JSONObject().put("name", it.name).put("url", it.url)) }
         prefs.edit().putString(KEY, arr.toString()).apply()
