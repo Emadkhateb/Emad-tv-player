@@ -68,7 +68,8 @@ object PlaylistStore {
                 }
             }
                   .setNeutralButton(t("حذف", "Delete")) { _, _ -> askDelete(context, prefs) }
-            .setNegativeButton(t("إغلاق", "Close"), null)
+                      .setNegativeButton(t("إغلاق", "Close"), null)
+  
       
             .show()
     }
