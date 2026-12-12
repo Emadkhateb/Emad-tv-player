@@ -47,18 +47,16 @@ object PlaylistStore {
     }
 
     fun openManager(context: Context, prefs: SharedPreferences, onSelect: (String) -> Unit) {
-                val en = prefs.getString("app_lang", "ar") != "ar"
-        fun t(ar: String, eng: String) = if (en) eng else ar
+        val en = prefs.getString("app_lang", "ar") != "ar"
+        fun t(ar: String, eng: String): String = if (en) eng else ar
 
         val list = load(prefs)
         val active = prefs.getString("m3u_url", "").orEmpty().trim()
-        val labels = list.map { if (it.url == active) "● ${it.name}" else it.name } t("+ إضافة سيرفر", "+ Add Server")
-
+        val labels = (list.map { if (it.url == active) "• ${it.name}" else it.name } + t("+ إضافة سيرفر", "+ Add Server")).toTypedArray()
 
         AlertDialog.Builder(context)
-                        .setTitle(t("قوائم M3U", "M3U Playlists"))
-
-            .setItems(labels.toTypedArray()) { _, which ->
+            .setTitle(t("قوائم M3U", "M3U Playlists"))
+            .setItems(labels) { _, which ->
                 if (which == list.size) {
                     askAdd(context, prefs, onSelect)
                 } else {
@@ -67,12 +65,11 @@ object PlaylistStore {
                     onSelect(picked.url)
                 }
             }
-                                       .setNeutralButton(t("حذف", "Delete"), android.content.DialogInterface.OnClickListener { _, _ -> askDelete(context, prefs) })
-
-                                .setNegativeButton(t("إغلاق", "Close") as CharSequence, null)
-      
+            .setNeutralButton(t("حذف", "Delete")) { _, _ -> askDelete(context, prefs) }
+            .setNegativeButton(t("إغلاق", "Close"), null)
             .show()
     }
+    
 
     private fun askAdd(context: Context, prefs: SharedPreferences, onSelect: (String) -> Unit) {
         val items = arrayOf("اسم مستخدم + كلمة مرور (Xtream)", "رابط M3U مباشر")
