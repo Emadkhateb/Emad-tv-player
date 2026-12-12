@@ -95,7 +95,8 @@ object SeriesOverlay {
 
         val poster = ImageView(context).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
-            layoutParams = LinearLayout.LayoutParams(dp(84), dp(116)).apply { setMargins(0, 0, 0, dp(10)) }
+                        layoutParams = LinearLayout.LayoutParams(dp(if (isSeries) 84 else 160), dp(if (isSeries) 116 else 230)).apply { setMargins(0, 0, 0, dp(12)) }
+
         }
         PosterLoader.load(entry.episodes.first().logo, poster)
 
@@ -141,13 +142,15 @@ object SeriesOverlay {
                val plotView = TextView(context).apply {
                 text = "جاري جلب الشرح..."
                 textSize = 12.5f
-                maxLines = 4
+           maxLines = if (isSeries) 4 else 10
+
                 ellipsize = TextUtils.TruncateAt.END
                 gravity = Gravity.END
                 setTextColor(Color.parseColor("#E5E7EB"))
                 setPadding(0, 0, 0, dp(10))
             }
-            addView(plotView)
+                        if (isSeries) addView(plotView)
+
              val m3u = context.getSharedPreferences("emad_player", Context.MODE_PRIVATE).getString("m3u_url", "").orEmpty()
 
                     val first = entry.episodes.first()
@@ -182,6 +185,11 @@ object SeriesOverlay {
                         onPlay(first)
                     }
                 })
+                         addView(ScrollView(context).apply {
+                    layoutParams = LinearLayout.LayoutParams(-1, 0, 1f).apply { setMargins(0, dp(6), 0, 0) }
+                    addView(plotView)
+                })
+       
             }
         
         
