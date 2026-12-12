@@ -89,12 +89,20 @@ class MainActivity : AppCompatActivity() {
                 setPadding(22, 12, 22, 12)
                 setOnClickListener { PlayerExtras.pickTracks(this@MainActivity, player, trackType, label) }
             }
-            addView(android.widget.LinearLayout(this@MainActivity).apply {
+                    val tracksBar = android.widget.LinearLayout(this@MainActivity).apply {
+                visibility = View.GONE
                 addView(trackBtn("الترجمة", androidx.media3.common.C.TRACK_TYPE_TEXT))
                 addView(trackBtn("الصوت", androidx.media3.common.C.TRACK_TYPE_AUDIO))
-            }, FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP or android.view.Gravity.END).apply {
+            }
+            addView(tracksBar, FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP or android.view.Gravity.END).apply {
                 setMargins(20, 20, 20, 20)
             })
+            playerView.setControllerVisibilityListener(
+                androidx.media3.ui.PlayerView.ControllerVisibilityListener { v ->
+                    tracksBar.visibility = v
+                }
+            )
+
 
         }
 
