@@ -53,13 +53,13 @@ object SettingsOverlay {
             isFocusable = true
             isClickable = true
             background = tileBg()
-            setPadding(dp(10), dp(16), dp(10), dp(16))
-            layoutParams = LinearLayout.LayoutParams(0, dp(96), 1f).apply { setMargins(dp(6), dp(6), dp(6), dp(6)) }
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            layoutParams = LinearLayout.LayoutParams(0, dp(108), 1f).apply { setMargins(dp(6), dp(6), dp(6), dp(6)) }
                         addView(SettingsIcons.view(context, icon))
 
             addView(TextView(context).apply {
                 text = label
-                textSize = 12.5f
+                textSize = 11.5f
                 gravity = Gravity.CENTER
                 maxLines = 2
                 setTypeface(null, Typeface.BOLD)
@@ -70,7 +70,7 @@ object SettingsOverlay {
         }
 
         fun spacer() = View(context).apply {
-            layoutParams = LinearLayout.LayoutParams(0, dp(96), 1f).apply { setMargins(dp(6), dp(6), dp(6), dp(6)) }
+            layoutParams = LinearLayout.LayoutParams(0, dp(108), 1f).apply { setMargins(dp(6), dp(6), dp(6), dp(6)) }
         }
 
         fun rowOf(vararg views: View) = LinearLayout(context).apply {
