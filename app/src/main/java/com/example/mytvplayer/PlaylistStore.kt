@@ -72,16 +72,15 @@ object PlaylistStore {
     
 
     private fun askAdd(context: Context, prefs: SharedPreferences, onSelect: (String) -> Unit) {
-        val items = arrayOf("اسم مستخدم + كلمة مرور (Xtream)", "رابط M3U مباشر")
-        AlertDialog.Builder(context)
-            .setTitle("طريقة الإضافة")
-            .setItems(items) { _, which ->
-                if (which == 0) askXtream(context, prefs, onSelect)
-                else askDirectUrl(context, prefs, onSelect)
-            }
-            .setNegativeButton("إلغاء", null)
-            .show()
+        PlaylistLoginOverlay.show(context, prefs, startXtream = false) { name, url ->
+            val out = load(prefs).filterNot { it.url == url }.toMutableList()
+            out.add(0, SavedPlaylist(name, url))
+            save(prefs, out)
+            prefs.edit().putString("m3u_url", url).apply()
+            onSelect(url)
+        }
     }
+    
 
     private fun askXtream(context: Context, prefs: SharedPreferences, onSelect: (String) -> Unit) {
         val nameBox = EditText(context).apply { hint = "اسم القائمة (اختياري)" }
