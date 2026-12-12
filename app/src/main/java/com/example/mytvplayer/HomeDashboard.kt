@@ -189,7 +189,8 @@ object HomeDashboard {
             addView(card("live", "البث المباشر") { onOpenLive(null) })
             addView(card("movies", "الأفلام") { onOpenVod("الأفلام", false, null) })
             addView(card("series", "المسلسلات") { onOpenVod("المسلسلات", true, null) })
-            addView(card("recent", "متابعة") { channels.firstOrNull()?.let(onPlayItem) ?: onOpenLive(null) })
+                        addView(card("recent", "متابعة") { PlayerExtras.showRecent(context, channels, onPlayItem) })
+
         }
         root.addView(row)
 
