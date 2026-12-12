@@ -16,8 +16,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.10.2
-                - name: Generate launcher PNG
+      - name: Generate launcher PNG
         run: |
+          python3 -m pip install --quiet pillow
           python3 - <<'PY'
           import os
           from PIL import Image, ImageDraw
@@ -31,7 +32,6 @@ jobs:
           d.rounded_rectangle([176, 362, 336, 384], radius=11, fill=(245, 196, 81, 255))
           img.save("app/src/main/res/mipmap-xxxhdpi/ic_launcher.png")
           PY
-
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
