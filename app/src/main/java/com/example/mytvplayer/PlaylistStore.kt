@@ -67,9 +67,8 @@ object PlaylistStore {
                     onSelect(picked.url)
                 }
             }
-                  .setNeutralButton(t("حذف", "Delete")) { _, _ -> askDelete(context, prefs) }
-                      .setNegativeButton(t("إغلاق", "Close"), null)
-  
+                           .setNeutralButton(t("حذف", "Delete") as CharSequence) { _, _ -> askDelete(context, prefs) }
+                                .setNegativeButton(t("إغلاق", "Close") as CharSequence, null)
       
             .show()
     }
