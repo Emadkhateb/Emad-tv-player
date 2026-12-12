@@ -30,7 +30,7 @@ jobs:
           d.rounded_rectangle([112, 146, 400, 336], radius=26, fill=(17, 24, 39, 255), outline=(245, 196, 81, 255), width=18)
           d.polygon([(228, 198), (312, 241), (228, 284)], fill=(245, 196, 81, 255))
           d.rounded_rectangle([176, 362, 336, 384], radius=11, fill=(245, 196, 81, 255))
-          img.save("app/src/main/res/mipmap-xxxhdpi/ic_launcher.png")
+                    img.resize((192, 192), Image.LANCZOS).save("app/src/main/res/mipmap-xxxhdpi/ic_launcher.png")
           for folder, sz in [("mipmap-mdpi", 48), ("mipmap-hdpi", 72), ("mipmap-xhdpi", 96), ("mipmap-xxhdpi", 144)]:
             os.makedirs(f"app/src/main/res/{folder}", exist_ok=True)
             img.resize((sz, sz), Image.LANCZOS).save(f"app/src/main/res/{folder}/ic_launcher.png")
