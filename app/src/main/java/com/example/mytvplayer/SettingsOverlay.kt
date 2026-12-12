@@ -79,16 +79,20 @@ object SettingsOverlay {
             views.forEach { addView(it) }
         }
 
-                fun modeLabel() = if (prefs.getString("player_mode", "media3") == "external") "خارجي" else "Exo"
-        val playerTile = tile("player", "اختيار مشغل البث المباشر") {}
-        val playerTitle = playerTile.getChildAt(1) as TextView
-        playerTitle.text = "اختيار مشغل البث المباشر (${modeLabel()})"
-        playerTile.setOnClickListener {
-            val next = if (prefs.getString("player_mode", "media3") == "external") "media3" else "external"
-            prefs.edit().putString("player_mode", next).apply()
-            playerTitle.text = "اختيار مشغل البث المباشر (${modeLabel()})"
+              fun modeLabel(key: String) = if (prefs.getString(key, "media3") == "external") t("خارجي", "External") else "Exo"
+        fun bindModeTile(title: String, key: String): LinearLayout {
+            val tileView = tile("player", "$title (${modeLabel(key)})") {}
+            val labelView = tileView.getChildAt(1) as TextView
+            tileView.setOnClickListener {
+                pickPlayer(context, prefs, title, key) {
+                    labelView.text = "$title (${modeLabel(key)})"
+                }
+            }
+            return tileView
         }
-
+        val playerTile = bindModeTile(t("مشغّل البث", "Live Player"), "player_mode")
+        val vodTile = bindModeTile(t("مشغّل الفيديو", "VOD Player"), "vod_player_mode")
+          
         val grid = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(22), dp(18), dp(22), dp(22))
@@ -137,7 +141,7 @@ object SettingsOverlay {
                 playerTile
             ))
             addView(rowOf(
-                tile("player", t("اختيار مشغل الفيديو عند الطلب", "VOD Player")) { playerTile.performClick() },
+                                vodTile,
                 tile("wall", t("تغيير خلفية الشاشة الرئيسية", "Wallpaper")) { soon(t("تغيير خلفية الشاشة الرئيسية", "Wallpaper")) },
                 tile("strategy", t("استراتيجية المحتوى", "Content Strategy")) { soon(t("استراتيجية المحتوى", "Content Strategy")) },
                 tile("boot", t("التشغيل التلقائي عند البدء", "Auto Start")) { soon(t("التشغيل التلقائي عند البدء", "Auto Start")) }
