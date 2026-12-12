@@ -172,6 +172,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun playFull(item: ChannelItem) {
+                if (getSharedPreferences("emad_player", Context.MODE_PRIVATE).getString("player_mode", "media3") != "external") {
+            startActivity(android.content.Intent(this, VlcPlayerActivity::class.java).putExtra("url", item.url))
+            return
+        }
+
         homeView.visibility = View.GONE
                 vodScreen?.visibility = View.GONE
 
