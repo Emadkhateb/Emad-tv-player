@@ -16,6 +16,22 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.10.2
+                - name: Generate launcher PNG
+        run: |
+          python3 - <<'PY'
+          import os
+          from PIL import Image, ImageDraw
+
+          os.makedirs("app/src/main/res/mipmap-xxxhdpi", exist_ok=True)
+          img = Image.new("RGBA", (512, 512), (11, 17, 32, 255))
+          d = ImageDraw.Draw(img)
+          d.pieslice([-140, -260, 652, 310], 0, 180, fill=(23, 37, 68, 255))
+          d.rounded_rectangle([112, 146, 400, 336], radius=26, fill=(17, 24, 39, 255), outline=(245, 196, 81, 255), width=18)
+          d.polygon([(228, 198), (312, 241), (228, 284)], fill=(245, 196, 81, 255))
+          d.rounded_rectangle([176, 362, 336, 384], radius=11, fill=(245, 196, 81, 255))
+          img.save("app/src/main/res/mipmap-xxxhdpi/ic_launcher.png")
+          PY
+
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
