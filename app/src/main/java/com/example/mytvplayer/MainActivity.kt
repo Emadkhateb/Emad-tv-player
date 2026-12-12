@@ -262,8 +262,9 @@ class MainActivity : AppCompatActivity() {
                         savePlaybackPosition()
         currentItem = item
 
-                     val mode = getSharedPreferences("emad_player", Context.MODE_PRIVATE)
-            .getString("player_mode", "media3")
+                val modeKey = if (isVodItem(item)) "vod_player_mode" else "player_mode"
+        val mode = getSharedPreferences("emad_player", Context.MODE_PRIVATE).getString(modeKey, "media3")
+
         if (mode == "external") {
             openExternalPlayer(item)
             return
