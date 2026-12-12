@@ -74,7 +74,7 @@ object PlaylistStore {
     private fun askAdd(context: Context, prefs: SharedPreferences, onSelect: (String) -> Unit) {
         PlaylistLoginOverlay.show(context, prefs, startXtream = false) { name, url ->
             val out = load(prefs).filterNot { it.url == url }.toMutableList()
-            out.add(0, SavedPlaylist(name, url))
+            out.add(0, Entry(name, url))
             save(prefs, out)
             prefs.edit().putString("m3u_url", url).apply()
             onSelect(url)
