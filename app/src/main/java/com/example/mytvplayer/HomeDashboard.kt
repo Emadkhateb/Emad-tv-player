@@ -56,6 +56,10 @@ object HomeDashboard {
             }
         }
 
+                val en = context.getSharedPreferences("emad_player", Context.MODE_PRIVATE)
+            .getString("app_lang", "ar") != "ar"
+        fun t(ar: String, eng: String) = if (en) eng else ar
+
         fun cardBg(): StateListDrawable {
             val f = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
@@ -180,16 +184,18 @@ object HomeDashboard {
         })
         topBar.addView(topBtn("Add Playlist", onSettings))
         topBar.addView(topBtn("Change Server", onSettings))
-        topBar.addView(topBtn("الإعدادات", onSettings))
+        topBar.addView(topBtn(t("الإعدادات", "Settings"), onSettings))
+
         root.addView(topBar)
 
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             layoutParams = LinearLayout.LayoutParams(-1, 0, 1f).apply { setMargins(0, dp(20), 0, dp(20)) }
-            addView(card("live", "البث المباشر") { onOpenLive(null) })
-            addView(card("movies", "الأفلام") { onOpenVod("الأفلام", false, null) })
-            addView(card("series", "المسلسلات") { onOpenVod("المسلسلات", true, null) })
-                        addView(card("recent", "متابعة") { PlayerExtras.showRecent(context, channels, onPlayItem) })
+                        addView(card("live", t("البث المباشر", "Live TV")) { onOpenLive(null) })
+            addView(card("movies", t("الأفلام", "Movies")) { onOpenVod(t("الأفلام", "Movies"), false, null) })
+            addView(card("series", t("المسلسلات", "Series")) { onOpenVod(t("المسلسلات", "Series"), true, null) })
+            addView(card("recent", t("متابعة", "Continue")) { PlayerExtras.showRecent(context, channels, onPlayItem) })
+
 
         }
         root.addView(row)
@@ -197,13 +203,16 @@ object HomeDashboard {
         val rawId = Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID).orEmpty().ifBlank { "emad0001" }
         val left = footerBox().apply {
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(0, 0, dp(36), 0) }
-            addView(TextView(context).apply { text = "معرّف الجهاز: $rawId"; textSize = 12f; gravity = Gravity.END; setTextColor(Color.WHITE) })
-            addView(TextView(context).apply { text = "مفتاح الجهاز: ${rawId.take(6).uppercase(Locale.US)}"; textSize = 12f; gravity = Gravity.END; setTextColor(Color.parseColor("#E5E7EB")) })
+                        addView(TextView(context).apply { text = "${t("معرّف الجهاز", "Device ID")}: $rawId"; textSize = 12f; gravity = Gravity.END; setTextColor(Color.WHITE) })
+            addView(TextView(context).apply { text = "${t("مفتاح الجهاز", "Device Key")}: ${rawId.take(6).uppercase()}"; textSize = 12f; gravity = Gravity.END; setTextColor(Color.WHITE) })
+
+            
             statusView.apply { textSize = 12f; gravity = Gravity.END; setTypeface(null, Typeface.BOLD); setTextColor(Color.parseColor("#FBBF24")) }
             addView(statusView)
         }
 
-        val ar = Locale("ar")
+                val ar = Locale(if (en) "en" else "ar")
+
         val now = Date()
         val right = footerBox().apply {
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(36), 0, 0, 0) }
