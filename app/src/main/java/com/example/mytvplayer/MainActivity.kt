@@ -74,9 +74,28 @@ class MainActivity : AppCompatActivity() {
        
 
         playerView = PlayerView(this)
+                playerView.setShowSubtitleButton(true)
+
         fullPlayerBox = FrameLayout(this).apply {
             setBackgroundColor(Color.BLACK)
             visibility = View.GONE
+                        fun trackBtn(label: String, trackType: Int) = TextView(this@MainActivity).apply {
+                text = label
+                textSize = 13f
+                setTextColor(Color.WHITE)
+                setBackgroundColor(Color.parseColor("#99000000"))
+                isFocusable = true
+                isClickable = true
+                setPadding(22, 12, 22, 12)
+                setOnClickListener { PlayerExtras.pickTracks(this@MainActivity, player, trackType, label) }
+            }
+            addView(android.widget.LinearLayout(this@MainActivity).apply {
+                addView(trackBtn("الترجمة", androidx.media3.common.C.TRACK_TYPE_TEXT))
+                addView(trackBtn("الصوت", androidx.media3.common.C.TRACK_TYPE_AUDIO))
+            }, FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP or android.view.Gravity.END).apply {
+                setMargins(20, 20, 20, 20)
+            })
+
         }
 
         container = FrameLayout(this).apply {
