@@ -173,7 +173,14 @@ object HomeDashboard {
             setPadding(dp(20), dp(16), dp(20), dp(16))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.parseColor("#06080B"), Color.parseColor("#3B250F"), Color.parseColor("#06080B"))
+                      when (context.getSharedPreferences("emad_player", Context.MODE_PRIVATE).getString("home_bg", "gold")) {
+                    "navy" -> intArrayOf(Color.parseColor("#060B19"), Color.parseColor("#112240"), Color.parseColor("#091326"))
+                    "emerald" -> intArrayOf(Color.parseColor("#051412"), Color.parseColor("#0E3A33"), Color.parseColor("#071C19"))
+                    "crimson" -> intArrayOf(Color.parseColor("#16070B"), Color.parseColor("#3B121E"), Color.parseColor("#14090D"))
+                    "slate" -> intArrayOf(Color.parseColor("#0B0F17"), Color.parseColor("#1F2937"), Color.parseColor("#111827"))
+                    else -> intArrayOf(Color.parseColor("#070B14"), Color.parseColor("#24190A"), Color.parseColor("#0B1628"))
+                }
+          
             )
         }
 
