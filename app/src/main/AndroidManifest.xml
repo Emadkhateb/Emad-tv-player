@@ -10,6 +10,7 @@
 
     <application
         android:allowBackup="true"        android:usesCleartextTraffic="true"
+        android:icon="@mipmap/ic_launcher"
 
         android:label="EMAD.8KPlayer"
         android:supportsRtl="true"
