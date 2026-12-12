@@ -142,7 +142,25 @@ object SettingsOverlay {
             ))
             addView(rowOf(
                                 vodTile,
-                tile("wall", t("تغيير خلفية الشاشة الرئيسية", "Wallpaper")) { soon(t("تغيير خلفية الشاشة الرئيسية", "Wallpaper")) },
+                                tile("wall", t("تغيير خلفية الشاشة الرئيسية", "Wallpaper")) {
+                    OptionPickerOverlay.show(
+                        context,
+                        t("خلفية الشاشة الرئيسية", "Home Wallpaper"),
+                        listOf(
+                            "gold" to t("ذهبي داكن", "Dark Gold"),
+                            "navy" to t("أزرق ليلي", "Midnight Blue"),
+                            "emerald" to t("أخضر زمردي", "Emerald"),
+                            "crimson" to t("عنّابي داكن", "Deep Crimson"),
+                            "slate" to t("رمادي فحمي", "Charcoal")
+                        ),
+                        prefs.getString("home_bg", "gold").orEmpty()
+                    ) { key ->
+                        prefs.edit().putString("home_bg", key).apply()
+                        dialog.dismiss()
+                        (context as? android.app.Activity)?.recreate()
+                    }
+                },
+
                 tile("strategy", t("استراتيجية المحتوى", "Content Strategy")) { soon(t("استراتيجية المحتوى", "Content Strategy")) },
                 tile("boot", t("التشغيل التلقائي عند البدء", "Auto Start")) { soon(t("التشغيل التلقائي عند البدء", "Auto Start")) }
             ))
