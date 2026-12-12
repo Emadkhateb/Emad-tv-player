@@ -18,25 +18,10 @@ object WallpaperArt {
 
     fun drawable(key: String): Drawable = object : Drawable() {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-                private var cache: Bitmap? = null
-        private var cw = 0
-        private var ch = 0
-
-        override fun draw(c: Canvas) {
-            val bw = (bounds.width() / 2).coerceAtLeast(1)
-            val bh = (bounds.height() / 2).coerceAtLeast(1)
-            if (cache == null || cw != bw || ch != bh) {
-                cache?.recycle()
-                val bmp = Bitmap.createBitmap(bw, bh, Bitmap.Config.RGB_565)
-                drawArt(Canvas(bmp), bw.toFloat(), bh.toFloat())
-                cache = bmp
-                cw = bw
-                ch = bh
-            }
-            c.drawBitmap(cache!!, null, bounds, p)
-        }
-
-        private fun drawArt(c: Canvas, w: Float, h: Float) {
+                      override fun draw(c: Canvas) {
+            val w = bounds.width().toFloat().coerceAtLeast(1f)
+            val h = bounds.height().toFloat().coerceAtLeast(1f)
+  
 
             val bg = when (key) {
                 "pink_dunes" -> intArrayOf(0xFF1E1B4B.toInt(), 0xFF7E22CE.toInt(), 0xFFF472B6.toInt())
