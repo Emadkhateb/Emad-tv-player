@@ -27,6 +27,8 @@ object SettingsOverlay {
 
         val dialog = Dialog(context, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
         val soon = { name: String -> Toast.makeText(context, "$name: قريباً", Toast.LENGTH_SHORT).show() }
+        val en = prefs.getString("app_lang", "ar") != "ar"
+        fun t(ar: String, eng: String) = if (en) eng else ar
 
         fun tileBg(): StateListDrawable {
             val focused = GradientDrawable().apply {
@@ -98,14 +100,14 @@ object SettingsOverlay {
                 setTextColor(Color.WHITE)
                 setPadding(0, 0, 0, dp(16))
             })
-            addView(rowOf(
-                tile("xtream", "الشبكة") { openXtream(context, prefs) { dialog.dismiss(); onLoadUrl(it) } },
-                tile("lock", "رقابة الوالدين") { soon("رقابة الوالدين") },
-                tile("update", "التحقق من وجود تحديثات") { soon("التحقق من وجود تحديثات") },
-                             tile("lang", "خيارات اللغة") {
+                   addView(rowOf(
+                tile("xtream", t("الشبكة", "Network")) { openXtream(context, prefs) { dialog.dismiss(); onLoadUrl(it) } },
+                tile("lock", t("رقابة الوالدين", "Parental Control")) { soon(t("رقابة الوالدين", "Parental Control")) },
+                tile("update", t("التحقق من وجود تحديثات", "Check Updates")) { soon(t("التحقق من وجود تحديثات", "Check Updates")) },
+                tile("lang", t("خيارات اللغة", "Language")) {
                     OptionPickerOverlay.show(
                         context,
-                        "اختر لغة التطبيق",
+                        t("اختر لغة التطبيق", "Choose App Language"),
                         listOf(
                             "en" to "English", "ar" to "Arabic", "ru" to "Russian", "pt" to "Portugal", "de" to "German",
                             "tr" to "Turkish", "pl" to "Poland", "sv" to "Sweden", "es" to "Spain", "br" to "Brazil",
@@ -114,41 +116,40 @@ object SettingsOverlay {
                         prefs.getString("app_lang", "ar").orEmpty()
                     ) { key ->
                         prefs.edit().putString("app_lang", key).apply()
-                                             val loc = java.util.Locale(key)
+                        val loc = java.util.Locale(key)
                         java.util.Locale.setDefault(loc)
                         val cfg = context.resources.configuration
                         cfg.setLocale(loc)
                         @Suppress("DEPRECATION")
                         context.resources.updateConfiguration(cfg, context.resources.displayMetrics)
+                        dialog.dismiss()
                         (context as? android.app.Activity)?.recreate()
-   
                     }
                 }
-   
             ))
             addView(rowOf(
-                tile("info", "معلومات التطبيق") { showInfo(context) },
-                tile("trash", "مسح ذاكرة التخزين المؤقت") {
+                tile("info", t("معلومات التطبيق", "App Info")) { showInfo(context) },
+                tile("trash", t("مسح ذاكرة التخزين المؤقت", "Clear Cache")) {
                     prefs.edit().remove("recent_15").apply()
-                    Toast.makeText(context, "تم مسح سجل المتابعة", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, t("تم مسح سجل المتابعة", "History cleared"), Toast.LENGTH_SHORT).show()
                 },
-                tile("m3u", "إدارة القائمة") { PlaylistStore.openManager(context, prefs) { dialog.dismiss(); onLoadUrl(it) } },
+                tile("m3u", t("إدارة القائمة", "Playlists")) { PlaylistStore.openManager(context, prefs) { dialog.dismiss(); onLoadUrl(it) } },
                 playerTile
             ))
             addView(rowOf(
-                tile("player", "اختيار مشغل الفيديو عند الطلب") { playerTile.performClick() },
-                tile("wall", "تغيير خلفية الشاشة الرئيسية") { soon("تغيير خلفية الشاشة الرئيسية") },
-                tile("strategy", "استراتيجية المحتوى") { soon("استراتيجية المحتوى") },
-                tile("boot", "التشغيل التلقائي عند البدء") { soon("التشغيل التلقائي عند البدء") }
+                tile("player", t("اختيار مشغل الفيديو عند الطلب", "VOD Player")) { playerTile.performClick() },
+                tile("wall", t("تغيير خلفية الشاشة الرئيسية", "Wallpaper")) { soon(t("تغيير خلفية الشاشة الرئيسية", "Wallpaper")) },
+                tile("strategy", t("استراتيجية المحتوى", "Content Strategy")) { soon(t("استراتيجية المحتوى", "Content Strategy")) },
+                tile("boot", t("التشغيل التلقائي عند البدء", "Auto Start")) { soon(t("التشغيل التلقائي عند البدء", "Auto Start")) }
             ))
             addView(rowOf(
-                tile("more", "المزيد من الخيارات") { dialog.dismiss() },
-                tile("gear", "المزيد من الإعدادات") { soon("المزيد من الإعدادات") },
+                tile("more", t("المزيد من الخيارات", "Close")) { dialog.dismiss() },
+                tile("gear", t("المزيد من الإعدادات", "More Settings")) { soon(t("المزيد من الإعدادات", "More Settings")) },
                 spacer(),
                 spacer()
             ))
-
-        }
+     
+                    }
 
         dialog.setContentView(ScrollView(context).apply {
             isFillViewport = true
