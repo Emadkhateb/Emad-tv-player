@@ -198,4 +198,101 @@ object SettingsOverlay {
             .setPositiveButton("حسناً", null)
             .show()
     }
+      fun pickPlayer(context: Context, prefs: SharedPreferences, title: String, key: String, onSaved: () -> Unit) {
+        fun dp(v: Int) = (v * context.resources.displayMetrics.density).toInt()
+        fun dpf(v: Float) = v * context.resources.displayMetrics.density
+
+        val en = prefs.getString("app_lang", "ar") != "ar"
+        fun t(ar: String, eng: String) = if (en) eng else ar
+        val dialog = Dialog(context, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
+        var picked = prefs.getString(key, "media3").orEmpty().ifBlank { "media3" }
+
+        fun cardBg(active: Boolean) = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            if (active) intArrayOf(Color.parseColor("#F59E0B"), Color.parseColor("#93C5FD"))
+            else intArrayOf(Color.parseColor("#18253E"), Color.parseColor("#111B2E"))
+        ).apply {
+            cornerRadius = dpf(14f)
+            setStroke(dp(if (active) 2 else 1), Color.parseColor(if (active) "#FEF08A" else "#334155"))
+        }
+
+        val exoCard = TextView(context)
+        val extCard = TextView(context)
+
+        fun render() {
+            val exoOn = picked != "external"
+            exoCard.text = (if (exoOn) "● " else "○ ") + t("مشغّل Exo", "Exo Player")
+            extCard.text = (if (!exoOn) "● " else "○ ") + t("مشغّل خارجي", "External Player")
+            exoCard.background = cardBg(exoOn)
+            extCard.background = cardBg(!exoOn)
+            exoCard.setTextColor(if (exoOn) Color.parseColor("#0F172A") else Color.WHITE)
+            extCard.setTextColor(if (!exoOn) Color.parseColor("#0F172A") else Color.WHITE)
+        }
+
+        fun styleCard(tv: TextView, mode: String) = tv.apply {
+            textSize = 17f
+            gravity = Gravity.CENTER
+            setTypeface(null, Typeface.BOLD)
+            isFocusable = true
+            isClickable = true
+            setPadding(dp(18), dp(26), dp(18), dp(26))
+            layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(10), 0, dp(10), 0) }
+            setOnClickListener {
+                picked = mode
+                render()
+            }
+        }
+
+        styleCard(exoCard, "media3")
+        styleCard(extCard, "external")
+        render()
+
+        val saveBtn = TextView(context).apply {
+            text = t("حفظ", "Save")
+            textSize = 15f
+            gravity = Gravity.CENTER
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            isFocusable = true
+            isClickable = true
+            setPadding(dp(44), dp(12), dp(44), dp(12))
+            background = GradientDrawable().apply {
+                cornerRadius = dpf(10f)
+                setColor(Color.parseColor("#64748B"))
+                setStroke(dp(1), Color.parseColor("#CBD5E1"))
+            }
+            setOnClickListener {
+                prefs.edit().putString(key, picked).apply()
+                dialog.dismiss()
+                onSaved()
+            }
+        }
+
+        dialog.setContentView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+            setPadding(dp(28), dp(24), dp(28), dp(24))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.parseColor("#0B162C"), Color.parseColor("#172544"))
+            )
+            addView(TextView(context).apply {
+                text = title
+                textSize = 22f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.WHITE)
+                setPadding(0, 0, 0, dp(28))
+            })
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 0, 0, dp(28)) }
+                addView(extCard)
+                addView(exoCard)
+            })
+            addView(saveBtn)
+        })
+        dialog.show()
+    }
+  
 }
