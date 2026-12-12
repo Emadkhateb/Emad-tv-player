@@ -31,6 +31,17 @@ jobs:
           d.polygon([(228, 198), (312, 241), (228, 284)], fill=(245, 196, 81, 255))
           d.rounded_rectangle([176, 362, 336, 384], radius=11, fill=(245, 196, 81, 255))
           img.save("app/src/main/res/mipmap-xxxhdpi/ic_launcher.png")
+                    for folder, sz in [("mipmap-mdpi", 48), ("mipmap-hdpi", 72), ("mipmap-xhdpi", 96), ("mipmap-xxhdpi", 144)]:
+            os.makedirs(f"app/src/main/res/{folder}", exist_ok=True)
+            img.resize((sz, sz), Image.LANCZOS).save(f"app/src/main/res/{folder}/ic_launcher.png")
+
+          os.makedirs("app/src/main/res/drawable", exist_ok=True)
+          banner = Image.new("RGBA", (320, 180), (11, 17, 32, 255))
+          bd = ImageDraw.Draw(banner)
+          bd.rounded_rectangle([24, 24, 156, 156], radius=16, fill=(17, 24, 39, 255), outline=(245, 196, 81, 255), width=8)
+          bd.polygon([(76, 62), (118, 90), (76, 118)], fill=(245, 196, 81, 255))
+          bd.text((178, 78), "EMAD 8K", fill=(245, 196, 81, 255))
+          banner.save("app/src/main/res/drawable/tv_banner.png")
           PY
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
