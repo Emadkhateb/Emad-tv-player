@@ -103,9 +103,13 @@ class MainActivity : AppCompatActivity() {
                 addView(trackBtn("الترجمة", androidx.media3.common.C.TRACK_TYPE_TEXT))
                 addView(trackBtn("الصوت", androidx.media3.common.C.TRACK_TYPE_AUDIO))
             }
-            addView(tracksBar, FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP or android.view.Gravity.END).apply {
-                setMargins(20, 20, 20, 20)
-            })
+                      addView(
+                tracksBar,
+                FrameLayout.LayoutParams(-2, -2, android.view.Gravity.BOTTOM or android.view.Gravity.END).apply {
+                    setMargins(20, 20, 20, 260)
+                }
+            )
+  
             playerView.setControllerVisibilityListener(
                 androidx.media3.ui.PlayerView.ControllerVisibilityListener { v ->
                     tracksBar.visibility = v
