@@ -275,48 +275,48 @@ class MainActivity : AppCompatActivity() {
             return
         }
    
-        detachPlayerView()
-                playerView.useController = isVodItem(item)
-
+               detachPlayerView()
+        playerView.useController = isVodItem(item)
         slot.addView(
             playerView,
             FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
-                  if (player == null) {
-  
-                    val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
-                .setAllocator(androidx.media3.exoplayer.upstream.DefaultAllocator(true, 65536))
+        )
+        if (player == null) {
+            val alloc = androidx.media3.exoplayer.upstream.DefaultAllocator(true, 65536)
+            val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
+                .setAllocator(alloc)
                 .setBufferDurationsMs(25000, 90000, 1500, 3000)
                 .setTargetBufferBytes(128 * 1024 * 1024)
                 .setPrioritizeTimeOverSizeThresholds(true)
                 .build()
-
             val httpFactory = androidx.media3.datasource.DefaultHttpDataSource.Factory()
                 .setAllowCrossProtocolRedirects(true)
                 .setConnectTimeoutMs(8000)
                 .setReadTimeoutMs(10000)
                 .setUserAgent("Mozilla/5.0")
-            val mediaSourceFactory = androidx.media3.exoplayer.source.DefaultMediaSourceFactory(this)
+            val mediaFactory = androidx.media3.exoplayer.source.DefaultMediaSourceFactory(this)
                 .setDataSourceFactory(httpFactory)
-            player = ExoPlayer.Builder(this)
+            val exo = ExoPlayer.Builder(this)
                 .setLoadControl(loadControl)
-                .setMediaSourceFactory(mediaSourceFactory)
-                .build().also { exo ->
-                    exo.addListener(object : Player.Listener {
-                        override fun onPlayerError(error: PlaybackException) {
-                            val cur = currentItem
-                            if (cur != null && !isVodItem(cur)) {
-                                exo.prepare()
-                                exo.playWhenReady = true
-                            } else {
-                                Toast.makeText(this@MainActivity, "تعذر التشغيل: ${error.errorCodeName}", Toast.LENGTH_SHORT).show()
-                            }
-                        }
-                    })
-                    playerView.player = exo
-                } 
+                .setMediaSourceFactory(mediaFactory)
+                .build()
+            exo.addListener(object : Player.Listener {
+                override fun onPlayerError(error: PlaybackException) {
+                    val cur = currentItem
+                    if (cur != null && !isVodItem(cur)) {
+                        exo.prepare()
+                        exo.playWhenReady = true
+                    } else {
+                        val msg = "Error: ${error.errorCodeName}"
+                        Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            })
+            playerView.player = exo
+            player = exo
         }
         player?.apply {
             stop()
@@ -329,9 +329,8 @@ class MainActivity : AppCompatActivity() {
             prepare()
             playWhenReady = true
         }
-     
-        
     }
+ 
 
     private fun detachPlayerView() {
         (playerView.parent as? ViewGroup)?.removeView(playerView)
