@@ -206,7 +206,8 @@ class VodScreen(
             val okGroup = selectedGroup == "الكل" || item.group == selectedGroup
             val okQuery = query.isBlank() || item.title.contains(query, ignoreCase = true)
             okGroup && okQuery
-        }.take(96)
+                }.sortedByDescending { it.episodes.first().logo.isNotBlank() }.take(96)
+
 
         countText.text = "${filtered.size} عنصر"
 
