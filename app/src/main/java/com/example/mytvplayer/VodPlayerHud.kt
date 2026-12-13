@@ -98,7 +98,7 @@ class VodPlayerHud(
         }
 
         val seekRow = LinearLayout(context).apply {
-            orientation =LinearLayout.HORIZONTAL.
+            orientation =LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
                 setMargins(0, dp(4), 0, dp(6))
@@ -133,7 +133,7 @@ class VodPlayerHud(
         seekRow.addView(timeText)
 
         val controlsRow = LinearLayout(context).apply {
-            orientation =  LinearLayout.HORIZONTAL.
+            orientation =  LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
 
