@@ -40,7 +40,8 @@ class VodScreen(
     private val gridBox: LinearLayout
     private val countText: TextView
 
-    private var selectedGroup = "الكل"
+    private var selectedGroup = entries.firstOrNull()?.group ?: ""
+
     private var query = ""
     private val previewTitle = TextView(context)
     private val previewPlot = TextView(context)
@@ -174,7 +175,7 @@ class VodScreen(
 
     private fun renderGroups() {
         groupsBox.removeAllViews()
-        val groups = listOf("الكل") + entries.map { it.group }.distinct()
+        val groups = entries.map { it.group }.distinct()
         groups.forEach { group ->
             val active = group == selectedGroup
             groupsBox.addView(TextView(context).apply {
