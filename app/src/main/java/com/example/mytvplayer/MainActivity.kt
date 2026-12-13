@@ -346,6 +346,9 @@ class MainActivity : AppCompatActivity() {
             onOpenLive = { _ -> openLiveScreen() },
             onOpenVod = { title, isSeries, _ -> openVodScreen(title, isSeries) },
             onPlayItem = { item -> playFull(item) },
+                        onOpenRecent = { showRecent() },
+
+ 
                         onSettings = { SettingsOverlay.show(this, prefs) { url -> loadM3u(url) } }
 
         )
