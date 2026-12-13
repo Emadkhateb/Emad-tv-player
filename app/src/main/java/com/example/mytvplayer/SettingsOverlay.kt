@@ -104,6 +104,23 @@ object SettingsOverlay {
                 setTextColor(Color.WHITE)
                 setPadding(0, 0, 0, dp(16))
             })
+                      addView(TextView(context).apply {
+                val id = RemoteActivation.deviceId(context)
+                val key = RemoteActivation.deviceKey(context)
+                text = "Device ID: $id   |   Device Key: $key\nhttps://github.io"
+                textSize = 14f
+                gravity = Gravity.CENTER
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.parseColor("#F5C451"))
+                background = GradientDrawable().apply {
+                    cornerRadius = dpf(12f)
+                    setColor(Color.parseColor("#121C2E"))
+                    setStroke(dp(1), Color.parseColor("#F5C451"))
+                }
+                setPadding(dp(14), dp(10), dp(14), dp(10))
+                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 0, 0, dp(14)) }
+            })
+  
                    addView(rowOf(
                                 tile("xtream", t("الشبكة", "Network")) {
                     PlaylistLoginOverlay.show(context, prefs, startXtream = true) { name, url ->
