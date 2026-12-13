@@ -191,7 +191,8 @@ class VodScreen(
         renderGroups()
         renderGrid()
                 isFocusableInTouchMode = true
-               post { groupsBox.getChildAt(0)?.requestFocus() }
+                       post { (gridBox.getChildAt(0) as? LinearLayout)?.getChildAt(0)?.requestFocus() }
+
 
 
     }
@@ -286,7 +287,7 @@ class VodScreen(
         addView(fallbackTitle, FrameLayout.LayoutParams(-1, -1))
         PosterLoader.load(entry.episodes.first().logo, poster) {
             fallbackTitle.visibility = VISIBLE
-        }
+        
 
         addView(poster, FrameLayout.LayoutParams(-1, -1))
 
@@ -354,15 +355,10 @@ class VodScreen(
             }
 
         }
-                setOnClickListener {
-            if (!isFocused && !isInTouchMode) {
-                openDetails(entry)
-            } else if (previewPlot.tag != entry.episodes.first().url) {
-                requestFocus()
-                onFocusChangeListener?.onFocusChange(this, true)
-            } else {
-                openDetails(entry)
-            }
+                 setOnClickListener {
+            openDetails(entry)
+        }
+       
         }
 
     }
