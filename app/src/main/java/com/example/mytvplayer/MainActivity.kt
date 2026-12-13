@@ -84,9 +84,31 @@ class MainActivity : AppCompatActivity() {
         }
 
                 playerView.setShowSubtitleButton(true)
+                    playerView.post {
+            val center = playerView.findViewById<android.view.View>(androidx.media3.ui.R.id.exo_center_controls)
+            if (center != null) {
+                center.layoutDirection = android.view.View.LAYOUT_DIRECTION_LTR
+                val lp = center.layoutParams as? FrameLayout.LayoutParams
+                if (lp != null) {
+                    lp.gravity = android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL
+                    lp.bottomMargin = 24
+                    center.layoutParams = lp
+                }
+            }
+            val bottomBar = playerView.findViewById<android.view.View>(androidx.media3.ui.R.id.exo_bottom_bar)
+            if (bottomBar != null) {
+                bottomBar.layoutDirection = android.view.View.LAYOUT_DIRECTION_LTR
+                val blp = bottomBar.layoutParams as? FrameLayout.LayoutParams
+                if (blp != null) {
+                    blp.bottomMargin = 110
+                    bottomBar.layoutParams = blp
+                }
+            }
+        }
+    
 
         fullPlayerBox = FrameLayout(this).apply {
-            setBackgroundColor(Color.BLACK)
+            setBackgroundColor(Color.TRANSPARENT)
             visibility = View.GONE
                         fun trackBtn(label: String, trackType: Int) = TextView(this@MainActivity).apply {
                 text = label
@@ -106,7 +128,7 @@ class MainActivity : AppCompatActivity() {
                       addView(
                 tracksBar,
                 FrameLayout.LayoutParams(-2, -2, android.view.Gravity.BOTTOM or android.view.Gravity.END).apply {
-                    setMargins(20, 20, 20, 260)
+                    setMargins(20, 20, 20, 175)
                 }
             )
   
