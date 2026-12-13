@@ -78,7 +78,11 @@ class MainActivity : AppCompatActivity() {
         }
    
 
-        playerView = PlayerView(this)
+                playerView = PlayerView(this).apply {
+            setShutterBackgroundColor(Color.TRANSPARENT)
+            setKeepContentOnPlayerReset(true)
+        }
+
                 playerView.setShowSubtitleButton(true)
 
         fullPlayerBox = FrameLayout(this).apply {
