@@ -26,7 +26,7 @@ class LiveTvScreen(
     private val groupsBox: LinearLayout
     private val channelsBox: LinearLayout
     private val nowPlayingText: TextView
-    private val searchBox: EditText
+    private val searchBox: TextView
     private val backBtn: TextView
     private val hintText: TextView
     val previewSlot: FrameLayout
