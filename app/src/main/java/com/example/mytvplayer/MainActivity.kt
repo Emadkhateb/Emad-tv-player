@@ -115,7 +115,7 @@ class MainActivity : AppCompatActivity() {
                 bottomBar.layoutDirection = android.view.View.LAYOUT_DIRECTION_LTR
                 val blp = bottomBar.layoutParams as? FrameLayout.LayoutParams
                 if (blp != null) {
-                    blp.bottomMargin = 10
+                    blp.bottomMargin = 6
                     bottomBar.layoutParams = blp
                 }
             }
@@ -123,7 +123,7 @@ class MainActivity : AppCompatActivity() {
             if (progress != null) {
                 val plp = progress.layoutParams as? FrameLayout.LayoutParams
                 if (plp != null) {
-                    plp.bottomMargin = 58
+                    plp.bottomMargin = 80
                     progress.layoutParams = plp
                 }
             }
