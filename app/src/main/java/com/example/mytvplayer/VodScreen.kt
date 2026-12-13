@@ -129,44 +129,43 @@ class VodScreen(
             addView(previewPlot)
         })
 
-        val searchBox = EditText(context).apply {
-            hint = "بحث في $screenTitle"
-            setHintTextColor(Color.parseColor("#94A3B8"))
-            setTextColor(Color.WHITE)
+             val searchBox = TextView(context).apply {
+            text = "🔍  بحث في $screenTitle"
+            setTextColor(Color.parseColor("#94A3B8"))
             textSize = 13f
-            setSingleLine(true)
-                        isFocusable = false
-            isFocusableInTouchMode = false
-            setOnClickListener {
-                isFocusable = true
-                isFocusableInTouchMode = true
-                requestFocus()
-            }
-
-                        setOnKeyListener { _, keyCode, event ->
-                if (event.action == KeyEvent.ACTION_DOWN && (keyCode == KeyEvent.KEYCODE_DPAD_DOWN || keyCode == KeyEvent.KEYCODE_DPAD_LEFT)) {
-                    clearFocus()
-                    if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) groupsBox.requestFocus() else gridBox.requestFocus()
-                    true
-                } else false
-            }
-
+            isFocusable = true
+            isFocusableInTouchMode = true
             layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
             background = GradientDrawable().apply {
                 cornerRadius = dp(18).toFloat()
                 setColor(Color.parseColor("#162238"))
                 setStroke(dp(1), Color.parseColor("#2B4162"))
             }
-            setPadding(dp(14), dp(8), dp(14), dp(8))
-            addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {
-                    query = s?.toString().orEmpty().trim()
-                    renderGrid()
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            setOnClickListener {
+                val input = EditText(context).apply {
+                    setText(query)
+                    hint = "اكتب اسم الفيلم أو المسلسل..."
+                    setSingleLine(true)
                 }
-                override fun afterTextChanged(s: Editable?) {}
-            })
+                android.app.AlertDialog.Builder(context)
+                    .setTitle("بحث في $screenTitle")
+                    .setView(input)
+                    .setPositiveButton("بحث") { _, _ ->
+                        query = input.text.toString().trim()
+                        text = if (query.isBlank()) "🔍  بحث في $screenTitle" else "🔍  $query"
+                        renderGrid()
+                    }
+                    .setNeutralButton("مسح") { _, _ ->
+                        query = ""
+                        text = "🔍  بحث في $screenTitle"
+                        renderGrid()
+                    }
+                    .setNegativeButton("إلغاء", null)
+                    .show()
+            }
         }
+   
 
         countText = TextView(context).apply {
             textSize = 12f
