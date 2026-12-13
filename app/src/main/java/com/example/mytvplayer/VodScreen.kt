@@ -247,7 +247,22 @@ class VodScreen(
         background = cardFrame(false)
 
         val poster = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
-        PosterLoader.load(entry.episodes.first().logo, poster)
+                val fallbackTitle = TextView(context).apply {
+            text = entry.title
+            textSize = 13f
+            maxLines = 3
+            ellipsize = TextUtils.TruncateAt.END
+            gravity = Gravity.CENTER
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#CBD5E1"))
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            visibility = GONE
+        }
+        addView(fallbackTitle, FrameLayout.LayoutParams(-1, -1))
+        PosterLoader.load(entry.episodes.first().logo, poster) {
+            fallbackTitle.visibility = VISIBLE
+        }
+
         addView(poster, FrameLayout.LayoutParams(-1, -1))
 
         val scrim = View(context).apply {
