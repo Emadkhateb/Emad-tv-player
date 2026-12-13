@@ -284,28 +284,48 @@ class MainActivity : AppCompatActivity() {
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
         )
-        if (player == null) {
-            player = ExoPlayer.Builder(this).build().also { exo ->
-                exo.addListener(object : Player.Listener {
-                    override fun onPlayerError(error: PlaybackException) {
-                        Toast.makeText(
-                            this@MainActivity,
-                            "تعذر التشغيل: ${error.errorCodeName}",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                })
-                playerView.player = exo
-            }
+           if (player == null) {
+            val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
+                .setBufferDurationsMs(15000, 45000, 1200, 2500)
+                .build()
+            val httpFactory = androidx.media3.datasource.DefaultHttpDataSource.Factory()
+                .setAllowCrossProtocolRedirects(true)
+                .setConnectTimeoutMs(8000)
+                .setReadTimeoutMs(10000)
+                .setUserAgent("Mozilla/5.0")
+            val mediaSourceFactory = androidx.media3.exoplayer.source.DefaultMediaSourceFactory(this)
+                .setDataSourceFactory(httpFactory)
+            player = ExoPlayer.Builder(this)
+                .setLoadControl(loadControl)
+                .setMediaSourceFactory(mediaSourceFactory)
+                .build().also { exo ->
+                    exo.addListener(object : Player.Listener {
+                        override fun onPlayerError(error: PlaybackException) {
+                            val cur = currentItem
+                            if (cur != null && !isVodItem(cur)) {
+                                exo.prepare()
+                                exo.playWhenReady = true
+                            } else {
+                                Toast.makeText(this@MainActivity, "تعذر التشغيل: ${error.errorCodeName}", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    })
+                    playerView.player = exo
+                }
         }
         player?.apply {
+            stop()
+            clearMediaItems()
             setMediaItem(MediaItem.fromUri(item.url))
-                        val resumeMs = loadPlaybackPosition(item)
-            if (resumeMs > 0L) seekTo(resumeMs)
-
+            if (isVodItem(item)) {
+                val resumeMs = loadPlaybackPosition(item)
+                if (resumeMs > 0L) seekTo(resumeMs)
+            }
             prepare()
             playWhenReady = true
         }
+     
+        
     }
 
     private fun detachPlayerView() {
