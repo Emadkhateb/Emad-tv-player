@@ -128,11 +128,11 @@ class LiveTvScreen(
                         true
                     }
                     KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_UP -> {
-                        stepChannel(-1)
+                        stepChannel(1)
                         true
                     }
                     KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN -> {
-                        stepChannel(1)
+                        stepChannel(-1)
                         true
                     }
                     else -> false
