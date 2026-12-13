@@ -27,7 +27,10 @@
   <div id="msg"></div>
 </div>
 <script>
-const DB = "https://firebasedatabase.app";
+const DB = "https://" + "emad-8k-player-default-rtdb" + ".europe-west1.firebasedatabase.app";
+
+
+
 async function save() {
   const id = document.getElementById("devId").value.trim().toUpperCase();
   const key = document.getElementById("devKey").value.trim();
