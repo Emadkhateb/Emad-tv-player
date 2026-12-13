@@ -121,6 +121,7 @@ private val firstPosterId = View.generateViewId()
             isFocusableInTouchMode = true
                         id = View.generateViewId()
             nextFocusLeftId = id
+            nextFocusDownId = firstPosterId
 
             layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
             val bg = GradientDrawable().apply {
@@ -228,23 +229,19 @@ private val firstPosterId = View.generateViewId()
                 layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
                     setMargins(0, 0, 0, dp(3))
                 }
+                              nextFocusRightId = firstPosterId
                 setOnFocusChangeListener { _, f ->
                     if (f) {
                         setBackgroundColor(Color.parseColor("#F5C451"))
                         setTextColor(Color.parseColor("#070D18"))
-                                        nextFocusRightId = firstPosterId
-
+                        nextFocusRightId = firstPosterId
                     } else {
                         setBackgroundColor(baseColor)
                         setTextColor(Color.WHITE)
                     }
                 }
-                          setOnKeyListener { _, keyCode, event ->
-                    if (event.action == android.view.KeyEvent.ACTION_DOWN && keyCode == android.view.KeyEvent.KEYCODE_DPAD_RIGHT) {
-                        firstPoster()?.requestFocus()
-                        true
-                    } else false
-                }
+  
+                
                     
   
                 setOnClickListener {
