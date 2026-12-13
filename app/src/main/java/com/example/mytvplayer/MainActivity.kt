@@ -367,11 +367,13 @@ class MainActivity : AppCompatActivity() {
         thread {
             try {
                     val fixedUrl = url.replace("type=m3u&", "type=m3u_plus&", ignoreCase = true)
-                val conn = (URL(fixedUrl).openConnection() as HttpURLConnection).apply {
-        
-                    connectTimeout = 15000
-                    readTimeout = 20000
+                                val conn = (URL(fixedUrl).openConnection() as java.net.HttpURLConnection).apply {
+                    connectTimeout = 20000
+                    readTimeout = 60000
+                    instanceFollowRedirects = true
+                    setRequestProperty("User-Agent", "IPTVSmartersPro")
                 }
+
                 val list = ArrayList<ChannelItem>()
                 var title = ""
                 var group = "عام"
