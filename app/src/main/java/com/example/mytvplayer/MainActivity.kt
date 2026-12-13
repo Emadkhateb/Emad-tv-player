@@ -78,10 +78,22 @@ class MainActivity : AppCompatActivity() {
         }
    
 
-                playerView = PlayerView(this).apply {
+                  val resId = androidx.media3.ui.R.layout.exo_player_view
+        val parser = resources.getXml(resId)
+        var attrs: android.util.AttributeSet? = null
+        try {
+            while (parser.next() != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
+                if (parser.eventType == org.xmlpull.v1.XmlPullParser.START_TAG) {
+                    attrs = android.util.Xml.asAttributeSet(parser)
+                    break
+                }
+            }
+        } catch (_: Exception) {}
+        playerView = (if (attrs != null) PlayerView(this, attrs) else PlayerView(this)).apply {
             setShutterBackgroundColor(Color.TRANSPARENT)
             setKeepContentOnPlayerReset(true)
         }
+      
 
                        playerView.setShowSubtitleButton(true)
         playerView.resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
