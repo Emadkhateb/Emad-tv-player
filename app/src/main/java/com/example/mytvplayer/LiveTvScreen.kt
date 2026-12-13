@@ -196,7 +196,7 @@ class LiveTvScreen(
             groupsBox.addView(rowItem(group, group == selectedGroup) {
                 selectedGroup = group
                 renderGroups()
-                renderChannels()
+            
             })
         }
     }
