@@ -316,7 +316,7 @@ class MainActivity : AppCompatActivity() {
                         }
                     })
                     playerView.player = exo
-                }
+                } 
         }
         player?.apply {
             stop()
