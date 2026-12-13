@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.text.TextUtils
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
@@ -25,6 +26,7 @@ class LiveTvScreen(
     private val channelsScroll: ScrollView
     private val groupsBox: LinearLayout
     private val channelsBox: LinearLayout
+    private val topBar: LinearLayout
     private val nowPlayingText: TextView
     private val searchBox: TextView
     private val backBtn: TextView
@@ -36,6 +38,8 @@ class LiveTvScreen(
     private var query = ""
     private var lastUrl = ""
     private var isFull = false
+    private var currentList: List<ChannelItem> = emptyList()
+    private var currentIndex = 0
 
     init {
         orientation = HORIZONTAL
@@ -66,7 +70,7 @@ class LiveTvScreen(
             layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, 1.8f)
         }
 
-        val topBar = LinearLayout(context).apply {
+        topBar = LinearLayout(context).apply {
             orientation = HORIZONTAL
             layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
                 setMargins(0, 0, 0, dp(8))
@@ -111,10 +115,29 @@ class LiveTvScreen(
 
         previewSlot = FrameLayout(context).apply {
             descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
-            isFocusable = false
+            isFocusable = true
+            isFocusableInTouchMode = true
             setBackgroundColor(Color.BLACK)
             layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f)
             setOnClickListener { setFull(!isFull) }
+            setOnKeyListener { _, keyCode, event ->
+                if (!isFull || event.action != KeyEvent.ACTION_DOWN) return@setOnKeyListener false
+                when (keyCode) {
+                    KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+                        setFull(false)
+                        true
+                    }
+                    KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_UP -> {
+                        stepChannel(-1)
+                        true
+                    }
+                    KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN -> {
+                        stepChannel(1)
+                        true
+                    }
+                    else -> false
+                }
+            }
         }
 
         hintText = TextView(context).apply {
@@ -178,18 +201,38 @@ class LiveTvScreen(
         post { channelsBox.getChildAt(0)?.requestFocus() }
     }
 
+    private fun stepChannel(delta: Int) {
+        if (currentList.isEmpty()) return
+        currentIndex = (currentIndex + delta + currentList.size) % currentList.size
+        val next = currentList[currentIndex]
+        lastUrl = next.url
+        nowPlayingText.text = next.name
+        onSelectChannel(next)
+    }
+
     fun setFull(full: Boolean) {
         isFull = full
+        if (full) setPadding(0, 0, 0, 0) else setPadding(dp(10), dp(10), dp(10), dp(10))
+        topBar.visibility = if (full) GONE else VISIBLE
         groupsScroll.visibility = if (full) GONE else VISIBLE
         channelsScroll.visibility = if (full) GONE else VISIBLE
         hintText.visibility = if (full) GONE else VISIBLE
         searchBox.visibility = if (full) GONE else VISIBLE
+        if (full) {
+            post { previewSlot.requestFocus() }
+        } else {
+            renderChannels()
+            post {
+                val target = channelsBox.getChildAt(currentIndex) ?: channelsBox.getChildAt(0)
+                target?.requestFocus()
+                channelsScroll.smoothScrollTo(0, target?.top ?: 0)
+            }
+        }
     }
 
     fun handleBack(): Boolean {
         if (isFull) {
             setFull(false)
-            post { channelsBox.getChildAt(0)?.requestFocus() }
             return true
         }
         return false
@@ -205,6 +248,7 @@ class LiveTvScreen(
             val active = grp == selectedGroup
             groupsBox.addView(rowItem("$grp ($count)", active) {
                 selectedGroup = grp
+                currentIndex = 0
                 renderGroups()
                 renderChannels()
                 post { channelsBox.getChildAt(0)?.requestFocus() }
@@ -214,14 +258,16 @@ class LiveTvScreen(
 
     private fun renderChannels() {
         channelsBox.removeAllViews()
-        val filtered = channels.filter {
+        currentList = channels.filter {
             (selectedGroup == "الكل" || it.group == selectedGroup) &&
                 (query.isBlank() || it.name.contains(query, ignoreCase = true))
         }.take(400)
 
-        filtered.forEachIndexed { index, item ->
+        currentList.forEachIndexed { index, item ->
             val selected = item.url == lastUrl
+            if (selected) currentIndex = index
             channelsBox.addView(rowItem("${index + 1}  ${item.name}", selected) {
+                currentIndex = index
                 if (item.url == lastUrl) {
                     setFull(true)
                 } else {
