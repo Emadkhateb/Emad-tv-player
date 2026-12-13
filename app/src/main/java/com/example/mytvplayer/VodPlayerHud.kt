@@ -138,7 +138,7 @@ class VodPlayerHud(
         }
 
         val centerGroup = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL.
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
         }
@@ -166,7 +166,7 @@ class VodPlayerHud(
         centerGroup.addView(ffBtn)
 
         val toolsGroup = LinearLayout(context).apply {
-            orientation =  LinearLayout.HORIZONTAL.
+            orientation =  LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
 
