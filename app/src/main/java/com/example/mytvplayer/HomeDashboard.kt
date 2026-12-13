@@ -27,6 +27,7 @@ object HomeDashboard {
         onOpenLive: (String?) -> Unit,
         onOpenVod: (String, Boolean, String?) -> Unit,
         onPlayItem: (ChannelItem) -> Unit,
+        onOpenRecent: () -> Unit
         onSettings: () -> Unit
     ): LinearLayout {
         fun dp(v: Int): Int = (v * context.resources.displayMetrics.density).toInt()
@@ -195,7 +196,8 @@ object HomeDashboard {
                         addView(card("live", t("البث المباشر", "Live TV")) { onOpenLive(null) })
             addView(card("movies", t("الأفلام", "Movies")) { onOpenVod(t("الأفلام", "Movies"), false, null) })
             addView(card("series", t("المسلسلات", "Series")) { onOpenVod(t("المسلسلات", "Series"), true, null) })
-            addView(card("recent", t("متابعة", "Continue")) { PlayerExtras.showRecent(context, channels, onPlayItem) })
+                        addView(card("recent", "متابعة") { onOpenRecent() })
+
 
 
         }
