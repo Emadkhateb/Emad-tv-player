@@ -71,7 +71,13 @@ class MainActivity : AppCompatActivity() {
         }
             homeView = buildHome(prefs)
      
-       
+            RemoteActivation.sync(this) { remoteUrl ->
+            if (remoteUrl != prefs.getString("m3u_url", "")) {
+                prefs.edit().putString("m3u_url", remoteUrl).apply()
+                runOnUiThread { loadM3u(remoteUrl) }
+            }
+        }
+   
 
         playerView = PlayerView(this)
                 playerView.setShowSubtitleButton(true)
