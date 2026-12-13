@@ -35,6 +35,7 @@ class VodScreen(
     private val groupsBox: LinearLayout
     private val gridBox: LinearLayout
     private val countText: TextView
+private val firstPosterId = View.generateViewId()
 
     private var selectedGroup = entries.firstOrNull { it.group.contains(Regex("[\\u0600-\\u06FF]")) }?.group
         ?: entries.firstOrNull { it.episodes.first().logo.isNotBlank() }?.group
@@ -118,6 +119,9 @@ class VodScreen(
             textSize = 13f
             isFocusable = true
             isFocusableInTouchMode = true
+                        id = View.generateViewId()
+            nextFocusLeftId = id
+
             layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
             val bg = GradientDrawable().apply {
                 cornerRadius = dp(18).toFloat()
@@ -228,7 +232,8 @@ class VodScreen(
                     if (f) {
                         setBackgroundColor(Color.parseColor("#F5C451"))
                         setTextColor(Color.parseColor("#070D18"))
-                        nextFocusRightId = firstPoster()?.id ?: View.NO_ID
+                                        nextFocusRightId = firstPosterId
+
                     } else {
                         setBackgroundColor(baseColor)
                         setTextColor(Color.WHITE)
@@ -274,7 +279,8 @@ class VodScreen(
                 val entry = rowEntries.getOrNull(i)
                 if (entry != null) {
                     val card = posterCard(entry)
-                    if (rowIdx == 0 && i == 0) card.id = View.generateViewId()
+               if (rowIdx == 0 && i == 0) card.id = firstPosterId
+
                     row.addView(card)
                 } else {
                     row.addView(View(context).apply {
