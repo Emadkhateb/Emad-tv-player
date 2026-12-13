@@ -277,15 +277,21 @@ class MainActivity : AppCompatActivity() {
         }
    
         detachPlayerView()
+                playerView.useController = isVodItem(item)
+
         slot.addView(
             playerView,
             FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
-        )
-           if (player == null) {
-            val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
+                    val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
+                .setAllocator(androidx.media3.exoplayer.upstream.DefaultAllocator(true, 65536))
+                .setBufferDurationsMs(25000, 90000, 1500, 3000)
+                .setTargetBufferBytes(128 * 1024 * 1024)
+                .setPrioritizeTimeOverSizeThresholds(true)
+                .build()
+
                 .setBufferDurationsMs(15000, 45000, 1200, 2500)
                 .build()
             val httpFactory = androidx.media3.datasource.DefaultHttpDataSource.Factory()
