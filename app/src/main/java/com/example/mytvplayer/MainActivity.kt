@@ -277,6 +277,8 @@ class MainActivity : AppCompatActivity() {
    
                detachPlayerView()
         playerView.useController = isVodItem(item)
+                playerView.setKeepContentOnPlayerReset(true)
+
         slot.addView(
             playerView,
             FrameLayout.LayoutParams(
