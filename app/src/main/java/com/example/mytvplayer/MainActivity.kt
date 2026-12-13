@@ -1,5 +1,4 @@
 package com.example.mytvplayer
-
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
