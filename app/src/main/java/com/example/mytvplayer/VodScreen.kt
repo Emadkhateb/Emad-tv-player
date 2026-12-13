@@ -135,6 +135,14 @@ class VodScreen(
             setTextColor(Color.WHITE)
             textSize = 13f
             setSingleLine(true)
+                        isFocusable = false
+            isFocusableInTouchMode = false
+            setOnClickListener {
+                isFocusable = true
+                isFocusableInTouchMode = true
+                requestFocus()
+            }
+
                         setOnKeyListener { _, keyCode, event ->
                 if (event.action == KeyEvent.ACTION_DOWN && (keyCode == KeyEvent.KEYCODE_DPAD_DOWN || keyCode == KeyEvent.KEYCODE_DPAD_LEFT)) {
                     clearFocus()
@@ -184,7 +192,8 @@ class VodScreen(
         renderGroups()
         renderGrid()
                 isFocusableInTouchMode = true
-        post { groupsBox.requestFocus() }
+               post { groupsBox.getChildAt(0)?.requestFocus() }
+
 
     }
 
