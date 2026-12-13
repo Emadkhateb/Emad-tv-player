@@ -83,18 +83,18 @@ class MainActivity : AppCompatActivity() {
             setKeepContentOnPlayerReset(true)
         }
 
-                playerView.setShowSubtitleButton(true)
-                    playerView.post {
+                       playerView.setShowSubtitleButton(true)
+        playerView.resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
+        playerView.post {
             val center = playerView.findViewById<android.view.View>(androidx.media3.ui.R.id.exo_center_controls)
             if (center != null) {
                 center.layoutDirection = android.view.View.LAYOUT_DIRECTION_LTR
-                                center.scaleX = 0.65f
+                center.scaleX = 0.65f
                 center.scaleY = 0.65f
-
                 val lp = center.layoutParams as? FrameLayout.LayoutParams
                 if (lp != null) {
                     lp.gravity = android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL
-                    lp.bottomMargin = 10
+                    lp.bottomMargin = 4
                     center.layoutParams = lp
                 }
             }
@@ -103,11 +103,20 @@ class MainActivity : AppCompatActivity() {
                 bottomBar.layoutDirection = android.view.View.LAYOUT_DIRECTION_LTR
                 val blp = bottomBar.layoutParams as? FrameLayout.LayoutParams
                 if (blp != null) {
-                    blp.bottomMargin = 95
+                    blp.bottomMargin = 10
                     bottomBar.layoutParams = blp
                 }
             }
+            val progress = playerView.findViewById<android.view.View>(androidx.media3.ui.R.id.exo_progress)
+            if (progress != null) {
+                val plp = progress.layoutParams as? FrameLayout.LayoutParams
+                if (plp != null) {
+                    plp.bottomMargin = 58
+                    progress.layoutParams = plp
+                }
+            }
         }
+ 
     
 
         fullPlayerBox = FrameLayout(this).apply {
