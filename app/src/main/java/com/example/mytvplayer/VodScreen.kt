@@ -234,12 +234,13 @@ class VodScreen(
                         setTextColor(Color.WHITE)
                     }
                 }
-                              setOnKeyListener { _, keyCode, event ->
+                          setOnKeyListener { _, keyCode, event ->
                     if (event.action == android.view.KeyEvent.ACTION_DOWN && keyCode == android.view.KeyEvent.KEYCODE_DPAD_RIGHT) {
                         firstPoster()?.requestFocus()
                         true
                     } else false
                 }
+                    
   
                 setOnClickListener {
                     selectedGroup = grp
