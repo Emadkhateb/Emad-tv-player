@@ -285,6 +285,8 @@ class MainActivity : AppCompatActivity() {
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
+                  if (player == null) {
+  
                     val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
                 .setAllocator(androidx.media3.exoplayer.upstream.DefaultAllocator(true, 65536))
                 .setBufferDurationsMs(25000, 90000, 1500, 3000)
@@ -292,8 +294,6 @@ class MainActivity : AppCompatActivity() {
                 .setPrioritizeTimeOverSizeThresholds(true)
                 .build()
 
-                .setBufferDurationsMs(15000, 45000, 1200, 2500)
-                .build()
             val httpFactory = androidx.media3.datasource.DefaultHttpDataSource.Factory()
                 .setAllowCrossProtocolRedirects(true)
                 .setConnectTimeoutMs(8000)
