@@ -134,6 +134,14 @@ class VodScreen(
             setTextColor(Color.WHITE)
             textSize = 13f
             setSingleLine(true)
+                        setOnKeyListener { _, keyCode, event ->
+                if (event.action == KeyEvent.ACTION_DOWN && (keyCode == KeyEvent.KEYCODE_DPAD_DOWN || keyCode == KeyEvent.KEYCODE_DPAD_LEFT)) {
+                    clearFocus()
+                    if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) groupsBox.requestFocus() else gridBox.requestFocus()
+                    true
+                } else false
+            }
+
             layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
             background = GradientDrawable().apply {
                 cornerRadius = dp(18).toFloat()
@@ -174,6 +182,9 @@ class VodScreen(
 
         renderGroups()
         renderGrid()
+                isFocusableInTouchMode = true
+        post { groupsBox.requestFocus() }
+
     }
 
     private fun renderGroups() {
