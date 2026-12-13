@@ -44,6 +44,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var homeView: LinearLayout
     private lateinit var fullPlayerBox: FrameLayout
     private lateinit var playerView: PlayerView
+        private lateinit var vodHud: VodPlayerHud
+
     private var liveScreen: LiveTvScreen? = null
         private var vodScreen: VodScreen? = null
 
@@ -95,76 +97,14 @@ class MainActivity : AppCompatActivity() {
         }
       
 
-                       playerView.setShowSubtitleButton(true)
-        playerView.resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
-        playerView.post {
-            val center = playerView.findViewById<android.view.View>(androidx.media3.ui.R.id.exo_center_controls)
-            if (center != null) {
-                center.layoutDirection = android.view.View.LAYOUT_DIRECTION_LTR
-                center.scaleX = 0.65f
-                center.scaleY = 0.65f
-                val lp = center.layoutParams as? FrameLayout.LayoutParams
-                if (lp != null) {
-                    lp.gravity = android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL
-                    lp.bottomMargin = 4
-                    center.layoutParams = lp
-                }
-            }
-            val bottomBar = playerView.findViewById<android.view.View>(androidx.media3.ui.R.id.exo_bottom_bar)
-            if (bottomBar != null) {
-                bottomBar.layoutDirection = android.view.View.LAYOUT_DIRECTION_LTR
-                val blp = bottomBar.layoutParams as? FrameLayout.LayoutParams
-                if (blp != null) {
-                    blp.bottomMargin = 6
-                    bottomBar.layoutParams = blp
-                }
-            }
-            val progress = playerView.findViewById<android.view.View>(androidx.media3.ui.R.id.exo_progress)
-            if (progress != null) {
-                val plp = progress.layoutParams as? FrameLayout.LayoutParams
-                if (plp != null) {
-                    plp.bottomMargin = 80
-                    progress.layoutParams = plp
-                }
-            }
-        }
- 
-    
-
+                  playerView.useController = false
         fullPlayerBox = FrameLayout(this).apply {
-            setBackgroundColor(Color.TRANSPARENT)
+            setBackgroundColor(Color.BLACK)
             visibility = View.GONE
-                        fun trackBtn(label: String, trackType: Int) = TextView(this@MainActivity).apply {
-                text = label
-                textSize = 13f
-                setTextColor(Color.WHITE)
-                setBackgroundColor(Color.parseColor("#99000000"))
-                isFocusable = true
-                isClickable = true
-                setPadding(22, 12, 22, 12)
-                setOnClickListener { PlayerExtras.pickTracks(this@MainActivity, player, trackType, label) }
-            }
-                    val tracksBar = android.widget.LinearLayout(this@MainActivity).apply {
-                visibility = View.GONE
-                addView(trackBtn("الترجمة", androidx.media3.common.C.TRACK_TYPE_TEXT))
-                addView(trackBtn("الصوت", androidx.media3.common.C.TRACK_TYPE_AUDIO))
-            }
-                      addView(
-                tracksBar,
-                FrameLayout.LayoutParams(-2, -2, android.view.Gravity.BOTTOM or android.view.Gravity.END).apply {
-                    setMargins(20, 20, 20, 175)
-                }
-            )
-  
-            playerView.setControllerVisibilityListener(
-                androidx.media3.ui.PlayerView.ControllerVisibilityListener { v ->
-                    tracksBar.visibility = v
-                }
-            )
-
-
+            vodHud = VodPlayerHud(this@MainActivity, playerView) { player }
+            addView(vodHud, FrameLayout.LayoutParams(-1, -1))
         }
-
+             
         container = FrameLayout(this).apply {
             addView(homeView)
             addView(fullPlayerBox)
@@ -374,6 +314,10 @@ class MainActivity : AppCompatActivity() {
             playerView.player = exo
             player = exo
         }
+                val isVod = isVodItem(item)
+        vodHud.visibility = if (isVod) View.VISIBLE else View.GONE
+        if (isVod) vodHud.bind(item)
+
         player?.apply {
         
             clearMediaItems()
