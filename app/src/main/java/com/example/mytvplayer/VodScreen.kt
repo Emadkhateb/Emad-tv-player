@@ -196,8 +196,11 @@ class VodScreen(
 
         renderGroups()
         renderGrid()
-        post { (gridBox.getChildAt(0) as? LinearLayout)?.getChildAt(0)?.requestFocus() }
+        post { firstPoster()?.requestFocus() }
     }
+
+    private fun firstPoster(): View? =
+        (gridBox.getChildAt(0) as? LinearLayout)?.getChildAt(0)
 
     private fun renderGroups() {
         groupsBox.removeAllViews()
@@ -225,6 +228,7 @@ class VodScreen(
                     if (f) {
                         setBackgroundColor(Color.parseColor("#F5C451"))
                         setTextColor(Color.parseColor("#070D18"))
+                        nextFocusRightId = firstPoster()?.id ?: View.NO_ID
                     } else {
                         setBackgroundColor(baseColor)
                         setTextColor(Color.WHITE)
@@ -234,7 +238,7 @@ class VodScreen(
                     selectedGroup = grp
                     renderGroups()
                     renderGrid()
-                    post { (gridBox.getChildAt(0) as? LinearLayout)?.getChildAt(0)?.requestFocus() }
+                    post { firstPoster()?.requestFocus() }
                 }
             })
         }
@@ -245,13 +249,13 @@ class VodScreen(
         val list = entries.filter {
             (query.isNotBlank() || it.group == selectedGroup) &&
                 (query.isBlank() || it.title.contains(query, ignoreCase = true))
-        }.take(120)
+        }.take(60)
 
         countText.text = "${list.size} عنصر"
         list.firstOrNull()?.let { showPreview(it) }
 
         val cols = 5
-        list.chunked(cols).forEach { rowEntries ->
+        list.chunked(cols).forEachIndexed { rowIdx, rowEntries ->
             val row = LinearLayout(context).apply {
                 orientation = HORIZONTAL
                 layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
@@ -261,113 +265,7 @@ class VodScreen(
             for (i in 0 until cols) {
                 val entry = rowEntries.getOrNull(i)
                 if (entry != null) {
-                    row.addView(posterCard(entry))
+                    val card = posterCard(entry)
+                    if (rowIdx == 0 && i == 0) card.id = View.generateViewId()
+                    row.addView(card)
                 } else {
-                    row.addView(View(context).apply {
-                        layoutParams = LayoutParams(0, dp(170), 1f).apply {
-                            setMargins(dp(4), 0, dp(4), 0)
-                        }
-                    })
-                }
-            }
-            gridBox.addView(row)
-        }
-    }
-
-    private fun posterCard(entry: VodEntry): FrameLayout {
-        return FrameLayout(context).apply {
-            isFocusable = true
-            isFocusableInTouchMode = true
-            val border = GradientDrawable().apply {
-                cornerRadius = dp(10).toFloat()
-                setColor(Color.parseColor("#121C2E"))
-                setStroke(dp(2), Color.parseColor("#1E293B"))
-            }
-            background = border
-            setPadding(dp(2), dp(2), dp(2), dp(2))
-            layoutParams = LayoutParams(0, dp(170), 1f).apply {
-                setMargins(dp(4), 0, dp(4), 0)
-            }
-
-            val poster = ImageView(context).apply {
-                scaleType = ImageView.ScaleType.CENTER_CROP
-            }
-            val fallbackTitle = TextView(context).apply {
-                text = entry.title
-                textSize = 12f
-                maxLines = 3
-                ellipsize = TextUtils.TruncateAt.END
-                gravity = Gravity.CENTER
-                setTypeface(null, Typeface.BOLD)
-                setTextColor(Color.parseColor("#CBD5E1"))
-                setPadding(dp(8), dp(8), dp(8), dp(8))
-                visibility = GONE
-            }
-
-            addView(fallbackTitle, FrameLayout.LayoutParams(-1, -1))
-            addView(poster, FrameLayout.LayoutParams(-1, -1))
-
-            PosterLoader.load(entry.episodes.first().logo, poster) {
-                fallbackTitle.visibility = VISIBLE
-            }
-
-            setOnFocusChangeListener { _, hasFocus ->
-                if (hasFocus) {
-                    border.setStroke(dp(3), Color.parseColor("#F5C451"))
-                    scaleX = 1.05f
-                    scaleY = 1.05f
-                    showPreview(entry)
-                } else {
-                    border.setStroke(dp(2), Color.parseColor("#1E293B"))
-                    scaleX = 1f
-                    scaleY = 1f
-                }
-            }
-
-            setOnClickListener {
-                openDetails(entry)
-            }
-        }
-    }
-
-    private fun showPreview(entry: VodEntry) {
-        previewTitle.text = if (entry.year.isNotBlank()) "${entry.title} (${entry.year})" else entry.title
-        previewPlot.text = if (isSeries) "عدد الحلقات المتوفرة: ${entry.episodes.size}" else entry.group
-    }
-
-    private fun openDetails(entry: VodEntry) {
-        if (!isSeries || entry.episodes.size <= 1) {
-            onPlay(entry.episodes.first())
-            return
-        }
-        val names = entry.episodes.map { it.name }.toTypedArray()
-        AlertDialog.Builder(context)
-            .setTitle(entry.title)
-            .setItems(names) { _, which -> onPlay(entry.episodes[which]) }
-            .setNegativeButton("إغلاق", null)
-            .show()
-    }
-
-    private fun buildEntries(items: List<ChannelItem>): List<VodEntry> {
-        if (!isSeries) {
-            return items.map { item ->
-                val yr = Regex("\\((19\\d{2}|20\\d{2})\\)").find(item.name)?.groupValues?.get(1) ?: ""
-                VodEntry(item.name, item.group, yr, listOf(item))
-            }
-        }
-        val grouped = LinkedHashMap<String, MutableList<ChannelItem>>()
-        items.forEach { item ->
-            val clean = item.name.replace(Regex("(?i)\\s*(S\\d+\\s*E\\d+|E\\d+|EP\\s*\\d+|الحلقة\\s*\\d+|موسم\\s*\\d+).*"), "").trim()
-                .ifBlank { item.name }
-            grouped.getOrPut("${item.group}::$clean") { mutableListOf() }.add(item)
-        }
-        return grouped.values.map { eps ->
-            val first = eps.first()
-            val cleanTitle = first.name.replace(Regex("(?i)\\s*(S\\d+\\s*E\\d+|E\\d+|EP\\s*\\d+|الحلقة\\s*\\d+|موسم\\s*\\d+).*"), "").trim()
-                .ifBlank { first.name }
-            VodEntry(cleanTitle, first.group, "", eps)
-        }
-    }
-
-    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
-}
