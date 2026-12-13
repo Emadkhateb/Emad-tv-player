@@ -40,7 +40,10 @@ class VodScreen(
     private val gridBox: LinearLayout
     private val countText: TextView
 
-    private var selectedGroup = entries.firstOrNull()?.group ?: ""
+       private var selectedGroup = entries.firstOrNull { it.group.contains(Regex("[\\u0600-\\u06FF]")) }?.group
+        ?: entries.firstOrNull { it.episodes.first().logo.isNotBlank() }?.group
+        ?: entries.firstOrNull()?.group ?: ""
+
 
     private var query = ""
     private val previewTitle = TextView(context)
@@ -175,7 +178,8 @@ class VodScreen(
 
     private fun renderGroups() {
         groupsBox.removeAllViews()
-        val groups = entries.map { it.group }.distinct()
+                val groups = entries.map { it.group }.distinct().sortedByDescending { it.contains(Regex("[\\u0600-\\u06FF]")) }
+
         groups.forEach { group ->
             val active = group == selectedGroup
             groupsBox.addView(TextView(context).apply {
