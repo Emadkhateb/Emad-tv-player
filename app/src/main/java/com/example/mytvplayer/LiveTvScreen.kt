@@ -1,13 +1,13 @@
 package com.example.mytvplayer
 
+import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.text.Editable
 import android.text.TextUtils
-import android.text.TextWatcher
 import android.view.View
+import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -31,7 +31,8 @@ class LiveTvScreen(
     private val hintText: TextView
     val previewSlot: FrameLayout
 
-    private var selectedGroup = "الكل"
+    private var selectedGroup = channels.firstOrNull { it.group.contains(Regex("[\\u0600-\\u06FF]")) }?.group
+        ?: channels.firstOrNull()?.group ?: "الكل"
     private var query = ""
     private var lastUrl = ""
     private var isFull = false
@@ -44,15 +45,19 @@ class LiveTvScreen(
 
         groupsBox = LinearLayout(context).apply { orientation = VERTICAL }
         groupsScroll = ScrollView(context).apply {
+            isFocusable = false
             addView(groupsBox)
-            layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, 1.15f)
+            layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, 1.1f).apply {
+                setMargins(0, 0, dp(8), 0)
+            }
         }
 
         channelsBox = LinearLayout(context).apply { orientation = VERTICAL }
         channelsScroll = ScrollView(context).apply {
+            isFocusable = false
             addView(channelsBox)
-            layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, 1.65f).apply {
-                setMargins(dp(8), 0, dp(8), 0)
+            layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, 1.5f).apply {
+                setMargins(0, 0, dp(8), 0)
             }
         }
 
@@ -61,66 +66,87 @@ class LiveTvScreen(
             layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, 1.8f)
         }
 
-        previewSlot = FrameLayout(context).apply {
-            setBackgroundColor(Color.BLACK)
-            layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f)
-        }
-
-        val tapCatcher = View(context).apply {
-            setBackgroundColor(Color.TRANSPARENT)
-            setOnClickListener {
-                if (isFull) setFull(false)
+        val topBar = LinearLayout(context).apply {
+            orientation = HORIZONTAL
+            layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+                setMargins(0, 0, 0, dp(8))
             }
         }
 
-        val previewWrap = FrameLayout(context).apply {
-            layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f)
-            addView(previewSlot, FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-            ))
-            addView(tapCatcher, FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-            ))
+        backBtn = TextView(context).apply {
+            text = "رجوع"
+            textSize = 13f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            isFocusable = true
+            isFocusableInTouchMode = true
+            val bg = GradientDrawable().apply {
+                cornerRadius = dp(16).toFloat()
+                setColor(Color.parseColor("#1E3A8A"))
+            }
+            background = bg
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+            setOnFocusChangeListener { _, f ->
+                bg.setColor(Color.parseColor(if (f) "#F5C451" else "#1E3A8A"))
+                setTextColor(if (f) Color.parseColor("#070D18") else Color.WHITE)
+            }
+            setOnClickListener {
+                if (isFull) setFull(false) else onClose()
+            }
         }
 
         nowPlayingText = TextView(context).apply {
-            text = "اختر قناة للمعاينة"
+            text = "اختر قناة للتشغيل"
             textSize = 14f
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.WHITE)
-            setPadding(dp(6), dp(8), dp(6), dp(2))
+            setTextColor(Color.parseColor("#F5C451"))
+            setPadding(dp(10), dp(6), dp(6), dp(6))
+            layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
+        }
+
+        topBar.addView(backBtn)
+        topBar.addView(nowPlayingText)
+
+        previewSlot = FrameLayout(context).apply {
+            descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+            isFocusable = false
+            setBackgroundColor(Color.BLACK)
+            layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f)
+            setOnClickListener { setFull(!isFull) }
         }
 
         hintText = TextView(context).apply {
-            text = "اضغط نفس القناة مرة ثانية لملء الشاشة"
+            text = "ضغطة أولى: معاينة  |  ضغطة ثانية: ملء الشاشة"
             textSize = 11f
             setTextColor(Color.parseColor("#94A3B8"))
-            setPadding(dp(6), 0, dp(6), dp(6))
+            setPadding(dp(4), dp(6), dp(4), dp(6))
         }
 
-         searchBox = TextView(context).apply {
+        searchBox = TextView(context).apply {
             text = "🔍  البحث في البث المباشر"
             setTextColor(Color.parseColor("#94A3B8"))
             textSize = 13f
             isFocusable = true
             isFocusableInTouchMode = true
-            background = GradientDrawable().apply {
+            val bg = GradientDrawable().apply {
                 cornerRadius = dp(18).toFloat()
                 setColor(Color.parseColor("#162238"))
                 setStroke(dp(1), Color.parseColor("#2B4162"))
             }
+            background = bg
             setPadding(dp(14), dp(10), dp(14), dp(10))
+            setOnFocusChangeListener { _, f ->
+                bg.setStroke(dp(2), Color.parseColor(if (f) "#F5C451" else "#2B4162"))
+            }
             setOnClickListener {
                 val input = EditText(context).apply {
                     setText(query)
                     hint = "اكتب اسم القناة..."
                     setSingleLine(true)
                 }
-                android.app.AlertDialog.Builder(context)
+                AlertDialog.Builder(context)
                     .setTitle("البحث في البث المباشر")
                     .setView(input)
                     .setPositiveButton("بحث") { _, _ ->
@@ -137,23 +163,11 @@ class LiveTvScreen(
                     .show()
             }
         }
-       
-        
 
-        backBtn = TextView(context).apply {
-            text = "رجوع للرئيسية"
-            textSize = 12f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#38BDF8"))
-            setPadding(dp(6), dp(8), dp(6), dp(2))
-            setOnClickListener { onClose() }
-        }
-
-        rightPane.addView(previewWrap)
-        rightPane.addView(nowPlayingText)
+        rightPane.addView(topBar)
+        rightPane.addView(previewSlot)
         rightPane.addView(hintText)
         rightPane.addView(searchBox)
-        rightPane.addView(backBtn)
 
         addView(groupsScroll)
         addView(channelsScroll)
@@ -161,53 +175,49 @@ class LiveTvScreen(
 
         renderGroups()
         renderChannels()
+        post { channelsBox.getChildAt(0)?.requestFocus() }
     }
 
-    private fun sectionOf(item: ChannelItem): String {
-        if (item.group.isNotBlank() && item.group != "عام") return item.group
-        val colon = item.name.substringBefore(":", "").trim()
-        if (colon.length in 2..16 && colon != item.name) return colon
-        val pipe = item.name.substringBefore("|", "").trim()
-        if (pipe.length in 2..16 && pipe != item.name) return pipe
-        return "عام"
-    }
-
-    private fun setFull(full: Boolean) {
+    fun setFull(full: Boolean) {
         isFull = full
-        val v = if (full) View.GONE else View.VISIBLE
-        groupsScroll.visibility = v
-        channelsScroll.visibility = v
-        nowPlayingText.visibility = v
-        hintText.visibility = v
-        searchBox.visibility = v
-        backBtn.visibility = v
-        setPadding(
-            if (full) 0 else dp(10),
-            if (full) 0 else dp(10),
-            if (full) 0 else dp(10),
-            if (full) 0 else dp(10)
-        )
+        groupsScroll.visibility = if (full) GONE else VISIBLE
+        channelsScroll.visibility = if (full) GONE else VISIBLE
+        hintText.visibility = if (full) GONE else VISIBLE
+        searchBox.visibility = if (full) GONE else VISIBLE
+    }
+
+    fun handleBack(): Boolean {
+        if (isFull) {
+            setFull(false)
+            post { channelsBox.getChildAt(0)?.requestFocus() }
+            return true
+        }
+        return false
     }
 
     private fun renderGroups() {
         groupsBox.removeAllViews()
-        val groups = listOf("الكل") + channels.map { sectionOf(it) }.distinct()
-        groups.forEach { group ->
-            groupsBox.addView(rowItem(group, group == selectedGroup) {
-                selectedGroup = group
+        val rawGroups = channels.map { it.group }.distinct()
+            .sortedByDescending { it.contains(Regex("[\\u0600-\\u06FF]")) }
+        val groups = listOf("الكل") + rawGroups
+        groups.forEach { grp ->
+            val count = if (grp == "الكل") channels.size else channels.count { it.group == grp }
+            val active = grp == selectedGroup
+            groupsBox.addView(rowItem("$grp ($count)", active) {
+                selectedGroup = grp
                 renderGroups()
-            
+                renderChannels()
+                post { channelsBox.getChildAt(0)?.requestFocus() }
             })
         }
     }
 
     private fun renderChannels() {
         channelsBox.removeAllViews()
-        val filtered = channels.filter { item ->
-            val okGroup = selectedGroup == "الكل" || sectionOf(item) == selectedGroup
-            val okQuery = query.isBlank() || item.name.contains(query, ignoreCase = true)
-            okGroup && okQuery
-        }.take(120)
+        val filtered = channels.filter {
+            (selectedGroup == "الكل" || it.group == selectedGroup) &&
+                (query.isBlank() || it.name.contains(query, ignoreCase = true))
+        }.take(400)
 
         filtered.forEachIndexed { index, item ->
             val selected = item.url == lastUrl
@@ -217,25 +227,28 @@ class LiveTvScreen(
                 } else {
                     lastUrl = item.url
                     nowPlayingText.text = item.name
-                    renderChannels()
                     onSelectChannel(item)
                 }
             })
         }
     }
 
-    private fun rowItem(text: String, active: Boolean, onClick: () -> Unit): TextView =
-        TextView(context).apply {
-            this.text = text
+    private fun rowItem(label: String, active: Boolean, onClick: () -> Unit): TextView {
+        return TextView(context).apply {
+            text = label
             textSize = 13f
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
-            setTextColor(Color.WHITE)
             setTypeface(null, if (active) Typeface.BOLD else Typeface.NORMAL)
+            setTextColor(Color.WHITE)
             isFocusable = true
-            isClickable = true
-                        val baseColor = Color.parseColor(if (active) "#0284C7" else "#1E3A8A")
+            isFocusableInTouchMode = true
+            val baseColor = Color.parseColor(if (active) "#0284C7" else "#1E3A8A")
             setBackgroundColor(baseColor)
+            setPadding(dp(12), dp(11), dp(12), dp(11))
+            layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+                setMargins(0, 0, 0, dp(3))
+            }
             setOnFocusChangeListener { _, hasFocus ->
                 if (hasFocus) {
                     setBackgroundColor(Color.parseColor("#F5C451"))
@@ -245,13 +258,9 @@ class LiveTvScreen(
                     setTextColor(Color.WHITE)
                 }
             }
-
-            setPadding(dp(10), dp(9), dp(10), dp(9))
-            layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
-                setMargins(0, 0, 0, dp(4))
-            }
             setOnClickListener { onClick() }
         }
+    }
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 }
