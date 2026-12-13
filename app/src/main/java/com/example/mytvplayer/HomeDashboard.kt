@@ -27,7 +27,7 @@ object HomeDashboard {
         onOpenLive: (String?) -> Unit,
         onOpenVod: (String, Boolean, String?) -> Unit,
         onPlayItem: (ChannelItem) -> Unit,
-        onOpenRecent: () -> Unit
+        onOpenRecent: () -> Unit,
         onSettings: () -> Unit
     ): LinearLayout {
         fun dp(v: Int): Int = (v * context.resources.displayMetrics.density).toInt()
