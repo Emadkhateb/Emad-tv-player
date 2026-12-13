@@ -1,26 +1,21 @@
 package com.example.mytvplayer
 
 import android.app.AlertDialog
-import android.view.KeyEvent
-import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.text.Editable
 import android.text.TextUtils
-import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
-
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 
- data class VodEntry(
+data class VodEntry(
     val title: String,
     val group: String,
     val year: String,
@@ -36,15 +31,14 @@ class VodScreen(
     private val onClose: () -> Unit
 ) : LinearLayout(context) {
 
-    private val entries: List<VodEntry> = buildEntries(rawItems, isSeries)
+    private val entries: List<VodEntry> = buildEntries(rawItems)
     private val groupsBox: LinearLayout
     private val gridBox: LinearLayout
     private val countText: TextView
 
-       private var selectedGroup = entries.firstOrNull { it.group.contains(Regex("[\\u0600-\\u06FF]")) }?.group
+    private var selectedGroup = entries.firstOrNull { it.group.contains(Regex("[\\u0600-\\u06FF]")) }?.group
         ?: entries.firstOrNull { it.episodes.first().logo.isNotBlank() }?.group
         ?: entries.firstOrNull()?.group ?: ""
-
 
     private var query = ""
     private val previewTitle = TextView(context)
@@ -58,97 +52,90 @@ class VodScreen(
 
         val leftPane = LinearLayout(context).apply {
             orientation = VERTICAL
-            layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, 1.15f)
+            layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, 1.05f).apply {
+                setMargins(0, 0, dp(10), 0)
+            }
         }
 
-        leftPane.addView(TextView(context).apply {
-            text = screenTitle
-            textSize = 17f
+        val backBtn = TextView(context).apply {
+            text = "رجوع"
+            textSize = 14f
+            gravity = Gravity.CENTER
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#38BDF8"))
-            setPadding(dp(8), dp(4), dp(8), dp(8))
-        })
+            setTextColor(Color.WHITE)
+            isFocusable = true
+            isFocusableInTouchMode = true
+            val bg = GradientDrawable().apply {
+                cornerRadius = dp(18).toFloat()
+                setColor(Color.parseColor("#1E3A8A"))
+            }
+            background = bg
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+                setMargins(0, 0, 0, dp(8))
+            }
+            setOnFocusChangeListener { _, f ->
+                bg.setColor(Color.parseColor(if (f) "#F5C451" else "#1E3A8A"))
+                setTextColor(if (f) Color.parseColor("#070D18") else Color.WHITE)
+            }
+            setOnClickListener { onClose() }
+        }
 
         groupsBox = LinearLayout(context).apply { orientation = VERTICAL }
-        leftPane.addView(ScrollView(context).apply {
+        val groupsScroll = ScrollView(context).apply {
+            isFocusable = false
             addView(groupsBox)
             layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f)
-        })
+        }
 
-        leftPane.addView(TextView(context).apply {
-            text = "رجوع للرئيسية"
-            textSize = 12f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#38BDF8"))
-            setPadding(dp(8), dp(10), dp(8), dp(4))
-            setOnClickListener { onClose() }
-        })
+        leftPane.addView(backBtn)
+        leftPane.addView(groupsScroll)
 
         val rightPane = LinearLayout(context).apply {
             orientation = VERTICAL
-            layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, 3.1f).apply {
-                setMargins(dp(10), 0, 0, 0)
-            }
+            layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, 2.95f)
         }
 
-        val header = LinearLayout(context).apply {
+        val topBar = LinearLayout(context).apply {
             orientation = HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
-                setMargins(0, 0, 0, dp(10))
+                setMargins(0, 0, 0, dp(8))
             }
         }
-        previewTitle.apply {
-            textSize = 17f
-            maxLines = 1
-            ellipsize = TextUtils.TruncateAt.END
-            gravity = Gravity.END
+
+        val titleBadge = TextView(context).apply {
+            text = screenTitle
+            textSize = 18f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#F5C451"))
+            setPadding(0, 0, dp(12), 0)
         }
-        previewPlot.apply {
-            textSize = 12.5f
-            maxLines = 3
-            ellipsize = TextUtils.TruncateAt.END
-            gravity = Gravity.END
-            setTextColor(Color.parseColor("#E5E7EB"))
-            setPadding(0, dp(4), 0, 0)
-        }
-        rightPane.addView(LinearLayout(context).apply {
 
-
-            orientation = VERTICAL
-            setPadding(dp(14), dp(10), dp(14), dp(10))
-            background = GradientDrawable().apply {
-                cornerRadius = dp(12).toFloat()
-                setColor(Color.parseColor("#CC0B1220"))
-                setStroke(dp(1), Color.parseColor("#2B4162"))
-            }
-            layoutParams = LayoutParams(-1, -2).apply { setMargins(dp(5), 0, dp(5), dp(8)) }
-            addView(previewTitle)
-            addView(previewPlot)
-        })
-
-             val searchBox = TextView(context).apply {
+        val searchBox = TextView(context).apply {
             text = "🔍  بحث في $screenTitle"
             setTextColor(Color.parseColor("#94A3B8"))
             textSize = 13f
             isFocusable = true
             isFocusableInTouchMode = true
             layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
-            background = GradientDrawable().apply {
+            val bg = GradientDrawable().apply {
                 cornerRadius = dp(18).toFloat()
                 setColor(Color.parseColor("#162238"))
                 setStroke(dp(1), Color.parseColor("#2B4162"))
             }
+            background = bg
             setPadding(dp(14), dp(10), dp(14), dp(10))
+            setOnFocusChangeListener { _, f ->
+                bg.setStroke(dp(2), Color.parseColor(if (f) "#F5C451" else "#2B4162"))
+            }
             setOnClickListener {
                 val input = EditText(context).apply {
                     setText(query)
                     hint = "اكتب اسم الفيلم أو المسلسل..."
                     setSingleLine(true)
                 }
-                android.app.AlertDialog.Builder(context)
+                AlertDialog.Builder(context)
                     .setTitle("بحث في $screenTitle")
                     .setView(input)
                     .setPositiveButton("بحث") { _, _ ->
@@ -165,24 +152,43 @@ class VodScreen(
                     .show()
             }
         }
-   
 
         countText = TextView(context).apply {
             textSize = 12f
-            setTextColor(Color.parseColor("#CBD5E1"))
-            setPadding(dp(12), 0, dp(4), 0)
+            setTextColor(Color.parseColor("#94A3B8"))
+            setPadding(dp(10), 0, 0, 0)
         }
 
-        header.addView(searchBox)
-        header.addView(countText)
+        topBar.addView(titleBadge)
+        topBar.addView(searchBox)
+        topBar.addView(countText)
+
+        previewTitle.apply {
+            textSize = 15f
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+        }
+
+        previewPlot.apply {
+            textSize = 12f
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
+            setTextColor(Color.parseColor("#CBD5E1"))
+            setPadding(0, dp(2), 0, dp(6))
+        }
 
         gridBox = LinearLayout(context).apply { orientation = VERTICAL }
         val gridScroll = ScrollView(context).apply {
+            isFocusable = false
             addView(gridBox)
             layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f)
         }
 
-        rightPane.addView(header)
+        rightPane.addView(topBar)
+        rightPane.addView(previewTitle)
+        rightPane.addView(previewPlot)
         rightPane.addView(gridScroll)
 
         addView(leftPane)
@@ -190,37 +196,45 @@ class VodScreen(
 
         renderGroups()
         renderGrid()
-                isFocusableInTouchMode = true
-                       post { (gridBox.getChildAt(0) as? LinearLayout)?.getChildAt(0)?.requestFocus() }
-
-
-
+        post { (gridBox.getChildAt(0) as? LinearLayout)?.getChildAt(0)?.requestFocus() }
     }
 
     private fun renderGroups() {
         groupsBox.removeAllViews()
-                val groups = entries.map { it.group }.distinct().sortedByDescending { it.contains(Regex("[\\u0600-\\u06FF]")) }
-
-        groups.forEach { group ->
-            val active = group == selectedGroup
+        val groups = entries.map { it.group }.distinct()
+            .sortedByDescending { it.contains(Regex("[\\u0600-\\u06FF]")) }
+        groups.forEach { grp ->
+            val count = entries.count { it.group == grp }
+            val active = grp == selectedGroup
             groupsBox.addView(TextView(context).apply {
-                text = group
+                text = "$grp ($count)"
                 textSize = 13f
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
-                setTextColor(Color.WHITE)
                 setTypeface(null, if (active) Typeface.BOLD else Typeface.NORMAL)
+                setTextColor(Color.WHITE)
                 isFocusable = true
-                isClickable = true
-                setBackgroundColor(Color.parseColor(if (active) "#0284C7" else "#101B2E"))
-                setPadding(dp(10), dp(9), dp(10), dp(9))
+                isFocusableInTouchMode = true
+                val baseColor = Color.parseColor(if (active) "#0284C7" else "#1E3A8A")
+                setBackgroundColor(baseColor)
+                setPadding(dp(12), dp(11), dp(12), dp(11))
                 layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
-                    setMargins(0, 0, 0, dp(4))
+                    setMargins(0, 0, 0, dp(3))
+                }
+                setOnFocusChangeListener { _, f ->
+                    if (f) {
+                        setBackgroundColor(Color.parseColor("#F5C451"))
+                        setTextColor(Color.parseColor("#070D18"))
+                    } else {
+                        setBackgroundColor(baseColor)
+                        setTextColor(Color.WHITE)
+                    }
                 }
                 setOnClickListener {
-                    selectedGroup = group
+                    selectedGroup = grp
                     renderGroups()
                     renderGrid()
+                    post { (gridBox.getChildAt(0) as? LinearLayout)?.getChildAt(0)?.requestFocus() }
                 }
             })
         }
@@ -228,203 +242,29 @@ class VodScreen(
 
     private fun renderGrid() {
         gridBox.removeAllViews()
-        val filtered = entries.filter { item ->
-            val okGroup = selectedGroup == "الكل" || item.group == selectedGroup
-            val okQuery = query.isBlank() || item.title.contains(query, ignoreCase = true)
-            okGroup && okQuery
-                }.sortedByDescending { it.episodes.first().logo.isNotBlank() }.take(96)
+        val list = entries.filter {
+            (query.isNotBlank() || it.group == selectedGroup) &&
+                (query.isBlank() || it.title.contains(query, ignoreCase = true))
+        }.take(120)
 
+        countText.text = "${list.size} عنصر"
+        list.firstOrNull()?.let { showPreview(it) }
 
-        countText.text = "${filtered.size} عنصر"
-
-        val cols = 4
-        filtered.chunked(cols).forEach { rowItems ->
+        val cols = 5
+        list.chunked(cols).forEach { rowEntries ->
             val row = LinearLayout(context).apply {
                 orientation = HORIZONTAL
                 layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
                     setMargins(0, 0, 0, dp(10))
                 }
             }
-            rowItems.forEach { entry -> row.addView(posterCard(entry)) }
-            repeat(cols - rowItems.size) {
-                row.addView(View(context).apply {
-                    layoutParams = LayoutParams(0, dp(1), 1f).apply {
-                        setMargins(dp(5), 0, dp(5), 0)
-                    }
-                })
-            }
-            gridBox.addView(row)
-        }
-    }
-
-           private fun posterCard(entry: VodEntry): FrameLayout = FrameLayout(context).apply {
-        isFocusable = true
-        isClickable = true
-        descendantFocusability = FOCUS_BLOCK_DESCENDANTS
-        layoutParams = LayoutParams(0, dp(164), 1f).apply { setMargins(dp(5), 0, dp(5), 0) }
-
-        fun cardFrame(focused: Boolean) = GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(Color.parseColor("#1D4E89"), Color.parseColor("#0F172A"))
-        ).apply {
-            cornerRadius = dp(12).toFloat()
-            setStroke(dp(if (focused) 3 else 1), Color.parseColor(if (focused) "#F5C451" else "#2B4162"))
-        }
-        background = cardFrame(false)
-
-        val poster = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
-                val fallbackTitle = TextView(context).apply {
-            text = entry.title
-            textSize = 13f
-            maxLines = 3
-            ellipsize = TextUtils.TruncateAt.END
-            gravity = Gravity.CENTER
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#CBD5E1"))
-            setPadding(dp(10), dp(10), dp(10), dp(10))
-            visibility = GONE
-        }
-        addView(fallbackTitle, FrameLayout.LayoutParams(-1, -1))
-        PosterLoader.load(entry.episodes.first().logo, poster) {
-            fallbackTitle.visibility = VISIBLE
-        
-
-        addView(poster, FrameLayout.LayoutParams(-1, -1))
-
-        val scrim = View(context).apply {
-            visibility = GONE
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.parseColor("#1A070D18"), Color.parseColor("#EB070D18"))
-            )
-        }
-        addView(scrim, FrameLayout.LayoutParams(-1, -1))
-
-        val content = LinearLayout(context).apply {
-            orientation = VERTICAL
-            visibility = GONE
-            setPadding(dp(10), dp(10), dp(10), dp(10))
-        }
-        val badge = when {
-            isSeries -> "${entry.episodes.size} حلقة"
-            entry.year.isNotBlank() -> entry.year
-            else -> "VOD"
-        }
-        content.addView(TextView(context).apply {
-            text = badge; textSize = 11f; setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#F5C451"))
-        })
-        content.addView(View(context).apply { layoutParams = LayoutParams(1, 0, 1f) })
-        content.addView(TextView(context).apply {
-            text = entry.title; textSize = 13f; maxLines = 2; ellipsize = TextUtils.TruncateAt.END
-            setTypeface(null, Typeface.BOLD); setTextColor(Color.WHITE)
-        })
-        content.addView(TextView(context).apply {
-            text = entry.group; textSize = 11f; maxLines = 1; ellipsize = TextUtils.TruncateAt.END
-            setTextColor(Color.parseColor("#CBD5E1")); setPadding(0, dp(4), 0, 0)
-        })
-        addView(content, FrameLayout.LayoutParams(-1, -1))
-
-        setOnFocusChangeListener { v, hasFocus ->
-            val scale = if (hasFocus) 1.07f else 1f
-            v.animate().scaleX(scale).scaleY(scale).setDuration(130).start()
-            v.elevation = if (hasFocus) dp(8).toFloat() else 0f
-            background = cardFrame(hasFocus)
-            scrim.visibility = if (hasFocus) VISIBLE else GONE
-            content.visibility = if (hasFocus) VISIBLE else GONE
-                        if (hasFocus) {
-                val first = entry.episodes.first()
-                previewTitle.text = entry.title
-                previewPlot.text = if (isSeries) "${entry.group} • ${entry.episodes.size} حلقة" else "جاري جلب الشرح..."
-                previewPlot.tag = first.url
-                if (!isSeries) {
-                    val m3u = context.getSharedPreferences("emad_player", Context.MODE_PRIVATE)
-                        .getString("m3u_url", "").orEmpty()
-                    XtreamInfo.fetchMovie(m3u, first.url) { meta ->
-                        previewPlot.post {
-                            if (previewPlot.tag != first.url) return@post
-                            val info = listOfNotNull(
-                                meta?.year?.takeIf { it.isNotBlank() },
-                                meta?.rating?.takeIf { it.isNotBlank() }?.let { "★ $it" }
-                            ).joinToString(" • ")
-                            val plot = meta?.plot.orEmpty().ifBlank { entry.group }
-                            previewPlot.text = if (info.isBlank()) plot else "$info — $plot"
+            for (i in 0 until cols) {
+                val entry = rowEntries.getOrNull(i)
+                if (entry != null) {
+                    row.addView(posterCard(entry))
+                } else {
+                    row.addView(View(context).apply {
+                        layoutParams = LayoutParams(0, dp(170), 1f).apply {
+                            setMargins(dp(4), 0, dp(4), 0)
                         }
-                    }
-                }
-            }
-
-        }
-                 setOnClickListener {
-            openDetails(entry)
-        }
-       
-        }
-
-    }
-
-    private fun openDetails(entry: VodEntry) {
-             if (!isSeries) {
-            SeriesOverlay.show(context, entry, false, onPlay)
-            return
-        }
-
-        if (!isSeries || entry.episodes.size == 1) {
-            val item = entry.episodes.first()
-            val meta = listOf(entry.group, entry.year).filter { it.isNotBlank() }.joinToString(" • ")
-            AlertDialog.Builder(context)
-                .setTitle(entry.title)
-                .setMessage(meta.ifBlank { "جاهز للتشغيل" })
-                .setPositiveButton("تشغيل") { _, _ -> onPlay(item) }
-                .setNegativeButton("إغلاق", null)
-                .show()
-            return
-        }
-        if (isSeries) {
-         SeriesOverlay.show(context, entry, true, onPlay)
-
-            return
-        }
-
-        val labels = entry.episodes.mapIndexed { idx, ep -> "${idx + 1}. ${ep.name}" }.toTypedArray()
-        AlertDialog.Builder(context)
-            .setTitle("${entry.title} (${entry.episodes.size})")
-            .setItems(labels) { _, which -> onPlay(entry.episodes[which]) }
-            .setNegativeButton("إغلاق", null)
-            .show()
-    }
-
-    private fun buildEntries(rawItems: List<ChannelItem>, seriesMode: Boolean): List<VodEntry> {
-        val yearRegex = Regex("\\b(19|20)\\d{2}\\b")
-        val epRegex = Regex("(?i)[\\s._-]*S\\d{1,2}[\\s._-]*E\\d{1,3}.*$")
-
-        if (!seriesMode) {
-            return rawItems.map { item ->
-                val year = yearRegex.find(item.name)?.value.orEmpty()
-                VodEntry(item.name, sectionOf(item), year, listOf(item))
-            }
-        }
-        val grouped = LinkedHashMap<String, MutableList<ChannelItem>>()
-        rawItems.forEach { item ->
-            val clean = item.name.replace(epRegex, "").trim().ifBlank { item.name }
-            grouped.getOrPut(clean) { ArrayList<ChannelItem>() }.add(item)
-        }
-        return grouped.map { (showTitle, eps) ->
-            val first = eps.first()
-            val year = yearRegex.find(showTitle)?.value.orEmpty()
-            VodEntry(showTitle, sectionOf(first), year, eps)
-        }
-    }
-
-    private fun sectionOf(item: ChannelItem): String {
-        if (item.group.isNotBlank() && item.group != "عام") return item.group
-        val colon = item.name.substringBefore(":", "").trim()
-        if (colon.length in 2..16 && colon != item.name) return colon
-        val pipe = item.name.substringBefore("|", "").trim()
-        if (pipe.length in 2..16 && pipe != item.name) return pipe
-        return "عام"
-    }
-
-    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
-}
-
+                    })
