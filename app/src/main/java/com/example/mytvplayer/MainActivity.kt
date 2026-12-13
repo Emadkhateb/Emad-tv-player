@@ -88,10 +88,13 @@ class MainActivity : AppCompatActivity() {
             val center = playerView.findViewById<android.view.View>(androidx.media3.ui.R.id.exo_center_controls)
             if (center != null) {
                 center.layoutDirection = android.view.View.LAYOUT_DIRECTION_LTR
+                                center.scaleX = 0.65f
+                center.scaleY = 0.65f
+
                 val lp = center.layoutParams as? FrameLayout.LayoutParams
                 if (lp != null) {
                     lp.gravity = android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL
-                    lp.bottomMargin = 24
+                    lp.bottomMargin = 10
                     center.layoutParams = lp
                 }
             }
@@ -100,7 +103,7 @@ class MainActivity : AppCompatActivity() {
                 bottomBar.layoutDirection = android.view.View.LAYOUT_DIRECTION_LTR
                 val blp = bottomBar.layoutParams as? FrameLayout.LayoutParams
                 if (blp != null) {
-                    blp.bottomMargin = 110
+                    blp.bottomMargin = 95
                     bottomBar.layoutParams = blp
                 }
             }
