@@ -288,7 +288,7 @@ class MainActivity : AppCompatActivity() {
             val alloc = androidx.media3.exoplayer.upstream.DefaultAllocator(true, 65536)
             val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
                 .setAllocator(alloc)
-                .setBufferDurationsMs(25000, 90000, 1500, 3000)
+                .setBufferDurationsMs(15000, 60000, 500, 1500)
                 .setTargetBufferBytes(128 * 1024 * 1024)
                 .setPrioritizeTimeOverSizeThresholds(true)
                 .build()
@@ -319,7 +319,7 @@ class MainActivity : AppCompatActivity() {
             player = exo
         }
         player?.apply {
-            stop()
+        
             clearMediaItems()
             setMediaItem(MediaItem.fromUri(item.url))
             if (isVodItem(item)) {
