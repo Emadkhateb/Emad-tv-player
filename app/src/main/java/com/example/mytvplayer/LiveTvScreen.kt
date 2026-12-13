@@ -102,27 +102,43 @@ class LiveTvScreen(
             setPadding(dp(6), 0, dp(6), dp(6))
         }
 
-        searchBox = EditText(context).apply {
-            hint = "البحث في البث المباشر"
-            setHintTextColor(Color.parseColor("#94A3B8"))
-            setTextColor(Color.WHITE)
+         searchBox = TextView(context).apply {
+            text = "🔍  البحث في البث المباشر"
+            setTextColor(Color.parseColor("#94A3B8"))
             textSize = 13f
-            setSingleLine(true)
+            isFocusable = true
+            isFocusableInTouchMode = true
             background = GradientDrawable().apply {
                 cornerRadius = dp(18).toFloat()
                 setColor(Color.parseColor("#162238"))
                 setStroke(dp(1), Color.parseColor("#2B4162"))
             }
-            setPadding(dp(14), dp(8), dp(14), dp(8))
-            addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {
-                    query = s?.toString().orEmpty().trim()
-                    renderChannels()
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            setOnClickListener {
+                val input = EditText(context).apply {
+                    setText(query)
+                    hint = "اكتب اسم القناة..."
+                    setSingleLine(true)
                 }
-                override fun afterTextChanged(s: Editable?) {}
-            })
+                android.app.AlertDialog.Builder(context)
+                    .setTitle("البحث في البث المباشر")
+                    .setView(input)
+                    .setPositiveButton("بحث") { _, _ ->
+                        query = input.text.toString().trim()
+                        text = if (query.isBlank()) "🔍  البحث في البث المباشر" else "🔍  $query"
+                        renderChannels()
+                    }
+                    .setNeutralButton("مسح") { _, _ ->
+                        query = ""
+                        text = "🔍  البحث في البث المباشر"
+                        renderChannels()
+                    }
+                    .setNegativeButton("إلغاء", null)
+                    .show()
+            }
         }
+       
+        
 
         backBtn = TextView(context).apply {
             text = "رجوع للرئيسية"
@@ -218,7 +234,18 @@ class LiveTvScreen(
             setTypeface(null, if (active) Typeface.BOLD else Typeface.NORMAL)
             isFocusable = true
             isClickable = true
-            setBackgroundColor(Color.parseColor(if (active) "#0284C7" else "#101B2E"))
+                        val baseColor = Color.parseColor(if (active) "#0284C7" else "#1E3A8A")
+            setBackgroundColor(baseColor)
+            setOnFocusChangeListener { _, hasFocus ->
+                if (hasFocus) {
+                    setBackgroundColor(Color.parseColor("#F5C451"))
+                    setTextColor(Color.parseColor("#070D18"))
+                } else {
+                    setBackgroundColor(baseColor)
+                    setTextColor(Color.WHITE)
+                }
+            }
+
             setPadding(dp(10), dp(9), dp(10), dp(9))
             layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
                 setMargins(0, 0, 0, dp(4))
