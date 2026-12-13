@@ -9,7 +9,8 @@ import kotlin.concurrent.thread
 import kotlin.math.abs
 
 object RemoteActivation {
-    private const val DB_URL = "https://firebasedatabase.app"
+    private const val DB_URL = "https://" + "emad-8k-player-default-rtdb" + ".europe-west1.firebasedatabase.app"
+
 
     fun deviceId(context: Context): String {
         val raw = Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
