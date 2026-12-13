@@ -119,9 +119,11 @@ private val firstPosterId = View.generateViewId()
             textSize = 13f
             isFocusable = true
             isFocusableInTouchMode = true
-                        id = View.generateViewId()
-            nextFocusLeftId = id
+                     id = View.generateViewId()
+            nextFocusLeftId = firstPosterId
+            nextFocusRightId = firstPosterId
             nextFocusDownId = firstPosterId
+               
 
             layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
             val bg = GradientDrawable().apply {
@@ -229,17 +231,29 @@ private val firstPosterId = View.generateViewId()
                 layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
                     setMargins(0, 0, 0, dp(3))
                 }
-                              nextFocusRightId = firstPosterId
+                           nextFocusRightId = firstPosterId
+                nextFocusLeftId = firstPosterId
                 setOnFocusChangeListener { _, f ->
                     if (f) {
                         setBackgroundColor(Color.parseColor("#F5C451"))
                         setTextColor(Color.parseColor("#070D18"))
-                        nextFocusRightId = firstPosterId
                     } else {
                         setBackgroundColor(baseColor)
                         setTextColor(Color.WHITE)
                     }
                 }
+                setOnKeyListener { _, keyCode, event ->
+                    if (event.action == android.view.KeyEvent.ACTION_DOWN &&
+                        (keyCode == android.view.KeyEvent.KEYCODE_DPAD_RIGHT || keyCode == android.view.KeyEvent.KEYCODE_DPAD_LEFT)) {
+                        val target = firstPoster()
+                        if (target != null) {
+                            target.requestFocus()
+                            return@setOnKeyListener true
+                        }
+                    }
+                    false
+                }
+                   
   
                 
                     
