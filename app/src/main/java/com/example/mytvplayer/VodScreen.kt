@@ -313,7 +313,17 @@ class VodScreen(
             }
 
         }
-        setOnClickListener { openDetails(entry) }
+                setOnClickListener {
+            if (!isFocused && !isInTouchMode) {
+                openDetails(entry)
+            } else if (previewPlot.tag != entry.episodes.first().url) {
+                requestFocus()
+                onFocusChangeListener?.onFocusChange(this, true)
+            } else {
+                openDetails(entry)
+            }
+        }
+
     }
 
     private fun openDetails(entry: VodEntry) {
