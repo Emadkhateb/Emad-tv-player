@@ -97,8 +97,7 @@ class VodScreen(
         }
         addView(bottomFade, LayoutParams(LayoutParams.MATCH_PARENT, (dm.heightPixels * 0.55).toInt(), Gravity.BOTTOM))
 
-        }
-        addView(bottomFade, LayoutParams(LayoutParams.MATCH_PARENT, (dm.heightPixels * 0.55).toInt(), Gravity.BOTTOM))
+
 
         val mainRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
