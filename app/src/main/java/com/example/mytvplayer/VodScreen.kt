@@ -61,7 +61,7 @@ class VodScreen(
 
                                 val dm = resources.displayMetrics
                 val heroW = (dm.widthPixels * 0.54).toInt()
-        val heroH = (dm.heightPixels * 0.66).toInt()
+        val heroH = (dm.heightPixels * 0.76).toInt()
 
         backdropImg = ImageView(context).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
@@ -248,7 +248,7 @@ class VodScreen(
 
         heroDesc.apply {
             textSize = 11.5f
-            maxLines = 2
+            maxLines = 4
             ellipsize = TextUtils.TruncateAt.END
             setTextColor(Color.parseColor("#CBD5E1"))
             gravity = Gravity.START
@@ -485,6 +485,8 @@ class VodScreen(
             }
         }
     }
+    private val plotCache = HashMap<String, String>()
+    private var plotJob: Thread? = null
 
     private fun showHero(entry: VodEntry, index: Int, total: Int) {
         countText.text = "$index / $total"
@@ -494,11 +496,52 @@ class VodScreen(
         if (entry.year.isNotBlank()) details.add(entry.year)
         if (isSeries) details.add("${entry.episodes.size} حلقة")
         details.add(entry.group)
-        heroMeta.text = details.joinToString("  •  ")
-
-        heroDesc.text = if (isSeries) {
-            "مسلسل من قسم ${entry.group} • يضم ${entry.episodes.size} حلقة متوفرة للمشاهدة بجودة عالية."
+                val cachedPlot = plotCache[entry.title]
+        if (cachedPlot != null) {
+            heroDesc.text = cachedPlot
         } else {
+            val fallback = if (isSeries) {
+                "مسلسل من قسم ${entry.group} • يضم ${entry.episodes.size} حلقة متوفرة للمشاهدة بجودة عالية."
+            } else {
+                "فيلم سينمائي من باقة ${entry.group}${if (entry.year.isNotBlank()) " إنتاج عام ${entry.year}" else ""} • اضغط OK للمشاهدة أو عرض التفاصيل."
+            }
+            heroDesc.text = fallback
+            fetchAutoPlot(entry.title, fallback)
+        }
+    private fun fetchAutoPlot(rawTitle: String, fallback: String) {
+        plotJob?.interrupt()
+        val cleanName = rawTitle.replace(Regex("\\(\\d{4}\\)|\\[.*?\\]|\\|.*"), "").trim()
+        if (cleanName.length < 2) return
+        plotJob = Thread {
+            try {
+                Thread.sleep(350)
+                val q = java.net.URLEncoder.encode(cleanName, "UTF-8")
+                val lang = if (cleanName.contains(Regex("[\\u0600-\\u06FF]"))) "ar" else "en"
+                val url = java.net.URL("https://$lang.wikipedia.org/api/rest_v1/page/summary/$q")
+                val conn = (url.openConnection() as java.net.HttpURLConnection).apply {
+                    connectTimeout = 3000
+                    readTimeout = 3000
+                    setRequestProperty("User-Agent", "MyTvPlayer/1.0")
+                }
+                if (conn.responseCode == 200) {
+                    val json = org.json.JSONObject(conn.inputStream.bufferedReader().readText())
+                    val extract = json.optString("extract", "").trim()
+                    if (extract.length > 20) {
+                        plotCache[rawTitle] = extract
+                        post {
+                            if (heroTitle.text.toString() == rawTitle) {
+                                heroDesc.text = extract
+                            }
+                        }
+                        return@Thread
+                    }
+                }
+                plotCache[rawTitle] = fallback
+            } catch (_: Exception) {
+            }
+        }.apply { start() }
+    }
+
             "فيلم سينمائي من باقة ${entry.group}${if (entry.year.isNotBlank()) " إنتاج عام ${entry.year}" else ""} • اضغط OK للمشاهدة أو عرض التفاصيل."
         }
 
