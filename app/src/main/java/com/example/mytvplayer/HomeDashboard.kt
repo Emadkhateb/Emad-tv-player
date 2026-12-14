@@ -281,9 +281,10 @@ object HomeDashboard {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_LTR
             setPadding(dp(24), dp(14), dp(24), dp(14))
-            background = WallpaperArt.drawable(
-                context.getSharedPreferences("emad_player", Context.MODE_PRIVATE)
+                  background = WallpaperArt.drawable(
+                context.getSharedPreferences("emad_player", Context.MODE_PRIVATE).getString("wallpaper", "gold") ?: "gold"
             )
+      
         }
 
         val topBar = LinearLayout(context).apply {
