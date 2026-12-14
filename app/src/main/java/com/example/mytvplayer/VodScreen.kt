@@ -60,17 +60,14 @@ class VodScreen(
         setBackgroundColor(Color.parseColor("#070D18"))
 
                                 val dm = resources.displayMetrics
-        val heroW = (dm.widthPixels * 0.42).toInt()
-        val heroH = (dm.heightPixels * 0.56).toInt()
+                val heroW = (dm.widthPixels * 0.54).toInt()
+        val heroH = (dm.heightPixels * 0.66).toInt()
 
         backdropImg = ImageView(context).apply {
-            scaleType = ImageView.ScaleType.FIT_CENTER
-            alpha = 0.88f
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            alpha = 0.92f
         }
-        addView(backdropImg, LayoutParams(heroW, heroH, Gravity.TOP or Gravity.END).apply {
-            topMargin = dp(28)
-            marginEnd = dp(24)
-        })
+        addView(backdropImg, LayoutParams(heroW, heroH, Gravity.TOP or Gravity.END))
 
         val leftFade = View(context).apply {
             background = GradientDrawable(
@@ -78,13 +75,13 @@ class VodScreen(
                 intArrayOf(
                     Color.parseColor("#FF070D18"),
                     Color.parseColor("#FF070D18"),
-                    Color.parseColor("#E6070D18"),
-                    Color.parseColor("#80070D18"),
+                    Color.parseColor("#F2070D18"),
+                    Color.parseColor("#99070D18"),
                     Color.TRANSPARENT
                 )
             )
         }
-        addView(leftFade, LayoutParams(LayoutParams.MATCH_PARENT, heroH + dp(35), Gravity.TOP))
+        addView(leftFade, LayoutParams(LayoutParams.MATCH_PARENT, heroH + dp(4), Gravity.TOP))
 
         val bottomFade = View(context).apply {
             background = GradientDrawable(
@@ -92,11 +89,14 @@ class VodScreen(
                 intArrayOf(
                     Color.parseColor("#FF070D18"),
                     Color.parseColor("#FF070D18"),
-                    Color.parseColor("#E6070D18"),
-                    Color.parseColor("#66070D18"),
+                    Color.parseColor("#F2070D18"),
+                    Color.parseColor("#80070D18"),
                     Color.TRANSPARENT
                 )
             )
+        }
+        addView(bottomFade, LayoutParams(LayoutParams.MATCH_PARENT, (dm.heightPixels * 0.55).toInt(), Gravity.BOTTOM))
+
         }
         addView(bottomFade, LayoutParams(LayoutParams.MATCH_PARENT, (dm.heightPixels * 0.55).toInt(), Gravity.BOTTOM))
 
