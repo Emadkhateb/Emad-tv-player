@@ -39,6 +39,8 @@ class VodScreen(
     private val countText: TextView
     private val groupTitleText: TextView
     private val firstPosterId = View.generateViewId()
+    private val selectedMovieBar = TextView(context)
+    private lateinit var leftPaneRef: LinearLayout
 
     private var visibleLimit = 35
     private var currentFiltered: List<VodEntry> = emptyList()
@@ -59,7 +61,8 @@ class VodScreen(
         }
         addView(mainRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
-        val leftPane = LinearLayout(context).apply {
+                leftPaneRef = LinearLayout(context).apply {
+
             orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(dp(205), LayoutParams.MATCH_PARENT).apply {
                 setMargins(0, 0, dp(14), 0)
@@ -290,7 +293,7 @@ class VodScreen(
                     row.addView(card)
                 } else {
                     row.addView(View(context).apply {
-                        layoutParams = LinearLayout.LayoutParams(0, dp(195), 1f).apply {
+                        layoutParams = LinearLayout.LayoutParams(0, dp(155), 1f).apply {
                             setMargins(dp(4), 0, dp(4), 0)
                         }
                     })
@@ -316,7 +319,7 @@ class VodScreen(
             }
             background = border
             setPadding(dp(3), dp(3), dp(3), dp(5))
-            layoutParams = LinearLayout.LayoutParams(0, dp(195), 1f).apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(155), 1f).apply {
                 setMargins(dp(4), 0, dp(4), 0)
             }
 
@@ -346,6 +349,9 @@ class VodScreen(
                     border.setStroke(dp(3), Color.parseColor("#F5C451"))
                     scaleX = 1.04f
                     scaleY = 1.04f
+                                        leftPaneRef.visibility = GONE
+                    selectedMovieBar.text = "★★★★★   ${entry.title}   •   ${entry.group}"
+
                     if (zeroIdx >= visibleLimit - 10 && visibleLimit < currentFiltered.size) {
                         val oldLimit = visibleLimit
                         visibleLimit += 35
@@ -356,6 +362,13 @@ class VodScreen(
                     scaleX = 1f
                     scaleY = 1f
                 }
+            }
+            setOnKeyListener { _, keyCode, event ->
+                if (event.action == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_DPAD_LEFT && zeroIdx % 5 == 0 && leftPaneRef.visibility != VISIBLE) {
+                    leftPaneRef.visibility = VISIBLE
+                    groupsBox.getChildAt(0)?.requestFocus()
+                    true
+                } else false
             }
 
             setOnClickListener {
