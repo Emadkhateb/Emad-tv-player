@@ -15,6 +15,10 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import org.json.JSONObject
 
 data class VodEntry(
     val title: String,
@@ -48,17 +52,16 @@ class VodScreen(
     private var sidebarVisible = true
     private var visibleLimit = 14
     private var currentFiltered: List<VodEntry> = emptyList()
-
-        private var selectedGroup = entries.firstOrNull()?.group ?: ""
-
+    private var selectedGroup = entries.firstOrNull()?.group ?: ""
     private var query = ""
-
+    private val plotCache = HashMap<String, String>()
+    private var plotJob: Thread? = null
     init {
         layoutDirection = View.LAYOUT_DIRECTION_LTR
         setBackgroundColor(Color.parseColor("#070D18"))
 
-                                val dm = resources.displayMetrics
-                val heroW = (dm.widthPixels * 0.54).toInt()
+        val dm = resources.displayMetrics
+        val heroW = (dm.widthPixels * 0.54).toInt()
         val heroH = (dm.heightPixels * 0.76).toInt()
 
         backdropImg = ImageView(context).apply {
@@ -95,23 +98,18 @@ class VodScreen(
         }
         addView(bottomFade, LayoutParams(LayoutParams.MATCH_PARENT, (dm.heightPixels * 0.55).toInt(), Gravity.BOTTOM))
 
-
-
         val mainRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(dp(26), dp(14), dp(22), dp(10))
         }
         addView(mainRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
-
-        
-
         leftPane = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(dp(190), LayoutParams.MATCH_PARENT).apply {
                 setMargins(0, 0, dp(14), 0)
             }
-        
+        }
 
         val backBtn = TextView(context).apply {
             text = "↩  رجوع"
@@ -302,7 +300,6 @@ class VodScreen(
     private fun renderGroups() {
         groupsBox.removeAllViews()
         val groups = entries.map { it.group }.distinct()
-            .sortedByDescending { it.contains(Regex("[\\u0600-\\u06FF]")) }
         groups.forEach { grp ->
             val count = entries.count { it.group == grp }
             val active = grp == selectedGroup
@@ -469,9 +466,7 @@ class VodScreen(
                 if (event.action == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_DPAD_LEFT && isFirstCol && !sidebarVisible) {
                     setSidebarExpanded(true, -1)
                     post {
-                        val activeIdx = entries.map { it.group }.distinct()
-                            .sortedByDescending { it.contains(Regex("[\\u0600-\\u06FF]")) }
-                            .indexOf(selectedGroup).coerceAtLeast(0)
+                        val activeIdx = entries.map { it.group }.distinct().indexOf(selectedGroup).coerceAtLeast(0)
                         groupsBox.getChildAt(activeIdx)?.requestFocus()
                     }
                     true
@@ -482,9 +477,7 @@ class VodScreen(
                 SeriesOverlay.show(context, entry, isSeries, onPlay)
             }
         }
-    } 
-    private val plotCache = HashMap<String, String>()
-    private var plotJob: Thread? = null
+    }
 
     private fun showHero(entry: VodEntry, index: Int, total: Int) {
         countText.text = "$index / $total"
@@ -494,9 +487,9 @@ class VodScreen(
         if (entry.year.isNotBlank()) details.add(entry.year)
         if (isSeries) details.add("${entry.episodes.size} حلقة")
         details.add(entry.group)
-                heroMeta.text = details.joinToString("  •  ")
+        heroMeta.text = details.joinToString("  •  ")
 
-                val cachedPlot = plotCache[entry.title]
+        val cachedPlot = plotCache[entry.title]
         if (cachedPlot != null) {
             heroDesc.text = cachedPlot
         } else {
@@ -508,13 +501,14 @@ class VodScreen(
             heroDesc.text = fallback
             fetchAutoPlot(entry.title, fallback)
         }
-         val logo = entry.episodes.first().logo
-     if (logo.isNotBlank()) {
-         PosterLoader.load(logo, backdropImg) {}
-     } else {
-         backdropImg.setImageDrawable(null)
-     }
- }
+
+        val logo = entry.episodes.first().logo
+        if (logo.isNotBlank()) {
+            PosterLoader.load(logo, backdropImg) {}
+        } else {
+            backdropImg.setImageDrawable(null)
+        }
+    }
 
     private fun fetchAutoPlot(rawTitle: String, fallback: String) {
         plotJob?.interrupt()
@@ -523,16 +517,16 @@ class VodScreen(
         plotJob = Thread {
             try {
                 Thread.sleep(350)
-                val q = java.net.URLEncoder.encode(cleanName, "UTF-8")
+                val q = URLEncoder.encode(cleanName, "UTF-8")
                 val lang = if (cleanName.contains(Regex("[\\u0600-\\u06FF]"))) "ar" else "en"
-                val url = java.net.URL("https://$lang.wikipedia.org/api/rest_v1/page/summary/$q")
-                val conn = (url.openConnection() as java.net.HttpURLConnection).apply {
+                val url = URL("https://$lang.wikipedia.org/api/rest_v1/page/summary/$q")
+                val conn = (url.openConnection() as HttpURLConnection).apply {
                     connectTimeout = 3000
                     readTimeout = 3000
                     setRequestProperty("User-Agent", "MyTvPlayer/1.0")
                 }
                 if (conn.responseCode == 200) {
-                    val json = org.json.JSONObject(conn.inputStream.bufferedReader().readText())
+                    val json = JSONObject(conn.inputStream.bufferedReader().readText())
                     val extract = json.optString("extract", "").trim()
                     if (extract.length > 20) {
                         plotCache[rawTitle] = extract
@@ -549,8 +543,6 @@ class VodScreen(
             }
         }.apply { start() }
     }
-
-        
 
     private fun buildEntries(items: List<ChannelItem>): List<VodEntry> {
         if (!isSeries) {
