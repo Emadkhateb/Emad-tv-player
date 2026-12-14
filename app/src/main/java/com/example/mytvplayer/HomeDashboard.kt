@@ -263,8 +263,8 @@ object HomeDashboard {
             descendantFocusability = LinearLayout.FOCUS_BLOCK_DESCENDANTS
             background = cardBg()
             setPadding(dp(12), dp(16), dp(12), dp(16))
-            layoutParams = LinearLayout.LayoutParams(0, dp(148), 1f).apply {
-                setMargins(dp(8), 0, dp(8), 0)
+            layoutParams = LinearLayout.LayoutParams(0, dp(215), 1f).apply {
+                setMargins(dp(10), 0, dp(10), 0)
             }
             addView(View(context).apply {
                 background = icon(kind)
@@ -314,7 +314,7 @@ object HomeDashboard {
             }
         })
                 topBar.addView(TextView(context).apply {
-            text = "EMAD TV"
+            
             textSize = 18f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#F5C451"))
@@ -338,7 +338,7 @@ object HomeDashboard {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(-1, 0, 1f).apply {
-                setMargins(dp(36), 0, dp(36), 0)
+                setMargins(dp(85), 0, dp(85), 0)
             }
             addView(card("live", t("البث المباشر", "Live TV")) { onOpenLive(null) })
             addView(card("movies", t("الأفلام", "Movies")) { onOpenVod(t("الأفلام", "Movies"), false, null) })
@@ -376,25 +376,31 @@ object HomeDashboard {
 
         val ar = Locale(if (en) "en" else "ar")
         val now = Date()
-        val right = footerBox().apply {
-            layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(120) }
+                val right = footerBox().apply {
+            layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(100) }
             addView(TextView(context).apply {
                 text = "EMAD 8K"
                 textSize = 11.5f
+                gravity = Gravity.START
+                textAlignment = View.TEXT_ALIGNMENT_VIEW_START
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(Color.WHITE)
             })
             addView(TextView(context).apply {
                 text = SimpleDateFormat("EEEE، d MMMM yyyy", ar).format(now)
                 textSize = 11.5f
+                gravity = Gravity.START
+                textAlignment = View.TEXT_ALIGNMENT_VIEW_START
                 setTextColor(Color.parseColor("#E2E8F0"))
                 setPadding(0, dp(2), 0, dp(4))
             })
             val bottomLine = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
+                layoutDirection = View.LAYOUT_DIRECTION_LTR
                 addView(TextView(context).apply {
                     text = SimpleDateFormat("HH:mm", Locale.US).format(now)
                     textSize = 11.5f
+                    gravity = Gravity.START
                     setTypeface(null, Typeface.BOLD)
                     setTextColor(Color.WHITE)
                     layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
@@ -402,12 +408,15 @@ object HomeDashboard {
                 addView(TextView(context).apply {
                     text = "${channels.size}"
                     textSize = 11.5f
+                    gravity = Gravity.END
                     setTypeface(null, Typeface.BOLD)
                     setTextColor(Color.parseColor("#F5C451"))
                 })
             }
             addView(bottomLine)
         }
+
+        
 
         root.addView(LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
