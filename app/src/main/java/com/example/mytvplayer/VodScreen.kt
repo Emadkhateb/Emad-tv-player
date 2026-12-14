@@ -548,16 +548,7 @@ class VodScreen(
         }.apply { start() }
     }
 
-            "فيلم سينمائي من باقة ${entry.group}${if (entry.year.isNotBlank()) " إنتاج عام ${entry.year}" else ""} • اضغط OK للمشاهدة أو عرض التفاصيل."
-        }
-
-        val logo = entry.episodes.first().logo
-        if (logo.isNotBlank()) {
-            PosterLoader.load(logo, backdropImg) {}
-        } else {
-            backdropImg.setImageDrawable(null)
-        }
-    }
+        
 
     private fun buildEntries(items: List<ChannelItem>): List<VodEntry> {
         if (!isSeries) {
