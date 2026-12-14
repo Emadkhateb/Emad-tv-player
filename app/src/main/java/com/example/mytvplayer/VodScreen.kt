@@ -47,6 +47,11 @@ class VodScreen(
 
     private var sidebarVisible = true
     private var focusedIndex = 0
+        private var visibleLimit = 35
+    private var currentFiltered: List<VodEntry> = emptyList()
+
+private var visibleLimit = 35
+private var currentFiltered: List<VodEntry> = emptyList()
 
     private var selectedGroup = entries.firstOrNull { it.group.contains(Regex("[\\u0600-\\u06FF]")) }?.group
         ?: entries.firstOrNull { it.episodes.first().logo.isNotBlank() }?.group
@@ -62,7 +67,7 @@ class VodScreen(
             scaleType = ImageView.ScaleType.FIT_END
             alpha = 0.95f
         }
-        addView(backdropImg, LayoutParams(dp(480), dp(350), Gravity.TOP or Gravity.END))
+        addView(backdropImg, LayoutParams(dp(520), dp(375), Gravity.TOP or Gravity.END))
 
         val leftFade = View(context).apply {
             background = GradientDrawable(
@@ -75,7 +80,7 @@ class VodScreen(
                 )
             )
         }
-        addView(leftFade, LayoutParams(LayoutParams.MATCH_PARENT, dp(355), Gravity.TOP))
+        addView(leftFade, LayoutParams(LayoutParams.MATCH_PARENT, dp(380), Gravity.TOP))
   
 
         val bottomFade = View(context).apply {
@@ -287,12 +292,17 @@ class VodScreen(
         }
     }
 
-    private fun setSidebarExpanded(expand: Boolean, focusPosterIdx: Int = -1) {
+        private fun setSidebarExpanded(expand: Boolean, focusPosterIdx: Int = -1) {
         if (sidebarVisible == expand) return
         sidebarVisible = expand
         leftPane.visibility = if (expand) VISIBLE else GONE
-        renderGrid(focusPosterIdx >= 0, focusPosterIdx)
+        if (focusPosterIdx >= 0) {
+            val cols = 6
+            val row = gridBox.getChildAt(focusPosterIdx / cols) as? LinearLayout
+            row?.getChildAt(focusPosterIdx % cols)?.requestFocus()
+        }
     }
+
 
     private fun renderGroups() {
         groupsBox.removeAllViews()
@@ -347,22 +357,34 @@ class VodScreen(
         }
     }
 
-    private fun renderGrid(requestPosterFocus: Boolean, targetIdx: Int = 0) {
+        private fun renderGrid(requestPosterFocus: Boolean, targetIdx: Int = 0) {
         gridBox.removeAllViews()
-        val list = entries.filter {
+        currentFiltered = entries.filter {
             (query.isNotBlank() || it.group == selectedGroup) &&
                 (query.isBlank() || it.title.contains(query, ignoreCase = true))
         }
+        visibleLimit = 35
 
         heroGroupLabel.text = if (query.isNotBlank()) "نتائج البحث: $query" else selectedGroup
-        val safeIdx = targetIdx.coerceIn(0, (list.size - 1).coerceAtLeast(0))
-        countText.text = "${if (list.isEmpty()) 0 else safeIdx + 1} / ${list.size}"
-        list.getOrNull(safeIdx)?.let { showHero(it, safeIdx + 1, list.size) }
+        val safeIdx = targetIdx.coerceIn(0, (currentFiltered.size - 1).coerceAtLeast(0))
+        countText.text = "${if (currentFiltered.isEmpty()) 0 else safeIdx + 1} / ${currentFiltered.size}"
+        currentFiltered.getOrNull(safeIdx)?.let { showHero(it, safeIdx + 1, currentFiltered.size) }
 
-        val cols = if (sidebarVisible) 5 else 7
+        appendRows(0, visibleLimit, requestPosterFocus, safeIdx)
+    }
+
+    private fun appendRows(fromIdx: Int, toIdx: Int, requestPosterFocus: Boolean, safeIdx: Int) {
+        val slice = currentFiltered.subList(
+            fromIdx.coerceAtMost(currentFiltered.size),
+            toIdx.coerceAtMost(currentFiltered.size)
+        )
+        if (slice.isEmpty()) return
+
+        val cols = 6
         var targetCard: View? = null
 
-        list.chunked(cols).forEachIndexed { rowIdx, rowEntries ->
+        slice.chunked(cols).forEachIndexed { localRowIdx, rowEntries ->
+            val rowIdx = (fromIdx / cols) + localRowIdx
             val row = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
@@ -373,7 +395,7 @@ class VodScreen(
                 val entry = rowEntries.getOrNull(i)
                 if (entry != null) {
                     val zeroIdx = rowIdx * cols + i
-                    val card = posterCard(entry, zeroIdx, list.size, i == 0)
+                    val card = posterCard(entry, zeroIdx, currentFiltered.size, i == 0)
                     if (zeroIdx == 0) card.id = firstPosterId
                     if (zeroIdx == safeIdx) targetCard = card
                     row.addView(card)
@@ -392,6 +414,8 @@ class VodScreen(
             post { targetCard?.requestFocus() }
         }
     }
+
+    
 
     private fun posterCard(entry: VodEntry, zeroIdx: Int, total: Int, isFirstCol: Boolean): FrameLayout {
         return FrameLayout(context).apply {
@@ -440,6 +464,12 @@ class VodScreen(
                     if (sidebarVisible) {
                         setSidebarExpanded(false, zeroIdx)
                     }
+                                        if (zeroIdx >= visibleLimit - 12 && visibleLimit < currentFiltered.size) {
+                        val oldLimit = visibleLimit
+                        visibleLimit += 35
+                        appendRows(oldLimit, visibleLimit, false, zeroIdx)
+                    }
+
                 } else {
                     border.setStroke(dp(2), Color.parseColor("#33FFFFFF"))
                     scaleX = 1f
