@@ -102,8 +102,8 @@ class VodScreen(
             layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f)
         }
 
-        leftPane.addView(backBtn)
-        leftPane.addView(groupsScroll)
+        leftPaneRef.addView(backBtn)
+        leftPaneRef.addView(groupsScroll)
 
         val rightPane = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -194,7 +194,7 @@ class VodScreen(
         rightPane.addView(topBar)
         rightPane.addView(gridScroll)
 
-        mainRow.addView(leftPane)
+    mainRow.addView(leftPaneRef)
         mainRow.addView(rightPane)
 
         renderGroups()
