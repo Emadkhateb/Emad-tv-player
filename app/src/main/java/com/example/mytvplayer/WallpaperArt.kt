@@ -21,7 +21,7 @@ import java.util.concurrent.ConcurrentHashMap
 object WallpaperArt {
     val keys = listOf("gold_smoke", "teal_gold", "royal_waves", "crimson_silk", "emerald_beam", "midnight_aurora")
 
-    private val imageUrls = mapOf(
+        private val imageUrls = mapOf(
         "gold_smoke" to "https://unsplash.com",
         "teal_gold" to "https://unsplash.com",
         "royal_waves" to "https://unsplash.com",
@@ -29,6 +29,7 @@ object WallpaperArt {
         "emerald_beam" to "https://unsplash.com",
         "midnight_aurora" to "https://unsplash.com"
     )
+
 
 
     private val bitmapCache = ConcurrentHashMap<String, Bitmap>()
