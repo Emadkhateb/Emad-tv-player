@@ -46,12 +46,10 @@ class VodScreen(
     private val firstPosterId = View.generateViewId()
 
     private var sidebarVisible = true
-    private var visibleLimit = 28
+    private var visibleLimit = 14
     private var currentFiltered: List<VodEntry> = emptyList()
 
-    private var selectedGroup = entries.firstOrNull { it.group.contains(Regex("[\\u0600-\\u06FF]")) }?.group
-        ?: entries.firstOrNull { it.episodes.first().logo.isNotBlank() }?.group
-        ?: entries.firstOrNull()?.group ?: ""
+        private var selectedGroup = entries.firstOrNull()?.group ?: ""
 
     private var query = ""
 
@@ -358,7 +356,7 @@ class VodScreen(
             (query.isNotBlank() || it.group == selectedGroup) &&
                 (query.isBlank() || it.title.contains(query, ignoreCase = true))
         }
-        visibleLimit = (targetIdx + 28).coerceAtLeast(28)
+        visibleLimit = (targetIdx + 14).coerceAtLeast(14)
 
         heroGroupLabel.text = if (query.isNotBlank()) "نتائج البحث: $query" else selectedGroup
         val safeIdx = targetIdx.coerceIn(0, (currentFiltered.size - 1).coerceAtLeast(0))
@@ -455,9 +453,9 @@ class VodScreen(
                     showHero(entry, zeroIdx + 1, total)
                     if (sidebarVisible) {
                         setSidebarExpanded(false, zeroIdx)
-                    } else if (zeroIdx >= visibleLimit - 14 && visibleLimit < currentFiltered.size) {
+                    } else if (zeroIdx >= visibleLimit - 7 && visibleLimit < currentFiltered.size) {
                         val oldLimit = visibleLimit
-                        visibleLimit += 28
+                        visibleLimit += 14
                         appendRows(oldLimit, visibleLimit, false, zeroIdx)
                     }
                 } else {
