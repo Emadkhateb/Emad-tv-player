@@ -63,7 +63,7 @@ class VodScreen(
             scaleType = ImageView.ScaleType.CENTER_CROP
             alpha = 0.90f
         }
-        addView(backdropImg, LayoutParams(dp(580), dp(350), Gravity.TOP or Gravity.END))
+        addView(backdropImg, LayoutParams(dp(460), dp(290), Gravity.TOP or Gravity.END))
 
         val leftFade = View(context).apply {
             background = GradientDrawable(
@@ -76,7 +76,7 @@ class VodScreen(
                 )
             )
         }
-        addView(leftFade, LayoutParams(LayoutParams.MATCH_PARENT, dp(355), Gravity.TOP))
+        addView(leftFade, LayoutParams(LayoutParams.MATCH_PARENT, dp(295), Gravity.TOP))
 
         val bottomFade = View(context).apply {
             background = GradientDrawable(
@@ -89,7 +89,7 @@ class VodScreen(
                 )
             )
         }
-        addView(bottomFade, LayoutParams(LayoutParams.MATCH_PARENT, dp(240), Gravity.BOTTOM))
+        addView(bottomFade, LayoutParams(LayoutParams.MATCH_PARENT, dp(210), Gravity.BOTTOM))
 
 
         val mainRow = LinearLayout(context).apply {
