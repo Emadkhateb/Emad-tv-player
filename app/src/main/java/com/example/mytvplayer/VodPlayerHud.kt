@@ -284,3 +284,29 @@ class VodPlayerHud(
     private fun circleBtn(label: String, sizeDp: Int, primary: Boolean, onClick: () -> Unit): TextView {
         return TextView(context).apply {
             text = label
+            textSize = if (primary) 17f else 11f
+            gravity = Gravity.CENTER
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#0F172A"))
+            isFocusable = true
+            isFocusableInTouchMode = true
+            val bg = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(if (primary) Color.WHITE else Color.parseColor("#E2E8F0"))
+                setStroke(dp(3), Color.TRANSPARENT)
+            }
+            background = bg
+            layoutParams = LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp)).apply {
+                setMargins(dp(5), 0, dp(5), 0)
+            }
+            setOnFocusChangeListener { _, f ->
+                bg.setStroke(dp(3), if (f) Color.parseColor("#38BDF8") else Color.TRANSPARENT)
+                scaleX = if (f) 1.12f else 1f
+                scaleY = if (f) 1.12f else 1f
+            }
+            setOnClickListener { onClick() }
+        }
+    }
+
+    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+}
