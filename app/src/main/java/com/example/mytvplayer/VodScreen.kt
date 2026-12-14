@@ -34,14 +34,19 @@ class VodScreen(
 
     private val entries: List<VodEntry> = buildEntries(rawItems)
     private val backdropImg: ImageView
+    private val leftPane: LinearLayout
     private val groupsBox: LinearLayout
     private val gridBox: LinearLayout
     private val gridScroll: ScrollView
     private val countText: TextView
     private val heroTitle = TextView(context)
     private val heroMeta = TextView(context)
+    private val heroDesc = TextView(context)
     private val heroGroupLabel = TextView(context)
     private val firstPosterId = View.generateViewId()
+
+    private var sidebarVisible = true
+    private var focusedIndex = 0
 
     private var selectedGroup = entries.firstOrNull { it.group.contains(Regex("[\\u0600-\\u06FF]")) }?.group
         ?: entries.firstOrNull { it.episodes.first().logo.isNotBlank() }?.group
@@ -53,17 +58,21 @@ class VodScreen(
         layoutDirection = View.LAYOUT_DIRECTION_LTR
         setBackgroundColor(Color.parseColor("#070D18"))
 
-                backdropImg = ImageView(context).apply {
-            scaleType = ImageView.ScaleType.FIT_END
-            alpha = 0.92f
+        backdropImg = ImageView(context).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            alpha = 0.85f
         }
-        addView(backdropImg, LayoutParams(dp(340), LayoutParams.MATCH_PARENT, Gravity.END))
-
+        addView(backdropImg, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
         val leftFade = View(context).apply {
             background = GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.parseColor("#F2070D18"), Color.parseColor("#B3070D18"), Color.TRANSPARENT)
+                intArrayOf(
+                    Color.parseColor("#FA070D18"),
+                    Color.parseColor("#CC070D18"),
+                    Color.parseColor("#33070D18"),
+                    Color.TRANSPARENT
+                )
             )
         }
         addView(leftFade, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -71,21 +80,25 @@ class VodScreen(
         val bottomFade = View(context).apply {
             background = GradientDrawable(
                 GradientDrawable.Orientation.BOTTOM_TOP,
-                intArrayOf(Color.parseColor("#FA070D18"), Color.parseColor("#CC070D18"), Color.TRANSPARENT)
+                intArrayOf(
+                    Color.parseColor("#FC070D18"),
+                    Color.parseColor("#D9070D18"),
+                    Color.TRANSPARENT
+                )
             )
         }
         addView(bottomFade, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
         val mainRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(12), dp(12), dp(12), dp(8))
+            setPadding(dp(14), dp(12), dp(14), dp(8))
         }
         addView(mainRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
-        val leftPane = LinearLayout(context).apply {
+        leftPane = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(dp(195), LayoutParams.MATCH_PARENT).apply {
-                setMargins(0, 0, dp(14), 0)
+                setMargins(0, 0, dp(16), 0)
             }
         }
 
@@ -99,7 +112,7 @@ class VodScreen(
             isFocusableInTouchMode = true
             nextFocusRightId = firstPosterId
             val bg = GradientDrawable().apply {
-                cornerRadius = dp(16).toFloat()
+                cornerRadius = dp(14).toFloat()
                 setColor(Color.parseColor("#801E3A8A"))
             }
             background = bg
@@ -108,7 +121,7 @@ class VodScreen(
                 setMargins(0, 0, 0, dp(8))
             }
             setOnFocusChangeListener { _, f ->
-                bg.setColor(Color.parseColor(if (f) "#F5C451" else "#801E3A8A"))
+                bg.setColor(Color.parseColor(if (f) "#FFFFFF" else "#801E3A8A"))
                 setTextColor(if (f) Color.parseColor("#070D18") else Color.WHITE)
             }
             setOnClickListener { onClose() }
@@ -171,11 +184,13 @@ class VodScreen(
                     .setView(input)
                     .setPositiveButton("بحث") { _, _ ->
                         query = input.text.toString().trim()
-                        renderGrid()
+                        focusedIndex = 0
+                        renderGrid(false)
                     }
                     .setNeutralButton("مسح") { _, _ ->
                         query = ""
-                        renderGrid()
+                        focusedIndex = 0
+                        renderGrid(false)
                     }
                     .setNegativeButton("إلغاء", null)
                     .show()
@@ -196,28 +211,38 @@ class VodScreen(
 
         heroTitle.apply {
             textSize = 22f
-            maxLines = 2
+            maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
             gravity = Gravity.START
             textAlignment = View.TEXT_ALIGNMENT_VIEW_START
-
             layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
-                setMargins(0, dp(4), dp(140), dp(4))
+                setMargins(0, dp(2), dp(120), dp(4))
             }
         }
 
         heroMeta.apply {
-            textSize = 13f
-            maxLines = 2
+            textSize = 12.5f
+            maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
             setTextColor(Color.parseColor("#F5C451"))
             gravity = Gravity.START
-textAlignment = View.TEXT_ALIGNMENT_VIEW_START
-
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
-                setMargins(0, 0, dp(140), dp(12))
+                setMargins(0, 0, dp(120), dp(4))
+            }
+        }
+
+        heroDesc.apply {
+            textSize = 11.5f
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
+            setTextColor(Color.parseColor("#CBD5E1"))
+            gravity = Gravity.START
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+                setMargins(0, 0, dp(160), dp(10))
             }
         }
 
@@ -228,8 +253,7 @@ textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
             gravity = Gravity.START
-textAlignment = View.TEXT_ALIGNMENT_VIEW_START
-
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
                 setMargins(0, 0, 0, dp(6))
             }
@@ -246,6 +270,7 @@ textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         rightPane.addView(topBar)
         rightPane.addView(heroTitle)
         rightPane.addView(heroMeta)
+        rightPane.addView(heroDesc)
         rightPane.addView(heroGroupLabel)
         rightPane.addView(gridScroll)
 
@@ -253,12 +278,18 @@ textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         mainRow.addView(rightPane)
 
         renderGroups()
-        renderGrid()
-        post { firstPoster()?.requestFocus() }
+        renderGrid(false)
+        post {
+            groupsBox.getChildAt(0)?.requestFocus()
+        }
     }
 
-    private fun firstPoster(): View? =
-        (gridBox.getChildAt(0) as? LinearLayout)?.getChildAt(0)
+    private fun setSidebarExpanded(expand: Boolean, focusPosterIdx: Int = -1) {
+        if (sidebarVisible == expand) return
+        sidebarVisible = expand
+        leftPane.visibility = if (expand) VISIBLE else GONE
+        renderGrid(focusPosterIdx >= 0, focusPosterIdx)
+    }
 
     private fun renderGroups() {
         groupsBox.removeAllViews()
@@ -267,6 +298,10 @@ textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         groups.forEach { grp ->
             val count = entries.count { it.group == grp }
             val active = grp == selectedGroup
+            val bg = GradientDrawable().apply {
+                cornerRadius = dp(8).toFloat()
+                setColor(Color.parseColor(if (active) "#33FFFFFF" else "#00000000"))
+            }
             groupsBox.addView(TextView(context).apply {
                 text = "$grp ($count)"
                 textSize = 12.5f
@@ -277,40 +312,39 @@ textAlignment = View.TEXT_ALIGNMENT_VIEW_START
                 isFocusable = true
                 isFocusableInTouchMode = true
                 nextFocusRightId = firstPosterId
-                val baseBg = Color.parseColor(if (active) "#40FFFFFF" else "#00000000")
-                setBackgroundColor(baseBg)
-                setPadding(dp(10), dp(9), dp(10), dp(9))
+                background = bg
+                setPadding(dp(10), dp(8), dp(10), dp(8))
                 layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
-                    setMargins(0, 0, 0, dp(2))
+                    setMargins(0, 0, 0, dp(3))
                 }
                 setOnFocusChangeListener { _, f ->
                     if (f) {
-                        setBackgroundColor(Color.parseColor("#F5C451"))
+                        bg.setColor(Color.WHITE)
                         setTextColor(Color.parseColor("#070D18"))
                     } else {
-                        setBackgroundColor(baseBg)
+                        bg.setColor(Color.parseColor(if (active) "#33FFFFFF" else "#00000000"))
                         setTextColor(if (active) Color.parseColor("#F5C451") else Color.parseColor("#E2E8F0"))
                     }
                 }
                 setOnKeyListener { _, keyCode, event ->
                     if (event.action == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
-                        firstPoster()?.requestFocus()
+                        focusedIndex = 0
+                        setSidebarExpanded(false, 0)
                         true
                     } else false
                 }
                 setOnClickListener {
                     selectedGroup = grp
                     query = ""
+                    focusedIndex = 0
                     renderGroups()
-                    renderGrid()
-                    gridScroll.scrollTo(0, 0)
-                    post { firstPoster()?.requestFocus() }
+                    setSidebarExpanded(false, 0)
                 }
             })
         }
     }
 
-    private fun renderGrid() {
+    private fun renderGrid(requestPosterFocus: Boolean, targetIdx: Int = 0) {
         gridBox.removeAllViews()
         val list = entries.filter {
             (query.isNotBlank() || it.group == selectedGroup) &&
@@ -318,10 +352,13 @@ textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         }
 
         heroGroupLabel.text = if (query.isNotBlank()) "نتائج البحث: $query" else selectedGroup
-        countText.text = "1 / ${list.size}"
-        list.firstOrNull()?.let { showHero(it, 1, list.size) }
+        val safeIdx = targetIdx.coerceIn(0, (list.size - 1).coerceAtLeast(0))
+        countText.text = "${if (list.isEmpty()) 0 else safeIdx + 1} / ${list.size}"
+        list.getOrNull(safeIdx)?.let { showHero(it, safeIdx + 1, list.size) }
 
-        val cols = 6
+        val cols = if (sidebarVisible) 5 else 7
+        var targetCard: View? = null
+
         list.chunked(cols).forEachIndexed { rowIdx, rowEntries ->
             val row = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -332,13 +369,14 @@ textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             for (i in 0 until cols) {
                 val entry = rowEntries.getOrNull(i)
                 if (entry != null) {
-                    val idx = rowIdx * cols + i + 1
-                    val card = posterCard(entry, idx, list.size)
-                    if (rowIdx == 0 && i == 0) card.id = firstPosterId
+                    val zeroIdx = rowIdx * cols + i
+                    val card = posterCard(entry, zeroIdx, list.size, i == 0)
+                    if (zeroIdx == 0) card.id = firstPosterId
+                    if (zeroIdx == safeIdx) targetCard = card
                     row.addView(card)
                 } else {
                     row.addView(View(context).apply {
-                        layoutParams = LinearLayout.LayoutParams(0, dp(135), 1f).apply {
+                        layoutParams = LinearLayout.LayoutParams(0, dp(138), 1f).apply {
                             setMargins(dp(4), 0, dp(4), 0)
                         }
                     })
@@ -346,9 +384,13 @@ textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             }
             gridBox.addView(row)
         }
+
+        if (requestPosterFocus && targetCard != null) {
+            post { targetCard?.requestFocus() }
+        }
     }
 
-    private fun posterCard(entry: VodEntry, index: Int, total: Int): FrameLayout {
+    private fun posterCard(entry: VodEntry, zeroIdx: Int, total: Int, isFirstCol: Boolean): FrameLayout {
         return FrameLayout(context).apply {
             isFocusable = true
             isFocusableInTouchMode = true
@@ -359,7 +401,7 @@ textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             }
             background = border
             setPadding(dp(2), dp(2), dp(2), dp(2))
-            layoutParams = LinearLayout.LayoutParams(0, dp(135), 1f).apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(138), 1f).apply {
                 setMargins(dp(4), 0, dp(4), 0)
             }
 
@@ -368,7 +410,7 @@ textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             }
             val fallbackTitle = TextView(context).apply {
                 text = entry.title
-                textSize = 11.5f
+                textSize = 11f
                 maxLines = 3
                 ellipsize = TextUtils.TruncateAt.END
                 gravity = Gravity.CENTER
@@ -387,15 +429,32 @@ textAlignment = View.TEXT_ALIGNMENT_VIEW_START
 
             setOnFocusChangeListener { _, hasFocus ->
                 if (hasFocus) {
+                    focusedIndex = zeroIdx
                     border.setStroke(dp(3), Color.parseColor("#F5C451"))
                     scaleX = 1.05f
                     scaleY = 1.05f
-                    showHero(entry, index, total)
+                    showHero(entry, zeroIdx + 1, total)
+                    if (sidebarVisible) {
+                        setSidebarExpanded(false, zeroIdx)
+                    }
                 } else {
                     border.setStroke(dp(2), Color.parseColor("#33FFFFFF"))
                     scaleX = 1f
                     scaleY = 1f
                 }
+            }
+
+            setOnKeyListener { _, keyCode, event ->
+                if (event.action == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_DPAD_LEFT && isFirstCol && !sidebarVisible) {
+                    setSidebarExpanded(true, -1)
+                    post {
+                        val activeIdx = entries.map { it.group }.distinct()
+                            .sortedByDescending { it.contains(Regex("[\\u0600-\\u06FF]")) }
+                            .indexOf(selectedGroup).coerceAtLeast(0)
+                        groupsBox.getChildAt(activeIdx)?.requestFocus()
+                    }
+                    true
+                } else false
             }
 
             setOnClickListener {
@@ -408,12 +467,17 @@ textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         countText.text = "$index / $total"
         heroTitle.text = entry.title
         val details = mutableListOf<String>()
-                details.add("★★★★★")
-
+        details.add("★★★★★")
         if (entry.year.isNotBlank()) details.add(entry.year)
         if (isSeries) details.add("${entry.episodes.size} حلقة")
         details.add(entry.group)
         heroMeta.text = details.joinToString("  •  ")
+
+        heroDesc.text = if (isSeries) {
+            "مسلسل من قسم ${entry.group} • يضم ${entry.episodes.size} حلقة متوفرة للمشاهدة بجودة عالية."
+        } else {
+            "فيلم سينمائي من باقة ${entry.group}${if (entry.year.isNotBlank()) " إنتاج عام ${entry.year}" else ""} • اضغط OK للمشاهدة أو عرض التفاصيل."
+        }
 
         val logo = entry.episodes.first().logo
         if (logo.isNotBlank()) {
