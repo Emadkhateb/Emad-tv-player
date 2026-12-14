@@ -62,7 +62,7 @@ class VodScreen(
             scaleType = ImageView.ScaleType.FIT_END
             alpha = 0.95f
         }
-        addView(backdropImg, LayoutParams(dp(360), dp(255), Gravity.TOP or Gravity.END))
+        addView(backdropImg, LayoutParams(dp(480), dp(350), Gravity.TOP or Gravity.END))
 
         val leftFade = View(context).apply {
             background = GradientDrawable(
@@ -75,7 +75,7 @@ class VodScreen(
                 )
             )
         }
-        addView(leftFade, LayoutParams(LayoutParams.MATCH_PARENT, dp(260), Gravity.TOP))
+        addView(leftFade, LayoutParams(LayoutParams.MATCH_PARENT, dp(355), Gravity.TOP))
   
 
         val bottomFade = View(context).apply {
@@ -242,7 +242,8 @@ class VodScreen(
             setTextColor(Color.parseColor("#CBD5E1"))
             gravity = Gravity.START
             textAlignment = View.TEXT_ALIGNMENT_VIEW_START
-            layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+                        layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f).apply {
+
                 setMargins(0, 0, dp(160), dp(10))
             }
         }
@@ -265,7 +266,8 @@ class VodScreen(
             isFocusable = false
             isVerticalScrollBarEnabled = false
             addView(gridBox)
-            layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f)
+                        layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(148))
+
         }
 
         rightPane.addView(topBar)
