@@ -270,7 +270,8 @@ class MainActivity : AppCompatActivity() {
         }
    
                detachPlayerView()
-        playerView.useController = isVodItem(item)
+                playerView.useController = false
+
                 playerView.setKeepContentOnPlayerReset(true)
 
         slot.addView(
@@ -317,6 +318,11 @@ class MainActivity : AppCompatActivity() {
                 val isVod = isVodItem(item)
         vodHud.visibility = if (isVod) View.VISIBLE else View.GONE
         if (isVod) vodHud.bind(item)
+               if (isVod) {
+            vodHud.bringToFront()
+            vodHud.requestFocus()
+        }
+ 
 
         player?.apply {
         
