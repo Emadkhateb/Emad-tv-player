@@ -58,23 +58,25 @@ class VodScreen(
         layoutDirection = View.LAYOUT_DIRECTION_LTR
         setBackgroundColor(Color.parseColor("#070D18"))
 
-        backdropImg = ImageView(context).apply {
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            alpha = 0.85f
+              backdropImg = ImageView(context).apply {
+            scaleType = ImageView.ScaleType.FIT_END
+            alpha = 0.95f
         }
-        addView(backdropImg, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        addView(backdropImg, LayoutParams(dp(360), dp(255), Gravity.TOP or Gravity.END))
 
         val leftFade = View(context).apply {
             background = GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
                 intArrayOf(
-                    Color.parseColor("#FA070D18"),
+                    Color.parseColor("#FF070D18"),
+                    Color.parseColor("#FF070D18"),
                     Color.parseColor("#CC070D18"),
-                    Color.parseColor("#33070D18"),
                     Color.TRANSPARENT
                 )
             )
         }
+        addView(leftFade, LayoutParams(LayoutParams.MATCH_PARENT, dp(260), Gravity.TOP))
+  
         addView(leftFade, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
         val bottomFade = View(context).apply {
