@@ -50,8 +50,6 @@ class VodScreen(
         private var visibleLimit = 35
     private var currentFiltered: List<VodEntry> = emptyList()
 
-private var visibleLimit = 35
-private var currentFiltered: List<VodEntry> = emptyList()
 
     private var selectedGroup = entries.firstOrNull { it.group.contains(Regex("[\\u0600-\\u06FF]")) }?.group
         ?: entries.firstOrNull { it.episodes.first().logo.isNotBlank() }?.group
