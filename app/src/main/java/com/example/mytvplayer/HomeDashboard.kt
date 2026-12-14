@@ -298,7 +298,7 @@ object HomeDashboard {
             layoutDirection = View.LAYOUT_DIRECTION_LTR
             setPadding(dp(24), dp(14), dp(24), dp(14))
                   background = WallpaperArt.drawable(
-                context.getSharedPreferences("emad_player", Context.MODE_PRIVATE).getString("wallpaper", "gold") ?: "gold"
+                context.getSharedPreferences("emad_player", Context.MODE_PRIVATE).getString("home_bg","gold_smoke") ?: "gold_smoke"
             )
       
         }
