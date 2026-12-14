@@ -501,3 +501,23 @@ class VodScreen(
     private fun buildEntries(items: List<ChannelItem>): List<VodEntry> {
         if (!isSeries) {
             return items.map { item ->
+                val yr = Regex("\\((19\\d{2}|20\\d{2})\\)").find(item.name)?.groupValues?.get(1) ?: ""
+                VodEntry(item.name, item.group, yr, listOf(item))
+            }
+        }
+        val grouped = LinkedHashMap<String, MutableList<ChannelItem>>()
+        items.forEach { item ->
+            val clean = item.name.replace(Regex("(?i)\\s*(S\\d+\\s*E\\d+|E\\d+|EP\\s*\\d+|الحلقة\\s*\\d+|موسم\\s*\\d+).*"), "").trim()
+                .ifBlank { item.name }
+            grouped.getOrPut("${item.group}::$clean") { mutableListOf() }.add(item)
+        }
+        return grouped.values.map { eps ->
+            val first = eps.first()
+            val cleanTitle = first.name.replace(Regex("(?i)\\s*(S\\d+\\s*E\\d+|E\\d+|EP\\s*\\d+|الحلقة\\s*\\d+|موسم\\s*\\d+).*"), "").trim()
+                .ifBlank { first.name }
+            VodEntry(cleanTitle, first.group, "", eps)
+        }
+    }
+
+    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+}
