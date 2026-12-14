@@ -206,7 +206,8 @@ class VodPlayerHud(
         }
 
         val backBtn = circleBtn("↩", 30, false) {
-            (context as? Activity)?.onBackPressedDispatcher?.onBackPressed()
+                        (context as? Activity)?.onBackPressed()
+
         }
 
         toolsGroup.addView(audioBtn)
