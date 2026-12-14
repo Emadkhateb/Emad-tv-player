@@ -77,7 +77,6 @@ class VodScreen(
         }
         addView(leftFade, LayoutParams(LayoutParams.MATCH_PARENT, dp(260), Gravity.TOP))
   
-        addView(leftFade, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
         val bottomFade = View(context).apply {
             background = GradientDrawable(
