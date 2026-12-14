@@ -61,26 +61,27 @@ object HomeDashboard {
             .getString("app_lang", "ar") != "ar"
         fun t(ar: String, eng: String) = if (en) eng else ar
 
-        fun cardBg(): StateListDrawable {
-            val f = GradientDrawable(
+                fun cardBg(): StateListDrawable {
+            val focused = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.parseColor("#C49B6A2B"), Color.parseColor("#A6594226"), Color.parseColor("#99221F1E"))
+                intArrayOf(Color.parseColor("#E09A2E"), Color.parseColor("#242832"))
             ).apply {
-                cornerRadius = dpf(14f)
+                cornerRadius = dpf(16f)
                 setStroke(dp(2), Color.parseColor("#FDE68A"))
             }
-            val n = GradientDrawable(
+            val normal = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.parseColor("#998F6229"), Color.parseColor("#804A3823"), Color.parseColor("#731C1B1B"))
+                intArrayOf(Color.parseColor("#B8761E"), Color.parseColor("#181B22"))
             ).apply {
-                cornerRadius = dpf(14f)
-                setStroke(dp(1), Color.parseColor("#18FFFFFF"))
+                cornerRadius = dpf(16f)
+                setStroke(dp(1), Color.parseColor("#33FFFFFF"))
             }
             return StateListDrawable().apply {
-                addState(intArrayOf(android.R.attr.state_focused), f)
-                addState(intArrayOf(), n)
+                addState(intArrayOf(android.R.attr.state_focused), focused)
+                addState(intArrayOf(), normal)
             }
         }
+
 
                 fun icon(kind: String): Drawable = object : Drawable() {
             val s = Paint(Paint.ANTI_ALIAS_FLAG).apply {
