@@ -107,12 +107,7 @@ class VodScreen(
         addView(mainRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
 
-        val mainRow = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(24), dp(14), dp(20), dp(10))
-        }
-        addView(mainRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-
+        
 
         leftPane = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
