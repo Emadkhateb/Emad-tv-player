@@ -482,7 +482,7 @@ class VodScreen(
                 SeriesOverlay.show(context, entry, isSeries, onPlay)
             }
         }
-    }
+    
     private val plotCache = HashMap<String, String>()
     private var plotJob: Thread? = null
 
@@ -494,6 +494,8 @@ class VodScreen(
         if (entry.year.isNotBlank()) details.add(entry.year)
         if (isSeries) details.add("${entry.episodes.size} حلقة")
         details.add(entry.group)
+                heroMeta.text = details.joinToString("  •  ")
+
                 val cachedPlot = plotCache[entry.title]
         if (cachedPlot != null) {
             heroDesc.text = cachedPlot
