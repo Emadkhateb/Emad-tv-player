@@ -160,6 +160,22 @@ object HomeDashboard {
                         canvas.drawLine(w * .30f, h * .52f, w * .70f, h * .52f, s)
                         canvas.drawLine(w * .30f, h * .66f, w * .55f, h * .66f, s)
                     }
+                                        "gear" -> {
+                        s.strokeWidth = dpf(1.8f)
+                        canvas.drawCircle(w / 2f, h / 2f, w * .22f, s)
+                        canvas.drawCircle(w / 2f, h / 2f, w * .08f, s)
+                        for (a in 0 until 360 step 45) {
+                            val rad = Math.toRadians(a.toDouble())
+                            canvas.drawLine(
+                                (w / 2f + Math.cos(rad) * w * .24f).toFloat(),
+                                (h / 2f + Math.sin(rad) * h * .24f).toFloat(),
+                                (w / 2f + Math.cos(rad) * w * .36f).toFloat(),
+                                (h / 2f + Math.sin(rad) * h * .36f).toFloat(),
+                                s
+                            )
+                        }
+                    }
+
                     "circle_tv" -> {
                         s.strokeWidth = dpf(1.8f)
                         canvas.drawRoundRect(RectF(w * .18f, h * .24f, w * .82f, h * .68f), dpf(3f), dpf(3f), s)
@@ -247,7 +263,7 @@ object HomeDashboard {
             descendantFocusability = LinearLayout.FOCUS_BLOCK_DESCENDANTS
             background = cardBg()
             setPadding(dp(12), dp(16), dp(12), dp(16))
-            layoutParams = LinearLayout.LayoutParams(0, dp(165), 1f).apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(148), 1f).apply {
                 setMargins(dp(8), 0, dp(8), 0)
             }
             addView(View(context).apply {
@@ -293,13 +309,23 @@ object HomeDashboard {
         }
         topBar.addView(View(context).apply {
             background = icon("logo8k")
-            layoutParams = LinearLayout.LayoutParams(dp(74), dp(54)).apply {
-                marginEnd = dp(32)
+            layoutParams = LinearLayout.LayoutParams(dp(64), dp(48)).apply {
+                marginEnd = dp(8)
             }
         })
+                topBar.addView(TextView(context).apply {
+            text = "EMAD TV"
+            textSize = 18f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#F5C451"))
+            layoutParams = LinearLayout.LayoutParams(-2, -2).apply {
+                marginEnd = dp(24)
+            }
+        })
+
         topBar.addView(topBtn("Add Playlist", "pill_list", onSettings))
         topBar.addView(topBtn("Change Server", "pill_list", onSettings))
-        topBar.addView(topBtn(t("الإعدادات", "Settings"), "pill_list", onSettings))
+        topBar.addView(topBtn(t("الإعدادات", "Settings"), "gear", onSettings))
         topBar.addView(View(context).apply {
             layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
         })
@@ -312,7 +338,7 @@ object HomeDashboard {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(-1, 0, 1f).apply {
-                setMargins(dp(70), 0, dp(70), 0)
+                setMargins(dp(36), 0, dp(36), 0)
             }
             addView(card("live", t("البث المباشر", "Live TV")) { onOpenLive(null) })
             addView(card("movies", t("الأفلام", "Movies")) { onOpenVod(t("الأفلام", "Movies"), false, null) })
