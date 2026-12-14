@@ -482,7 +482,7 @@ class VodScreen(
                 SeriesOverlay.show(context, entry, isSeries, onPlay)
             }
         }
-    
+    } 
     private val plotCache = HashMap<String, String>()
     private var plotJob: Thread? = null
 
