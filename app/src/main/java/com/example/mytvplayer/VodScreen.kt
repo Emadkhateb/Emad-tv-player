@@ -506,6 +506,14 @@ class VodScreen(
             heroDesc.text = fallback
             fetchAutoPlot(entry.title, fallback)
         }
+         val logo = entry.episodes.first().logo
+     if (logo.isNotBlank()) {
+         PosterLoader.load(logo, backdropImg) {}
+     } else {
+         backdropImg.setImageDrawable(null)
+     }
+ }
+
     private fun fetchAutoPlot(rawTitle: String, fallback: String) {
         plotJob?.interrupt()
         val cleanName = rawTitle.replace(Regex("\\(\\d{4}\\)|\\[.*?\\]|\\|.*"), "").trim()
