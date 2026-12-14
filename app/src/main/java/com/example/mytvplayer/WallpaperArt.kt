@@ -75,7 +75,8 @@ object WallpaperArt {
                 c.drawBitmap(bmp, null, RectF(left, top, left + sw, top + sh), p)
                 p.shader = LinearGradient(
                     0f, 0f, 0f, h,
-                    intArrayOf(0x6605070B, 0x3305070B, 0xAA05070B),
+                                        intArrayOf(0x6605070B, 0x3305070B, 0xAA05070B.toInt()),
+
                     null,
                     Shader.TileMode.CLAMP
                 )
