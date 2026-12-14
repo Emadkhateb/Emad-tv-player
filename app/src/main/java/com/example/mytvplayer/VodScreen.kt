@@ -53,11 +53,12 @@ class VodScreen(
         layoutDirection = View.LAYOUT_DIRECTION_LTR
         setBackgroundColor(Color.parseColor("#070D18"))
 
-        backdropImg = ImageView(context).apply {
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            alpha = 0.65f
+                backdropImg = ImageView(context).apply {
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            alpha = 0.90f
         }
-        addView(backdropImg, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        addView(backdropImg, LayoutParams(dp(420), LayoutParams.MATCH_PARENT, Gravity.END))
+
 
         val leftFade = View(context).apply {
             background = GradientDrawable(
@@ -194,11 +195,12 @@ class VodScreen(
         topBar.addView(countText)
 
         heroTitle.apply {
-            textSize = 24f
+            textSize = 22f
             maxLines = 2
             ellipsize = TextUtils.TruncateAt.END
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
+            gravity = Gravity.START
             layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
                 setMargins(0, dp(4), dp(140), dp(4))
             }
@@ -209,6 +211,8 @@ class VodScreen(
             maxLines = 2
             ellipsize = TextUtils.TruncateAt.END
             setTextColor(Color.parseColor("#F5C451"))
+            gravity = Gravity.START
+
             layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
                 setMargins(0, 0, dp(140), dp(12))
             }
@@ -220,6 +224,8 @@ class VodScreen(
             ellipsize = TextUtils.TruncateAt.END
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
+            gravity = Gravity.START
+
             layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
                 setMargins(0, 0, 0, dp(6))
             }
@@ -349,12 +355,12 @@ class VodScreen(
             }
             background = border
             setPadding(dp(2), dp(2), dp(2), dp(2))
-            layoutParams = LinearLayout.LayoutParams(0, dp(165), 1f).apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(190), 1f).apply {
                 setMargins(dp(4), 0, dp(4), 0)
             }
 
             val poster = ImageView(context).apply {
-                scaleType = ImageView.ScaleType.CENTER_CROP
+                scaleType = ImageView.ScaleType.FIT_XY
             }
             val fallbackTitle = TextView(context).apply {
                 text = entry.title
@@ -398,6 +404,8 @@ class VodScreen(
         countText.text = "$index / $total"
         heroTitle.text = entry.title
         val details = mutableListOf<String>()
+                details.add("★★★★★")
+
         if (entry.year.isNotBlank()) details.add(entry.year)
         if (isSeries) details.add("${entry.episodes.size} حلقة")
         details.add(entry.group)
