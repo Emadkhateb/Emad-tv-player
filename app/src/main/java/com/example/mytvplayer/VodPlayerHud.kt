@@ -1,5 +1,6 @@
 package com.example.mytvplayer
 
+import android.app.Activity
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
@@ -19,6 +20,7 @@ import androidx.media3.common.C
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import java.util.Locale
 
 class VodPlayerHud(
     context: Context,
@@ -53,8 +55,8 @@ class VodPlayerHud(
         card = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(Color.parseColor("#CC070D18"))
-            setPadding(dp(16), dp(12), dp(16), dp(12))
+            setBackgroundColor(Color.parseColor("#D9070D18"))
+            setPadding(dp(18), dp(12), dp(18), dp(12))
             layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
         }
 
@@ -62,21 +64,21 @@ class VodPlayerHud(
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             layoutParams = LinearLayout.LayoutParams(dp(64), LayoutParams.WRAP_CONTENT).apply {
-                setMargins(0, 0, dp(14), 0)
+                setMargins(0, 0, dp(16), 0)
             }
         }
 
         posterImg = ImageView(context).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
             setBackgroundColor(Color.parseColor("#1E293B"))
-            layoutParams = LinearLayout.LayoutParams(dp(58), dp(80))
+            layoutParams = LinearLayout.LayoutParams(dp(58), dp(82))
         }
 
         resText = TextView(context).apply {
-            text = "HD"
-            textSize = 10f
+            text = "1920 x 1080"
+            textSize = 9.5f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#CBD5E1"))
+            setTextColor(Color.parseColor("#E2E8F0"))
             gravity = Gravity.CENTER
             setPadding(0, dp(4), 0, 0)
         }
@@ -89,26 +91,37 @@ class VodPlayerHud(
             layoutParams = LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
         }
 
+        val headerRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
+        }
+
         titleText = TextView(context).apply {
             textSize = 15f
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
-        }
-
-        val seekRow = LinearLayout(context).apply {
-            orientation =LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
-                setMargins(0, dp(4), 0, dp(6))
+            layoutParams = LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply {
+                setMargins(0, 0, dp(12), 0)
             }
         }
 
+        timeText = TextView(context).apply {
+            text = "00:00 / 00:00"
+            textSize = 11.5f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#E2E8F0"))
+        }
+
+        headerRow.addView(titleText)
+        headerRow.addView(timeText)
+
         seekBar = SeekBar(context).apply {
             max = 1000
-            layoutParams = LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply {
-                setMargins(0, 0, dp(10), 0)
+            layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+                setMargins(0, dp(2), 0, dp(6))
             }
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
@@ -122,18 +135,8 @@ class VodPlayerHud(
             })
         }
 
-        timeText = TextView(context).apply {
-            text = "00:00 / 00:00"
-            textSize = 12f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#E2E8F0"))
-        }
-
-        seekRow.addView(seekBar)
-        seekRow.addView(timeText)
-
         val controlsRow = LinearLayout(context).apply {
-            orientation =  LinearLayout.HORIZONTAL
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
 
@@ -143,12 +146,17 @@ class VodPlayerHud(
             layoutParams = LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
         }
 
-        val rewBtn = circleBtn("⏪", 38, false) {
+        val startBtn = circleBtn("⏮", 32, false) {
+            getPlayer()?.seekTo(0L)
+            showHud()
+        }
+
+        val rewBtn = circleBtn("⏪", 34, false) {
             getPlayer()?.let { it.seekTo((it.currentPosition - 15000L).coerceAtLeast(0L)) }
             showHud()
         }
 
-        playPauseBtn = circleBtn("⏸", 48, true) {
+        playPauseBtn = circleBtn("⏸", 46, true) {
             getPlayer()?.let {
                 if (it.isPlaying) it.pause() else it.play()
                 playPauseBtn.text = if (it.isPlaying) "⏸" else "▶"
@@ -156,31 +164,38 @@ class VodPlayerHud(
             showHud()
         }
 
-        val ffBtn = circleBtn("⏩", 38, false) {
+        val ffBtn = circleBtn("⏩", 34, false) {
             getPlayer()?.let { it.seekTo(it.currentPosition + 15000L) }
             showHud()
         }
 
+        val endBtn = circleBtn("⏭", 32, false) {
+            getPlayer()?.let { if (it.duration > 10000L) it.seekTo(it.duration - 5000L) }
+            showHud()
+        }
+
+        centerGroup.addView(startBtn)
         centerGroup.addView(rewBtn)
         centerGroup.addView(playPauseBtn)
         centerGroup.addView(ffBtn)
+        centerGroup.addView(endBtn)
 
         val toolsGroup = LinearLayout(context).apply {
-            orientation =  LinearLayout.HORIZONTAL
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
 
-        val audioBtn = circleBtn("A", 34, false) {
+        val audioBtn = circleBtn("A", 30, false) {
             getPlayer()?.let { PlayerExtras.pickTracks(context, it, C.TRACK_TYPE_AUDIO, "اختيار الصوت") }
             showHud()
         }
 
-        val ccBtn = circleBtn("CC", 34, false) {
+        val ccBtn = circleBtn("CC", 30, false) {
             getPlayer()?.let { PlayerExtras.pickTracks(context, it, C.TRACK_TYPE_TEXT, "اختيار الترجمة") }
             showHud()
         }
 
-        val aspectBtn = circleBtn("⛶", 34, false) {
+        val aspectBtn = circleBtn("⛶", 30, false) {
             resizeIdx = (resizeIdx + 1) % 3
             playerView.resizeMode = when (resizeIdx) {
                 0 -> AspectRatioFrameLayout.RESIZE_MODE_FIT
@@ -190,15 +205,20 @@ class VodPlayerHud(
             showHud()
         }
 
+        val backBtn = circleBtn("↩", 30, false) {
+            (context as? Activity)?.onBackPressedDispatcher?.onBackPressed()
+        }
+
         toolsGroup.addView(audioBtn)
         toolsGroup.addView(ccBtn)
         toolsGroup.addView(aspectBtn)
+        toolsGroup.addView(backBtn)
 
         controlsRow.addView(centerGroup)
         controlsRow.addView(toolsGroup)
 
-        rightCol.addView(titleText)
-        rightCol.addView(seekRow)
+        rightCol.addView(headerRow)
+        rightCol.addView(seekBar)
         rightCol.addView(controlsRow)
 
         card.addView(leftCol)
@@ -243,7 +263,7 @@ class VodPlayerHud(
     private fun updateProgress() {
         val p = getPlayer() ?: return
         val vs = p.videoSize
-        if (vs.width > 0 && vs.height > 0) resText.text = "${vs.width} × ${vs.height}"
+        if (vs.width > 0 && vs.height > 0) resText.text = "${vs.width} x ${vs.height}"
         val dur = p.duration
         val pos = p.currentPosition
         if (dur > 0) {
@@ -257,35 +277,10 @@ class VodPlayerHud(
         val h = totalSec / 3600L
         val m = (totalSec % 3600L) / 60L
         val s = totalSec % 60L
-        return if (h > 0) String.format("%d:%02d:%02d", h, m, s) else String.format("%02d:%02d", m, s)
+        return if (h > 0) String.format(Locale.US, "%d:%02d:%02d", h, m, s)
+        else String.format(Locale.US, "%02d:%02d", m, s)
     }
 
     private fun circleBtn(label: String, sizeDp: Int, primary: Boolean, onClick: () -> Unit): TextView {
         return TextView(context).apply {
             text = label
-            textSize = if (primary) 18f else 12f
-            gravity = Gravity.CENTER
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(if (primary) Color.parseColor("#070D18") else Color.WHITE)
-            isFocusable = true
-            isFocusableInTouchMode = true
-            val bg = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(if (primary) Color.WHITE else Color.parseColor("#33FFFFFF"))
-                setStroke(dp(2), Color.TRANSPARENT)
-            }
-            background = bg
-            layoutParams = LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp)).apply {
-                setMargins(dp(6), 0, dp(6), 0)
-            }
-            setOnFocusChangeListener { _, f ->
-                bg.setStroke(dp(2), if (f) Color.parseColor("#F5C451") else Color.TRANSPARENT)
-                scaleX = if (f) 1.12f else 1f
-                scaleY = if (f) 1.12f else 1f
-            }
-            setOnClickListener { onClick() }
-        }
-    }
-
-    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
-}
