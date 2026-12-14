@@ -510,39 +510,68 @@ class VodScreen(
         }
     }
 
-    private fun fetchAutoPlot(rawTitle: String, fallback: String) {
+        private fun fetchAutoPlot(rawTitle: String, fallback: String) {
         plotJob?.interrupt()
-        val cleanName = rawTitle.replace(Regex("\\(\\d{4}\\)|\\[.*?\\]|\\|.*"), "").trim()
+        val cleanName = rawTitle
+            .replace(Regex("(?i)^[A-Z]{2,4}\\s*[:|\\-]\\s*"), "")
+            .replace(Regex("\\(\\d{4}\\)|\\[.*?\\]|\\|.*"), "")
+            .replace(Regex("(?i)\\b(4K|FHD|HD|SD|1080p|720p|WEB-DL|BluRay|مترجم|مدبلج|حصري|كامل|فيلم|مسلسل)\\b"), "")
+            .replace(Regex("\\s+"), " ")
+            .trim()
         if (cleanName.length < 2) return
+        heroDesc.text = "جاري البحث عن قصة: $cleanName ..."
         plotJob = Thread {
             try {
-                Thread.sleep(350)
-                val q = URLEncoder.encode(cleanName, "UTF-8")
+                Thread.sleep(300)
                 val lang = if (cleanName.contains(Regex("[\\u0600-\\u06FF]"))) "ar" else "en"
-                val url = URL("https://$lang.wikipedia.org/api/rest_v1/page/summary/$q")
-                val conn = (url.openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 3000
-                    readTimeout = 3000
+                val suffix = if (isSeries) " مسلسل" else " فيلم"
+                val searchQ = URLEncoder.encode(if (lang == "ar") "$cleanName$suffix" else cleanName, "UTF-8")
+                val searchUrl = URL("https://$lang.wikipedia.org/w/api.php?action=query&list=search&srsearch=$searchQ&srlimit=1&format=json")
+                val sConn = (searchUrl.openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 3500
+                    readTimeout = 3500
                     setRequestProperty("User-Agent", "MyTvPlayer/1.0")
                 }
-                if (conn.responseCode == 200) {
-                    val json = JSONObject(conn.inputStream.bufferedReader().readText())
-                    val extract = json.optString("extract", "").trim()
-                    if (extract.length > 20) {
-                        plotCache[rawTitle] = extract
-                        post {
-                            if (heroTitle.text.toString() == rawTitle) {
-                                heroDesc.text = extract
+                if (sConn.responseCode == 200) {
+                    val sJson = JSONObject(sConn.inputStream.bufferedReader().readText())
+                    val arr = sJson.optJSONObject("query")?.optJSONArray("search")
+                    if (arr != null && arr.length() > 0) {
+                        val pageTitle = arr.getJSONObject(0).optString("title", "")
+                        if (pageTitle.isNotBlank()) {
+                            val encodedTitle = URLEncoder.encode(pageTitle.replace(" ", "_"), "UTF-8")
+                            val sumUrl = URL("https://$lang.wikipedia.org/api/rest_v1/page/summary/$encodedTitle")
+                            val sumConn = (sumUrl.openConnection() as HttpURLConnection).apply {
+                                connectTimeout = 3500
+                                readTimeout = 3500
+                                setRequestProperty("User-Agent", "MyTvPlayer/1.0")
+                            }
+                            if (sumConn.responseCode == 200) {
+                                val sumJson = JSONObject(sumConn.inputStream.bufferedReader().readText())
+                                val extract = sumJson.optString("extract", "").trim()
+                                if (extract.length > 25) {
+                                    plotCache[rawTitle] = extract
+                                    post {
+                                        if (heroTitle.text.toString() == rawTitle) {
+                                            heroDesc.text = extract
+                                        }
+                                    }
+                                    return@Thread
+                                }
                             }
                         }
-                        return@Thread
                     }
                 }
                 plotCache[rawTitle] = fallback
+                post {
+                    if (heroTitle.text.toString() == rawTitle) {
+                        heroDesc.text = fallback
+                    }
+                }
             } catch (_: Exception) {
             }
         }.apply { start() }
     }
+
 
     private fun buildEntries(items: List<ChannelItem>): List<VodEntry> {
         if (!isSeries) {
