@@ -156,7 +156,7 @@ class VodPlayerHud(
             showHud()
         }
 
-        playPauseBtn = circleBtn("⏸", 46, true) {
+        playPauseBtn = circleBtn("⏸", 42, true) {
             getPlayer()?.let {
                 if (it.isPlaying) it.pause() else it.play()
                 playPauseBtn.text = if (it.isPlaying) "⏸" else "▶"
