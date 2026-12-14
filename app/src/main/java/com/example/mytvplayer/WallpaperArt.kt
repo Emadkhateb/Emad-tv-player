@@ -30,6 +30,7 @@ object WallpaperArt {
         "midnight_aurora" to "https://unsplash.com"
     )
 
+
     private val bitmapCache = ConcurrentHashMap<String, Bitmap>()
     private val loadingKeys = ConcurrentHashMap.newKeySet<String>()
 
