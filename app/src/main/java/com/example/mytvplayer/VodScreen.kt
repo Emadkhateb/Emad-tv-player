@@ -60,14 +60,17 @@ class VodScreen(
         setBackgroundColor(Color.parseColor("#070D18"))
 
                         val dm = resources.displayMetrics
-        val heroW = (dm.widthPixels * 0.60).toInt()
-        val heroH = (dm.heightPixels * 0.62).toInt()
+        val heroW = (dm.widthPixels * 0.50).toInt()
+        val heroH = (dm.heightPixels * 0.68).toInt()
 
         backdropImg = ImageView(context).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
             alpha = 0.92f
         }
-        addView(backdropImg, LayoutParams(heroW, heroH, Gravity.TOP or Gravity.END))
+           addView(backdropImg, LayoutParams(heroW, heroH, Gravity.TOP or Gravity.END).apply {
+       topMargin = dp(12)
+   })
+
 
         val leftFade = View(context).apply {
             background = GradientDrawable(
@@ -93,7 +96,7 @@ class VodScreen(
                 )
             )
         }
-        addView(bottomFade, LayoutParams(LayoutParams.MATCH_PARENT, (dm.heightPixels * 0.48).toInt(), Gravity.BOTTOM))
+        addView(bottomFade, LayoutParams(LayoutParams.MATCH_PARENT, (dm.heightPixels * 0.52).toInt(), Gravity.BOTTOM))
 
         val mainRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
