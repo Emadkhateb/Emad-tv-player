@@ -111,7 +111,7 @@ class VodScreen(
             layoutParams = LinearLayout.LayoutParams(dp(190), LayoutParams.MATCH_PARENT).apply {
                 setMargins(0, 0, dp(14), 0)
             }
-        }
+        
 
         val backBtn = TextView(context).apply {
             text = "↩  رجوع"
