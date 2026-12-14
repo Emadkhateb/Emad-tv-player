@@ -54,10 +54,10 @@ class VodScreen(
         setBackgroundColor(Color.parseColor("#070D18"))
 
                 backdropImg = ImageView(context).apply {
-            scaleType = ImageView.ScaleType.FIT_CENTER
-            alpha = 0.90f
+            scaleType = ImageView.ScaleType.FIT_END
+            alpha = 0.92f
         }
-        addView(backdropImg, LayoutParams(dp(420), LayoutParams.MATCH_PARENT, Gravity.END))
+        addView(backdropImg, LayoutParams(dp(340), LayoutParams.MATCH_PARENT, Gravity.END))
 
 
         val leftFade = View(context).apply {
@@ -201,6 +201,8 @@ class VodScreen(
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
             gravity = Gravity.START
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+
             layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
                 setMargins(0, dp(4), dp(140), dp(4))
             }
@@ -212,6 +214,7 @@ class VodScreen(
             ellipsize = TextUtils.TruncateAt.END
             setTextColor(Color.parseColor("#F5C451"))
             gravity = Gravity.START
+textAlignment = View.TEXT_ALIGNMENT_VIEW_START
 
             layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
                 setMargins(0, 0, dp(140), dp(12))
@@ -225,6 +228,7 @@ class VodScreen(
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
             gravity = Gravity.START
+textAlignment = View.TEXT_ALIGNMENT_VIEW_START
 
             layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
                 setMargins(0, 0, 0, dp(6))
@@ -317,7 +321,7 @@ class VodScreen(
         countText.text = "1 / ${list.size}"
         list.firstOrNull()?.let { showHero(it, 1, list.size) }
 
-        val cols = 5
+        val cols = 6
         list.chunked(cols).forEachIndexed { rowIdx, rowEntries ->
             val row = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -334,7 +338,7 @@ class VodScreen(
                     row.addView(card)
                 } else {
                     row.addView(View(context).apply {
-                        layoutParams = LinearLayout.LayoutParams(0, dp(165), 1f).apply {
+                        layoutParams = LinearLayout.LayoutParams(0, dp(135), 1f).apply {
                             setMargins(dp(4), 0, dp(4), 0)
                         }
                     })
@@ -355,7 +359,7 @@ class VodScreen(
             }
             background = border
             setPadding(dp(2), dp(2), dp(2), dp(2))
-            layoutParams = LinearLayout.LayoutParams(0, dp(190), 1f).apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(135), 1f).apply {
                 setMargins(dp(4), 0, dp(4), 0)
             }
 
