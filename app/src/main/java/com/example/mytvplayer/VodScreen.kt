@@ -33,16 +33,20 @@ class VodScreen(
 ) : FrameLayout(context) {
 
     private val entries: List<VodEntry> = buildEntries(rawItems)
+    private val backdropImg: ImageView
+    private val leftPane: LinearLayout
     private val groupsBox: LinearLayout
     private val gridBox: LinearLayout
     private val gridScroll: ScrollView
     private val countText: TextView
-    private val groupTitleText: TextView
+    private val heroTitle = TextView(context)
+    private val heroMeta = TextView(context)
+    private val heroDesc = TextView(context)
+    private val heroGroupLabel = TextView(context)
     private val firstPosterId = View.generateViewId()
-    private val selectedMovieBar = TextView(context)
-    private lateinit var leftPaneRef: LinearLayout
 
-    private var visibleLimit = 35
+    private var sidebarVisible = true
+    private var visibleLimit = 28
     private var currentFiltered: List<VodEntry> = emptyList()
 
     private var selectedGroup = entries.firstOrNull { it.group.contains(Regex("[\\u0600-\\u06FF]")) }?.group
@@ -55,23 +59,53 @@ class VodScreen(
         layoutDirection = View.LAYOUT_DIRECTION_LTR
         setBackgroundColor(Color.parseColor("#070D18"))
 
+        backdropImg = ImageView(context).apply {
+            scaleType = ImageView.ScaleType.FIT_END
+            alpha = 0.90f
+        }
+        addView(backdropImg, LayoutParams(dp(330), dp(245), Gravity.TOP or Gravity.END))
+
+        val leftFade = View(context).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(
+                    Color.parseColor("#FF070D18"),
+                    Color.parseColor("#FF070D18"),
+                    Color.parseColor("#B3070D18"),
+                    Color.TRANSPARENT
+                )
+            )
+        }
+        addView(leftFade, LayoutParams(LayoutParams.MATCH_PARENT, dp(250), Gravity.TOP))
+
+        val bottomFade = View(context).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.BOTTOM_TOP,
+                intArrayOf(
+                    Color.parseColor("#FF070D18"),
+                    Color.parseColor("#E6070D18"),
+                    Color.TRANSPARENT
+                )
+            )
+        }
+        addView(bottomFade, LayoutParams(LayoutParams.MATCH_PARENT, dp(195), Gravity.BOTTOM))
+
         val mainRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(12), dp(12), dp(12), dp(10))
+            setPadding(dp(14), dp(10), dp(14), dp(6))
         }
         addView(mainRow, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
-                leftPaneRef = LinearLayout(context).apply {
-
+        leftPane = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(dp(205), LayoutParams.MATCH_PARENT).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(190), LayoutParams.MATCH_PARENT).apply {
                 setMargins(0, 0, dp(14), 0)
             }
         }
 
         val backBtn = TextView(context).apply {
             text = "↩  رجوع"
-            textSize = 13.5f
+            textSize = 13f
             gravity = Gravity.CENTER
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
@@ -79,16 +113,16 @@ class VodScreen(
             isFocusableInTouchMode = true
             nextFocusRightId = firstPosterId
             val bg = GradientDrawable().apply {
-                cornerRadius = dp(10).toFloat()
-                setColor(Color.parseColor("#1E3A8A"))
+                cornerRadius = dp(12).toFloat()
+                setColor(Color.parseColor("#801E3A8A"))
             }
             background = bg
-            setPadding(dp(10), dp(10), dp(10), dp(10))
+            setPadding(dp(10), dp(8), dp(10), dp(8))
             layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
                 setMargins(0, 0, 0, dp(8))
             }
             setOnFocusChangeListener { _, f ->
-                bg.setColor(Color.parseColor(if (f) "#F5C451" else "#1E3A8A"))
+                bg.setColor(Color.parseColor(if (f) "#FFFFFF" else "#801E3A8A"))
                 setTextColor(if (f) Color.parseColor("#070D18") else Color.WHITE)
             }
             setOnClickListener { onClose() }
@@ -102,8 +136,8 @@ class VodScreen(
             layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f)
         }
 
-        leftPaneRef.addView(backBtn)
-        leftPaneRef.addView(groupsScroll)
+        leftPane.addView(backBtn)
+        leftPane.addView(groupsScroll)
 
         val rightPane = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -113,39 +147,28 @@ class VodScreen(
         val topBar = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
-                setMargins(0, 0, 0, dp(8))
-            }
+            layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
         }
 
-        groupTitleText = TextView(context).apply {
-            textSize = 15f
-            maxLines = 1
-            ellipsize = TextUtils.TruncateAt.END
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#F5C451"))
-            layoutParams = LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
+        val spacer = View(context).apply {
+            layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
         }
 
         val searchBtn = TextView(context).apply {
-            text = "🔍 بحث"
-            textSize = 12.5f
+            text = "🔍"
+            textSize = 14f
             gravity = Gravity.CENTER
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.WHITE)
             isFocusable = true
             isFocusableInTouchMode = true
             nextFocusLeftId = firstPosterId
-            nextFocusRightId = firstPosterId
             nextFocusDownId = firstPosterId
             val bg = GradientDrawable().apply {
-                cornerRadius = dp(8).toFloat()
-                setColor(Color.parseColor("#162238"))
+                shape = GradientDrawable.OVAL
+                setColor(Color.parseColor("#80162238"))
                 setStroke(dp(1), Color.parseColor("#475569"))
             }
             background = bg
-            setPadding(dp(12), dp(6), dp(12), dp(6))
-            layoutParams = LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(32), dp(32)).apply {
                 setMargins(0, 0, dp(8), 0)
             }
             setOnFocusChangeListener { _, f ->
@@ -162,11 +185,11 @@ class VodScreen(
                     .setView(input)
                     .setPositiveButton("بحث") { _, _ ->
                         query = input.text.toString().trim()
-                        renderGrid(false)
+                        renderGrid(false, 0)
                     }
                     .setNeutralButton("مسح") { _, _ ->
                         query = ""
-                        renderGrid(false)
+                        renderGrid(false, 0)
                     }
                     .setNegativeButton("إلغاء", null)
                     .show()
@@ -174,38 +197,97 @@ class VodScreen(
         }
 
         countText = TextView(context).apply {
-            textSize = 12f
+            textSize = 11f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#CBD5E1"))
+            setTextColor(Color.parseColor("#E2E8F0"))
+            setBackgroundColor(Color.parseColor("#66000000"))
+            setPadding(dp(8), dp(4), dp(8), dp(4))
         }
 
-        topBar.addView(groupTitleText)
+        topBar.addView(spacer)
         topBar.addView(searchBtn)
         topBar.addView(countText)
+
+        heroTitle.apply {
+            textSize = 21f
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            gravity = Gravity.START
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+                setMargins(0, 0, dp(160), dp(3))
+            }
+        }
+
+        heroMeta.apply {
+            textSize = 12.5f
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#F5C451"))
+            gravity = Gravity.START
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+                setMargins(0, 0, dp(160), dp(4))
+            }
+        }
+
+        heroDesc.apply {
+            textSize = 11.5f
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
+            setTextColor(Color.parseColor("#CBD5E1"))
+            gravity = Gravity.START
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f).apply {
+                setMargins(0, 0, dp(220), dp(4))
+            }
+        }
+
+        heroGroupLabel.apply {
+            textSize = 13f
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            gravity = Gravity.START
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+                setMargins(0, 0, 0, dp(6))
+            }
+        }
 
         gridBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         gridScroll = ScrollView(context).apply {
             isFocusable = false
             isVerticalScrollBarEnabled = false
             addView(gridBox)
-            layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f)
+            layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(148))
         }
 
         rightPane.addView(topBar)
+        rightPane.addView(heroTitle)
+        rightPane.addView(heroMeta)
+        rightPane.addView(heroDesc)
+        rightPane.addView(heroGroupLabel)
         rightPane.addView(gridScroll)
 
-    mainRow.addView(leftPaneRef)
+        mainRow.addView(leftPane)
         mainRow.addView(rightPane)
 
         renderGroups()
-        renderGrid(false)
-        post {
-            groupsBox.getChildAt(0)?.requestFocus()
-        }
+        renderGrid(false, 0)
+        post { groupsBox.getChildAt(0)?.requestFocus() }
     }
 
-    private fun firstPoster(): View? =
-        (gridBox.getChildAt(0) as? LinearLayout)?.getChildAt(0)
+    private fun setSidebarExpanded(expand: Boolean, focusPosterIdx: Int = -1) {
+        if (sidebarVisible == expand) return
+        sidebarVisible = expand
+        leftPane.visibility = if (expand) VISIBLE else GONE
+        renderGrid(focusPosterIdx >= 0, focusPosterIdx)
+    }
 
     private fun renderGroups() {
         groupsBox.removeAllViews()
@@ -214,34 +296,37 @@ class VodScreen(
         groups.forEach { grp ->
             val count = entries.count { it.group == grp }
             val active = grp == selectedGroup
-            val baseColor = Color.parseColor(if (active) "#1E3A8A" else "#101A2C")
+            val bg = GradientDrawable().apply {
+                cornerRadius = dp(8).toFloat()
+                setColor(Color.parseColor(if (active) "#33FFFFFF" else "#00000000"))
+            }
             groupsBox.addView(TextView(context).apply {
                 text = "$grp ($count)"
                 textSize = 12.5f
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
                 setTypeface(null, if (active) Typeface.BOLD else Typeface.NORMAL)
-                setTextColor(Color.WHITE)
+                setTextColor(if (active) Color.parseColor("#F5C451") else Color.parseColor("#E2E8F0"))
                 isFocusable = true
                 isFocusableInTouchMode = true
                 nextFocusRightId = firstPosterId
-                setBackgroundColor(baseColor)
-                setPadding(dp(10), dp(9), dp(10), dp(9))
+                background = bg
+                setPadding(dp(10), dp(8), dp(10), dp(8))
                 layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
                     setMargins(0, 0, 0, dp(3))
                 }
                 setOnFocusChangeListener { _, f ->
                     if (f) {
-                        setBackgroundColor(Color.parseColor("#F5C451"))
+                        bg.setColor(Color.WHITE)
                         setTextColor(Color.parseColor("#070D18"))
                     } else {
-                        setBackgroundColor(baseColor)
-                        setTextColor(Color.WHITE)
+                        bg.setColor(Color.parseColor(if (active) "#33FFFFFF" else "#00000000"))
+                        setTextColor(if (active) Color.parseColor("#F5C451") else Color.parseColor("#E2E8F0"))
                     }
                 }
                 setOnKeyListener { _, keyCode, event ->
                     if (event.action == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
-                        firstPoster()?.requestFocus()
+                        setSidebarExpanded(false, 0)
                         true
                     } else false
                 }
@@ -249,33 +334,38 @@ class VodScreen(
                     selectedGroup = grp
                     query = ""
                     renderGroups()
-                    renderGrid(true)
-                    gridScroll.scrollTo(0, 0)
+                    setSidebarExpanded(false, 0)
                 }
             })
         }
     }
 
-    private fun renderGrid(requestPosterFocus: Boolean) {
+    private fun renderGrid(requestPosterFocus: Boolean, targetIdx: Int = 0) {
         gridBox.removeAllViews()
         currentFiltered = entries.filter {
             (query.isNotBlank() || it.group == selectedGroup) &&
                 (query.isBlank() || it.title.contains(query, ignoreCase = true))
         }
-        visibleLimit = 35
-        groupTitleText.text = if (query.isNotBlank()) "نتائج البحث: $query" else "$screenTitle • $selectedGroup"
-        countText.text = "${currentFiltered.size}"
-        appendRows(0, visibleLimit, requestPosterFocus)
+        visibleLimit = (targetIdx + 28).coerceAtLeast(28)
+
+        heroGroupLabel.text = if (query.isNotBlank()) "نتائج البحث: $query" else selectedGroup
+        val safeIdx = targetIdx.coerceIn(0, (currentFiltered.size - 1).coerceAtLeast(0))
+        countText.text = "${if (currentFiltered.isEmpty()) 0 else safeIdx + 1} / ${currentFiltered.size}"
+        currentFiltered.getOrNull(safeIdx)?.let { showHero(it, safeIdx + 1, currentFiltered.size) }
+
+        appendRows(0, visibleLimit, requestPosterFocus, safeIdx)
     }
 
-    private fun appendRows(fromIdx: Int, toIdx: Int, requestPosterFocus: Boolean) {
+    private fun appendRows(fromIdx: Int, toIdx: Int, requestPosterFocus: Boolean, safeIdx: Int) {
         val slice = currentFiltered.subList(
             fromIdx.coerceAtMost(currentFiltered.size),
             toIdx.coerceAtMost(currentFiltered.size)
         )
         if (slice.isEmpty()) return
 
-        val cols = 5
+        val cols = if (sidebarVisible) 5 else 7
+        var targetCard: View? = null
+
         slice.chunked(cols).forEachIndexed { localRowIdx, rowEntries ->
             val rowIdx = (fromIdx / cols) + localRowIdx
             val row = LinearLayout(context).apply {
@@ -288,12 +378,13 @@ class VodScreen(
                 val entry = rowEntries.getOrNull(i)
                 if (entry != null) {
                     val zeroIdx = rowIdx * cols + i
-                    val card = posterCard(entry, zeroIdx)
+                    val card = posterCard(entry, zeroIdx, currentFiltered.size, i == 0)
                     if (zeroIdx == 0) card.id = firstPosterId
+                    if (zeroIdx == safeIdx) targetCard = card
                     row.addView(card)
                 } else {
                     row.addView(View(context).apply {
-                        layoutParams = LinearLayout.LayoutParams(0, dp(155), 1f).apply {
+                        layoutParams = LinearLayout.LayoutParams(0, dp(140), 1f).apply {
                             setMargins(dp(4), 0, dp(4), 0)
                         }
                     })
@@ -302,71 +393,77 @@ class VodScreen(
             gridBox.addView(row)
         }
 
-        if (requestPosterFocus) {
-            post { firstPoster()?.requestFocus() }
+        if (requestPosterFocus && targetCard != null) {
+            post { targetCard?.requestFocus() }
         }
     }
 
-    private fun posterCard(entry: VodEntry, zeroIdx: Int): LinearLayout {
-        return LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
+    private fun posterCard(entry: VodEntry, zeroIdx: Int, total: Int, isFirstCol: Boolean): FrameLayout {
+        return FrameLayout(context).apply {
             isFocusable = true
             isFocusableInTouchMode = true
             val border = GradientDrawable().apply {
                 cornerRadius = dp(8).toFloat()
-                setColor(Color.parseColor("#101A2C"))
-                setStroke(dp(2), Color.parseColor("#24344D"))
+                setColor(Color.parseColor("#121C2E"))
+                setStroke(dp(2), Color.parseColor("#33FFFFFF"))
             }
             background = border
-            setPadding(dp(3), dp(3), dp(3), dp(5))
-            layoutParams = LinearLayout.LayoutParams(0, dp(155), 1f).apply {
+            setPadding(dp(2), dp(2), dp(2), dp(2))
+            layoutParams = LinearLayout.LayoutParams(0, dp(140), 1f).apply {
                 setMargins(dp(4), 0, dp(4), 0)
             }
 
             val poster = ImageView(context).apply {
                 scaleType = ImageView.ScaleType.FIT_XY
-                layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f)
             }
-
-            val titleTv = TextView(context).apply {
+            val fallbackTitle = TextView(context).apply {
                 text = entry.title
                 textSize = 11f
-                maxLines = 1
+                maxLines = 3
                 ellipsize = TextUtils.TruncateAt.END
                 gravity = Gravity.CENTER
                 setTypeface(null, Typeface.BOLD)
-                setTextColor(Color.WHITE)
-                setPadding(dp(4), dp(4), dp(4), 0)
+                setTextColor(Color.parseColor("#CBD5E1"))
+                setPadding(dp(6), dp(6), dp(6), dp(6))
+                visibility = GONE
             }
 
-            addView(poster)
-            addView(titleTv)
+            addView(fallbackTitle, LayoutParams(-1, -1))
+            addView(poster, LayoutParams(-1, -1))
 
-            PosterLoader.load(entry.episodes.first().logo, poster) {}
+            PosterLoader.load(entry.episodes.first().logo, poster) {
+                fallbackTitle.visibility = VISIBLE
+            }
 
             setOnFocusChangeListener { _, hasFocus ->
                 if (hasFocus) {
                     border.setStroke(dp(3), Color.parseColor("#F5C451"))
                     scaleX = 1.04f
                     scaleY = 1.04f
-                                        leftPaneRef.visibility = GONE
-                    selectedMovieBar.text = "★★★★★   ${entry.title}   •   ${entry.group}"
-
-                    if (zeroIdx >= visibleLimit - 10 && visibleLimit < currentFiltered.size) {
+                    showHero(entry, zeroIdx + 1, total)
+                    if (sidebarVisible) {
+                        setSidebarExpanded(false, zeroIdx)
+                    } else if (zeroIdx >= visibleLimit - 14 && visibleLimit < currentFiltered.size) {
                         val oldLimit = visibleLimit
-                        visibleLimit += 35
-                        appendRows(oldLimit, visibleLimit, false)
+                        visibleLimit += 28
+                        appendRows(oldLimit, visibleLimit, false, zeroIdx)
                     }
                 } else {
-                    border.setStroke(dp(2), Color.parseColor("#24344D"))
+                    border.setStroke(dp(2), Color.parseColor("#33FFFFFF"))
                     scaleX = 1f
                     scaleY = 1f
                 }
             }
+
             setOnKeyListener { _, keyCode, event ->
-                if (event.action == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_DPAD_LEFT && zeroIdx % 5 == 0 && leftPaneRef.visibility != VISIBLE) {
-                    leftPaneRef.visibility = VISIBLE
-                    groupsBox.getChildAt(0)?.requestFocus()
+                if (event.action == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_DPAD_LEFT && isFirstCol && !sidebarVisible) {
+                    setSidebarExpanded(true, -1)
+                    post {
+                        val activeIdx = entries.map { it.group }.distinct()
+                            .sortedByDescending { it.contains(Regex("[\\u0600-\\u06FF]")) }
+                            .indexOf(selectedGroup).coerceAtLeast(0)
+                        groupsBox.getChildAt(activeIdx)?.requestFocus()
+                    }
                     true
                 } else false
             }
@@ -377,26 +474,30 @@ class VodScreen(
         }
     }
 
-    private fun buildEntries(items: List<ChannelItem>): List<VodEntry> {
-        if (!isSeries) {
-            return items.map { item ->
-                val yr = Regex("\\((19\\d{2}|20\\d{2})\\)").find(item.name)?.groupValues?.get(1) ?: ""
-                VodEntry(item.name, item.group, yr, listOf(item))
-            }
+    private fun showHero(entry: VodEntry, index: Int, total: Int) {
+        countText.text = "$index / $total"
+        heroTitle.text = entry.title
+        val details = mutableListOf<String>()
+        details.add("★★★★★")
+        if (entry.year.isNotBlank()) details.add(entry.year)
+        if (isSeries) details.add("${entry.episodes.size} حلقة")
+        details.add(entry.group)
+        heroMeta.text = details.joinToString("  •  ")
+
+        heroDesc.text = if (isSeries) {
+            "مسلسل من قسم ${entry.group} • يضم ${entry.episodes.size} حلقة متوفرة للمشاهدة بجودة عالية."
+        } else {
+            "فيلم سينمائي من باقة ${entry.group}${if (entry.year.isNotBlank()) " إنتاج عام ${entry.year}" else ""} • اضغط OK للمشاهدة أو عرض التفاصيل."
         }
-        val grouped = LinkedHashMap<String, MutableList<ChannelItem>>()
-        items.forEach { item ->
-            val clean = item.name.replace(Regex("(?i)\\s*(S\\d+\\s*E\\d+|E\\d+|EP\\s*\\d+|الحلقة\\s*\\d+|موسم\\s*\\d+).*"), "").trim()
-                .ifBlank { item.name }
-            grouped.getOrPut("${item.group}::$clean") { mutableListOf() }.add(item)
-        }
-        return grouped.values.map { eps ->
-            val first = eps.first()
-            val cleanTitle = first.name.replace(Regex("(?i)\\s*(S\\d+\\s*E\\d+|E\\d+|EP\\s*\\d+|الحلقة\\s*\\d+|موسم\\s*\\d+).*"), "").trim()
-                .ifBlank { first.name }
-            VodEntry(cleanTitle, first.group, "", eps)
+
+        val logo = entry.episodes.first().logo
+        if (logo.isNotBlank()) {
+            PosterLoader.load(logo, backdropImg) {}
+        } else {
+            backdropImg.setImageDrawable(null)
         }
     }
 
-    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
-}
+    private fun buildEntries(items: List<ChannelItem>): List<VodEntry> {
+        if (!isSeries) {
+            return items.map { item ->
