@@ -59,15 +59,28 @@ class VodScreen(
         layoutDirection = View.LAYOUT_DIRECTION_LTR
         setBackgroundColor(Color.parseColor("#070D18"))
 
-        backdropImg = ImageView(context).apply {
-            scaleType = ImageView.ScaleType.FIT_END
+                backdropImg = ImageView(context).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
             alpha = 0.90f
         }
-        addView(backdropImg, LayoutParams(dp(330), dp(245), Gravity.TOP or Gravity.END))
+        addView(backdropImg, LayoutParams(dp(580), dp(350), Gravity.TOP or Gravity.END))
 
         val leftFade = View(context).apply {
             background = GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(
+                    Color.parseColor("#FF070D18"),
+                    Color.parseColor("#E6070D18"),
+                    Color.parseColor("#66070D18"),
+                    Color.TRANSPARENT
+                )
+            )
+        }
+        addView(leftFade, LayoutParams(LayoutParams.MATCH_PARENT, dp(355), Gravity.TOP))
+
+        val bottomFade = View(context).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.BOTTOM_TOP,
                 intArrayOf(
                     Color.parseColor("#FF070D18"),
                     Color.parseColor("#FF070D18"),
@@ -76,19 +89,8 @@ class VodScreen(
                 )
             )
         }
-        addView(leftFade, LayoutParams(LayoutParams.MATCH_PARENT, dp(250), Gravity.TOP))
+        addView(bottomFade, LayoutParams(LayoutParams.MATCH_PARENT, dp(240), Gravity.BOTTOM))
 
-        val bottomFade = View(context).apply {
-            background = GradientDrawable(
-                GradientDrawable.Orientation.BOTTOM_TOP,
-                intArrayOf(
-                    Color.parseColor("#FF070D18"),
-                    Color.parseColor("#E6070D18"),
-                    Color.TRANSPARENT
-                )
-            )
-        }
-        addView(bottomFade, LayoutParams(LayoutParams.MATCH_PARENT, dp(195), Gravity.BOTTOM))
 
         val mainRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
