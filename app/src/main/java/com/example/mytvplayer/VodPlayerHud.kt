@@ -2,6 +2,7 @@ package com.example.mytvplayer
 
 import android.app.Activity
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -93,33 +94,34 @@ class VodPlayerHud(
 
         val headerRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL
             layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
-        }
-
-        titleText = TextView(context).apply {
-            textSize = 15f
-            maxLines = 1
-            ellipsize = TextUtils.TruncateAt.END
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.WHITE)
-            layoutParams = LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply {
-                setMargins(0, 0, dp(12), 0)
-            }
         }
 
         timeText = TextView(context).apply {
             text = "00:00 / 00:00"
-            textSize = 11.5f
+            textSize = 12f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#E2E8F0"))
+            setTextColor(Color.WHITE)
+            layoutParams = LinearLayout.LayoutParams(-2, -2).apply { setMargins(0, 0, dp(14), 0) }
         }
 
-        headerRow.addView(titleText)
+        titleText = TextView(context).apply {
+            textSize = 14f
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+        }
+
         headerRow.addView(timeText)
+        headerRow.addView(titleText)
 
         seekBar = SeekBar(context).apply {
             max = 1000
+            progressTintList = ColorStateList.valueOf(Color.WHITE)
+            thumbTintList = ColorStateList.valueOf(Color.WHITE)
+            progressBackgroundTintList = ColorStateList.valueOf(Color.parseColor("#66FFFFFF"))
             layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
                 setMargins(0, dp(2), 0, dp(6))
             }
@@ -130,7 +132,7 @@ class VodPlayerHud(
                         if (p.duration > 0) p.seekTo((p.duration * progress) / 1000L)
                     }
                 }
-                override fun onStartTrackingTouch(sb: SeekBar?) { isSeeking = true; showHud() }
+                override fun onStartTrackingTouch(sb: SeekBar?) { isSeeking = true }
                 override fun onStopTrackingTouch(sb: SeekBar?) { isSeeking = false; showHud() }
             })
         }
@@ -146,30 +148,30 @@ class VodPlayerHud(
             layoutParams = LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
         }
 
-        val startBtn = circleBtn("⏮", 32, false) {
+        val startBtn = circleBtn("|◀", 32, false) {
             getPlayer()?.seekTo(0L)
             showHud()
         }
 
-        val rewBtn = circleBtn("⏪", 34, false) {
+        val rewBtn = circleBtn("◀◀", 34, false) {
             getPlayer()?.let { it.seekTo((it.currentPosition - 15000L).coerceAtLeast(0L)) }
             showHud()
         }
 
-        playPauseBtn = circleBtn("⏸", 40, true) {
+        playPauseBtn = circleBtn("❚❚", 40, true) {
             getPlayer()?.let {
                 if (it.isPlaying) it.pause() else it.play()
-                playPauseBtn.text = if (it.isPlaying) "⏸" else "▶"
+                playPauseBtn.text = if (it.isPlaying) "❚❚" else "▶\uFE0E"
             }
             showHud()
         }
 
-        val ffBtn = circleBtn("⏩", 34, false) {
+        val ffBtn = circleBtn("▶▶", 34, false) {
             getPlayer()?.let { it.seekTo(it.currentPosition + 15000L) }
             showHud()
         }
 
-        val endBtn = circleBtn("⏭", 32, false) {
+        val endBtn = circleBtn("▶|", 32, false) {
             getPlayer()?.let { if (it.duration > 10000L) it.seekTo(it.duration - 5000L) }
             showHud()
         }
@@ -186,16 +188,16 @@ class VodPlayerHud(
         }
 
         val audioBtn = circleBtn("A", 30, false) {
-            getPlayer()?.let { PlayerExtras.pickTracks(context, it, C.TRACK_TYPE_AUDIO, "اختيار الصوت") }
+            getPlayer()?.let { PlayerExtras.pickTracks(context, it, C.TRACK_TYPE_AUDIO) }
             showHud()
         }
 
         val ccBtn = circleBtn("CC", 30, false) {
-            getPlayer()?.let { PlayerExtras.pickTracks(context, it, C.TRACK_TYPE_TEXT, "اختيار الترجمة") }
+            getPlayer()?.let { PlayerExtras.pickTracks(context, it, C.TRACK_TYPE_TEXT) }
             showHud()
         }
 
-        val aspectBtn = circleBtn("⛶", 30, false) {
+        val aspectBtn = circleBtn("⛶\uFE0E", 30, false) {
             resizeIdx = (resizeIdx + 1) % 3
             playerView.resizeMode = when (resizeIdx) {
                 0 -> AspectRatioFrameLayout.RESIZE_MODE_FIT
@@ -205,9 +207,8 @@ class VodPlayerHud(
             showHud()
         }
 
-        val backBtn = circleBtn("↩", 30, false) {
-                        (context as? Activity)?.onBackPressed()
-
+        val backBtn = circleBtn("↩\uFE0E", 30, false) {
+            (context as? Activity)?.onBackPressed()
         }
 
         toolsGroup.addView(audioBtn)
@@ -225,10 +226,6 @@ class VodPlayerHud(
         card.addView(leftCol)
         card.addView(rightCol)
         addView(card)
-
-        setOnClickListener {
-            if (card.visibility == VISIBLE) card.visibility = GONE else showHud()
-        }
     }
 
     fun bind(item: ChannelItem) {
@@ -244,7 +241,7 @@ class VodPlayerHud(
 
     fun showHud() {
         card.visibility = VISIBLE
-        playPauseBtn.text = if (getPlayer()?.isPlaying == true) "⏸" else "▶"
+        playPauseBtn.text = if (getPlayer()?.isPlaying == true) "❚❚" else "▶\uFE0E"
         handler.removeCallbacks(hideRunnable)
         handler.postDelayed(hideRunnable, 5000)
         if (card.findFocus() == null) playPauseBtn.requestFocus()
@@ -285,7 +282,7 @@ class VodPlayerHud(
     private fun circleBtn(label: String, sizeDp: Int, primary: Boolean, onClick: () -> Unit): TextView {
         return TextView(context).apply {
             text = label
-            textSize = if (primary) 17f else 11f
+            textSize = if (primary) 15f else 11.5f
             gravity = Gravity.CENTER
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#0F172A"))
@@ -293,15 +290,15 @@ class VodPlayerHud(
             isFocusableInTouchMode = true
             val bg = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(if (primary) Color.WHITE else Color.parseColor("#E2E8F0"))
+                setColor(Color.WHITE)
                 setStroke(dp(3), Color.TRANSPARENT)
             }
             background = bg
             layoutParams = LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp)).apply {
-                setMargins(dp(5), 0, dp(5), 0)
+                setMargins(dp(6), 0, dp(6), 0)
             }
             setOnFocusChangeListener { _, f ->
-                bg.setStroke(dp(3), if (f) Color.parseColor("#38BDF8") else Color.TRANSPARENT)
+                bg.setStroke(dp(3), if (f) Color.parseColor("#F5C451") else Color.TRANSPARENT)
                 scaleX = if (f) 1.12f else 1f
                 scaleY = if (f) 1.12f else 1f
             }
