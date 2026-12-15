@@ -281,58 +281,96 @@ class MainActivity : AppCompatActivity() {
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
         )
-                if (player == null) {
+           if (player == null) {
             val alloc = androidx.media3.exoplayer.upstream.DefaultAllocator(true, 64 * 1024)
             val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
                 .setAllocator(alloc)
-                .setBufferDurationsMs(8000, 45000, 1200, 2500)
+                .setBufferDurationsMs(12000, 60000, 1500, 3000)
                 .setTargetBufferBytes(256 * 1024 * 1024)
                 .setPrioritizeTimeOverSizeThresholds(true)
                 .build()
             val httpFactory = androidx.media3.datasource.DefaultHttpDataSource.Factory()
                 .setAllowCrossProtocolRedirects(true)
-                .setConnectTimeoutMs(20000)
-                .setReadTimeoutMs(25000)
+                .setConnectTimeoutMs(25000)
+                .setReadTimeoutMs(30000)
+                .setKeepPostFor302Redirects(true)
                 .setUserAgent("IPTVSmartersPlayer")
             val mediaFactory = androidx.media3.exoplayer.source.DefaultMediaSourceFactory(this)
                 .setDataSourceFactory(httpFactory)
+                .setLiveTargetOffsetMs(5000)
             val renderersFactory = androidx.media3.exoplayer.DefaultRenderersFactory(this)
                 .setEnableDecoderFallback(true)
                 .setExtensionRendererMode(androidx.media3.exoplayer.DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
             val exo = ExoPlayer.Builder(this, renderersFactory)
                 .setLoadControl(loadControl)
                 .setMediaSourceFactory(mediaFactory)
+                .setLivePlaybackSpeedControl(
+                    androidx.media3.exoplayer.DefaultLivePlaybackSpeedControl.Builder()
+                        .setFallbackMinPlaybackSpeed(0.95f)
+                        .setFallbackMaxPlaybackSpeed(1.05f)
+                        .build()
+                )
                 .build()
-                           exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon()
-                .setMaxVideoSize(3840, 2160).setForceHighestSupportedBitrate(true).build()
- 
+            exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon()
+                .setMaxVideoSize(3840, 2160)
+                .setForceHighestSupportedBitrate(true)
+                .build()
+
             val watchdogHandler = android.os.Handler(android.os.Looper.getMainLooper())
-            val reconnectTask = Runnable {
-                val cur = currentItem
-                if (cur != null && !isVodItem(cur) && exo.playbackState != Player.STATE_READY) {
-                    exo.setMediaItem(MediaItem.fromUri(cur.url))
-                    exo.prepare()
-                    exo.playWhenReady = true
+            var lastPos = -1L
+            var stuckTicks = 0
+            val freezeMonitor = object : Runnable {
+                override fun run() {
+                    val cur = currentItem
+                    if (cur != null && !isVodItem(cur) && exo.playWhenReady) {
+                        val pos = exo.currentPosition
+                        if (pos == lastPos) {
+                            stuckTicks++
+                            if (stuckTicks >= 3) {
+                                stuckTicks = 0
+                                val altUrl = if (cur.url.endsWith(".ts", true)) cur.url.dropLast(3) + ".m3u8" else cur.url
+                                exo.stop()
+                                exo.setMediaItem(MediaItem.fromUri(altUrl))
+                                exo.prepare()
+                                exo.playWhenReady = true
+                            }
+                        } else {
+                            stuckTicks = 0
+                            lastPos = pos
+                        }
+                    }
+                    watchdogHandler.postDelayed(this, 2000L)
                 }
             }
+            watchdogHandler.postDelayed(freezeMonitor, 3000L)
+
             exo.addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(state: Int) {
-                    watchdogHandler.removeCallbacks(reconnectTask)
                     val cur = currentItem
-                    if (cur != null && !isVodItem(cur)) {
-                        if (state == Player.STATE_BUFFERING) {
-                            watchdogHandler.postDelayed(reconnectTask, 9000L)
-                        } else if (state == Player.STATE_ENDED) {
-                            watchdogHandler.postDelayed(reconnectTask, 500L)
-                        }
+                    if (cur != null && !isVodItem(cur) && state == Player.STATE_ENDED) {
+                        exo.setMediaItem(MediaItem.fromUri(cur.url))
+                        exo.prepare()
+                        exo.playWhenReady = true
                     }
                 }
                 override fun onPlayerError(error: PlaybackException) {
-                    watchdogHandler.removeCallbacks(reconnectTask)
                     val cur = currentItem
                     if (cur != null && !isVodItem(cur)) {
-                        watchdogHandler.postDelayed(reconnectTask, 1200L)
+                        watchdogHandler.postDelayed({
+                            val altUrl = if (cur.url.endsWith(".ts", true)) cur.url.dropLast(3) + ".m3u8" else cur.url
+                            exo.setMediaItem(MediaItem.fromUri(altUrl))
+                            exo.prepare()
+                            exo.playWhenReady = true
+                        }, 800L)
                     } else {
+                        Toast.makeText(this@MainActivity, "Error: ${error.errorCodeName}", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            })
+            playerView.player = exo
+            player = exo
+        }
+             
                         val msg = "Error: ${error.errorCodeName}"
                         Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
                     }
