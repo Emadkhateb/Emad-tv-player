@@ -275,12 +275,13 @@ class VodPlayerHud(
     }
 
     private fun hudIcon(kind: String, isPrimary: Boolean): Drawable = object : Drawable() {
+        private val darkBlue = Color.parseColor("#1E3A8A")
         private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = if (isPrimary) Color.WHITE else Color.parseColor("#3B82F6")
+            color = darkBlue
             style = Paint.Style.FILL
         }
         private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = if (isPrimary) Color.WHITE else Color.parseColor("#3B82F6")
+            color = darkBlue
             style = Paint.Style.STROKE
             strokeWidth = dp(2).toFloat()
             strokeCap = Paint.Cap.ROUND
@@ -293,45 +294,45 @@ class VodPlayerHud(
             when (actual) {
                 "play" -> {
                     val p = Path().apply {
-                        moveTo(w * .34f, h * .24f)
-                        lineTo(w * .76f, h * .50f)
-                        lineTo(w * .34f, h * .76f)
+                        moveTo(w * .36f, h * .28f)
+                        lineTo(w * .74f, h * .50f)
+                        lineTo(w * .36f, h * .72f)
                         close()
                     }
                     c.drawPath(p, fill)
                 }
                 "pause" -> {
-                    c.drawRect(w * .32f, h * .26f, w * .44f, h * .74f, fill)
-                    c.drawRect(w * .56f, h * .26f, w * .68f, h * .74f, fill)
+                    c.drawRect(w * .34f, h * .28f, w * .45f, h * .72f, fill)
+                    c.drawRect(w * .55f, h * .28f, w * .66f, h * .72f, fill)
                 }
                 "start" -> {
-                    c.drawRect(w * .28f, h * .28f, w * .36f, h * .72f, fill)
+                    c.drawRect(w * .28f, h * .30f, w * .35f, h * .70f, fill)
                     val p = Path().apply {
-                        moveTo(w * .72f, h * .28f)
+                        moveTo(w * .70f, h * .30f)
                         lineTo(w * .40f, h * .50f)
-                        lineTo(w * .72f, h * .72f)
+                        lineTo(w * .70f, h * .70f)
                         close()
                     }
                     c.drawPath(p, fill)
                 }
                 "end" -> {
-                    c.drawRect(w * .64f, h * .28f, w * .72f, h * .72f, fill)
+                    c.drawRect(w * .65f, h * .30f, w * .72f, h * .70f, fill)
                     val p = Path().apply {
-                        moveTo(w * .28f, h * .28f)
+                        moveTo(w * .30f, h * .30f)
                         lineTo(w * .60f, h * .50f)
-                        lineTo(w * .28f, h * .72f)
+                        lineTo(w * .30f, h * .70f)
                         close()
                     }
                     c.drawPath(p, fill)
                 }
                 "rew" -> {
-                    val p1 = Path().apply { moveTo(w * .50f, h * .28f); lineTo(w * .24f, h * .50f); lineTo(w * .50f, h * .72f); close() }
-                    val p2 = Path().apply { moveTo(w * .76f, h * .28f); lineTo(w * .50f, h * .50f); lineTo(w * .76f, h * .72f); close() }
+                    val p1 = Path().apply { moveTo(w * .50f, h * .30f); lineTo(w * .26f, h * .50f); lineTo(w * .50f, h * .70f); close() }
+                    val p2 = Path().apply { moveTo(w * .74f, h * .30f); lineTo(w * .50f, h * .50f); lineTo(w * .74f, h * .70f); close() }
                     c.drawPath(p1, fill); c.drawPath(p2, fill)
                 }
                 "ff" -> {
-                    val p1 = Path().apply { moveTo(w * .24f, h * .28f); lineTo(w * .50f, h * .50f); lineTo(w * .24f, h * .72f); close() }
-                    val p2 = Path().apply { moveTo(w * .50f, h * .28f); lineTo(w * .76f, h * .50f); lineTo(w * .50f, h * .72f); close() }
+                    val p1 = Path().apply { moveTo(w * .26f, h * .30f); lineTo(w * .50f, h * .50f); lineTo(w * .26f, h * .70f); close() }
+                    val p2 = Path().apply { moveTo(w * .50f, h * .30f); lineTo(w * .74f, h * .50f); lineTo(w * .50f, h * .70f); close() }
                     c.drawPath(p1, fill); c.drawPath(p2, fill)
                 }
                 "aspect" -> {
@@ -357,26 +358,30 @@ class VodPlayerHud(
     }
 
     private fun iconCircleBtn(kind: String, sizeDp: Int, isPrimary: Boolean, onClick: () -> Unit): FrameLayout {
+        val isTool = kind == "aspect" || kind == "back"
         return FrameLayout(context).apply {
             isFocusable = true
             isFocusableInTouchMode = true
             descendantFocusability = FOCUS_BLOCK_DESCENDANTS
+            val strokePx = dp(if (isPrimary) 3 else 2)
+            val normalFill = if (isTool) Color.parseColor("#E2E8F0") else Color.parseColor("#22000000")
+            val normalStroke = if (isTool) Color.TRANSPARENT else Color.parseColor("#1E3A8A")
             val bg = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(if (isPrimary) Color.parseColor("#60A5FA") else Color.parseColor("#E2E8F0"))
-                setStroke(dp(2), if (isPrimary) Color.WHITE else Color.TRANSPARENT)
+                setColor(normalFill)
+                setStroke(strokePx, normalStroke)
             }
             background = bg
             layoutParams = LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp)).apply {
-                setMargins(dp(7), 0, dp(7), 0)
+                setMargins(dp(if (isTool) 5 else 8), 0, dp(if (isTool) 5 else 8), 0)
             }
             addView(View(context).apply {
                 background = hudIcon(kind, isPrimary)
                 layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
             })
             setOnFocusChangeListener { _, f ->
-                bg.setColor(if (f) Color.parseColor("#60A5FA") else Color.parseColor("#E2E8F0"))
-                bg.setStroke(dp(2), if (f) Color.WHITE else Color.TRANSPARENT)
+                bg.setColor(if (f) Color.parseColor("#4460A5FA") else normalFill)
+                bg.setStroke(strokePx, if (f) Color.WHITE else normalStroke)
                 scaleX = if (f) 1.12f else 1f
                 scaleY = if (f) 1.12f else 1f
             }
@@ -387,8 +392,10 @@ class VodPlayerHud(
     private fun textCircleBtn(label: String, sizeDp: Int, onClick: () -> Unit): TextView {
         return TextView(context).apply {
             text = label
-            textSize = 10.5f
+            textSize = 9.5f
             gravity = Gravity.CENTER
+            includeFontPadding = false
+            setPadding(0, 0, 0, 0)
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#1E3A8A"))
             isFocusable = true
