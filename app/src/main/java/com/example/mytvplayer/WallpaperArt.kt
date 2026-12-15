@@ -17,7 +17,7 @@ import android.widget.TextView
 object WallpaperArt {
     val keys = listOf("bg_smoke", "bg_earth", "bg_balloons", "gold_smoke", "teal_gold", "royal_waves")
 
-    fun drawable(context: Context, key: String): Drawable {
+      fun drawable(context: Context, key: String): Drawable {
         val resId = when (key) {
             "bg_earth" -> R.drawable.erath
             "bg_balloons" -> R.drawable.balown
@@ -25,24 +25,31 @@ object WallpaperArt {
             else -> 0
         }
         if (resId != 0) {
-            val bmp = BitmapFactory.decodeResource(context.resources, resId)
-            if (bmp != null) {
-                return object : BitmapDrawable(context.resources, bmp) {
-                    private val shade = Paint().apply {
-                        color = 0x4405070B
-                    }
-                    override fun draw(canvas: Canvas) {
-                        val b = bounds
-                        if (b.width() <= 0 || b.height() <= 0) return
-                        val scale = maxOf(b.width().toFloat() / bmp.width, b.height().toFloat() / bmp.height)
-                        val sw = bmp.width * scale
-                        val sh = bmp.height * scale
-                        val left = (b.width() - sw) / 2f
-                        val top = (b.height() - sh) / 2f
-                        canvas.drawBitmap(bmp, null, RectF(left, top, left + sw, top + sh), paint)
-                        canvas.drawRect(b, shade)
+            try {
+                val opts = BitmapFactory.Options().apply {
+                    inSampleSize = 4
+                    inPreferredConfig = Bitmap.Config.RGB_565
+                }
+                val bmp = BitmapFactory.decodeResource(context.resources, resId, opts)
+                if (bmp != null) {
+                    return object : BitmapDrawable(context.resources, bmp) {
+                        private val shade = Paint().apply {
+                            color = 0x4405070B
+                        }
+                        override fun draw(canvas: Canvas) {
+                            val b = bounds
+                            if (b.width() <= 0 || b.height() <= 0) return
+                            val scale = maxOf(b.width().toFloat() / bmp.width, b.height().toFloat() / bmp.height)
+                            val sw = bmp.width * scale
+                            val sh = bmp.height * scale
+                            val left = (b.width() - sw) / 2f
+                            val top = (b.height() - sh) / 2f
+                            canvas.drawBitmap(bmp, null, RectF(left, top, left + sw, top + sh), paint)
+                            canvas.drawRect(b, shade)
+                        }
                     }
                 }
+            } catch (_: Throwable) {
             }
         }
         return fallbackDrawable(key)
