@@ -202,9 +202,9 @@ object HomeDashboard {
                 isClickable = true
                 descendantFocusability = LinearLayout.FOCUS_BLOCK_DESCENDANTS
                 background = pillBg()
-                setPadding(dp(12), dp(7), dp(14), dp(7))
+                setPadding(dp(9), dp(6), dp(10), dp(6))
                 layoutParams = LinearLayout.LayoutParams(-2, -2).apply {
-                    marginEnd = dp(10)
+                    marginEnd = dp(6)
                 }
                 addView(View(context).apply {
                     background = icon(iconKind)
@@ -214,7 +214,7 @@ object HomeDashboard {
                 })
                 addView(TextView(context).apply {
                     text = label
-                    textSize = 12.5f
+                    textSize = 11.5f
                     setTypeface(null, Typeface.BOLD)
                     setTextColor(Color.parseColor("#F8FAFC"))
                 })
@@ -245,7 +245,7 @@ object HomeDashboard {
                 descendantFocusability = LinearLayout.FOCUS_BLOCK_DESCENDANTS
                 background = stateBg
                 layoutParams = LinearLayout.LayoutParams(dp(36), dp(36)).apply {
-                    marginStart = dp(10)
+                    marginStart = dp(6)
                 }
                 addView(View(context).apply {
                     background = icon(iconKind)
@@ -264,7 +264,7 @@ object HomeDashboard {
             descendantFocusability = LinearLayout.FOCUS_BLOCK_DESCENDANTS
             background = cardBg()
             setPadding(dp(12), dp(16), dp(12), dp(16))
-            layoutParams = LinearLayout.LayoutParams(0, dp(215), 1f).apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(170), 1f).apply {
                 setMargins(dp(10), 0, dp(10), 0)
             }
             addView(View(context).apply {
@@ -315,7 +315,8 @@ object HomeDashboard {
             }
         })
                 topBar.addView(TextView(context).apply {
-            
+                        text = "EMAD TV"
+
             textSize = 18f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#F5C451"))
@@ -339,7 +340,7 @@ object HomeDashboard {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(-1, 0, 1f).apply {
-                setMargins(dp(85), 0, dp(85), 0)
+                setMargins(dp(24), 0, dp(24), 0)
             }
             addView(card("live", t("البث المباشر", "Live TV")) { onOpenLive(null) })
             addView(card("movies", t("الأفلام", "Movies")) { onOpenVod(t("الأفلام", "Movies"), false, null) })
