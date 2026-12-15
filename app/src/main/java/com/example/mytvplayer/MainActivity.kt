@@ -281,31 +281,54 @@ class MainActivity : AppCompatActivity() {
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
         )
-        if (player == null) {
-            val alloc = androidx.media3.exoplayer.upstream.DefaultAllocator(true, 65536)
+                if (player == null) {
+            val alloc = androidx.media3.exoplayer.upstream.DefaultAllocator(true, 64 * 1024)
             val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
                 .setAllocator(alloc)
-                .setBufferDurationsMs(15000, 60000, 500, 1500)
+                .setBufferDurationsMs(8000, 45000, 1200, 2500)
                 .setTargetBufferBytes(128 * 1024 * 1024)
                 .setPrioritizeTimeOverSizeThresholds(true)
                 .build()
             val httpFactory = androidx.media3.datasource.DefaultHttpDataSource.Factory()
                 .setAllowCrossProtocolRedirects(true)
-                .setConnectTimeoutMs(8000)
-                .setReadTimeoutMs(10000)
-                .setUserAgent("Mozilla/5.0")
+                .setConnectTimeoutMs(20000)
+                .setReadTimeoutMs(25000)
+                .setUserAgent("IPTVSmartersPlayer")
             val mediaFactory = androidx.media3.exoplayer.source.DefaultMediaSourceFactory(this)
                 .setDataSourceFactory(httpFactory)
-            val exo = ExoPlayer.Builder(this)
+            val renderersFactory = androidx.media3.exoplayer.DefaultRenderersFactory(this)
+                .setEnableDecoderFallback(true)
+                .setExtensionRendererMode(androidx.media3.exoplayer.DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
+            val exo = ExoPlayer.Builder(this, renderersFactory)
                 .setLoadControl(loadControl)
                 .setMediaSourceFactory(mediaFactory)
                 .build()
+            val watchdogHandler = android.os.Handler(android.os.Looper.getMainLooper())
+            val reconnectTask = Runnable {
+                val cur = currentItem
+                if (cur != null && !isVodItem(cur) && exo.playbackState != Player.STATE_READY) {
+                    exo.setMediaItem(MediaItem.fromUri(cur.url))
+                    exo.prepare()
+                    exo.playWhenReady = true
+                }
+            }
             exo.addListener(object : Player.Listener {
-                override fun onPlayerError(error: PlaybackException) {
+                override fun onPlaybackStateChanged(state: Int) {
+                    watchdogHandler.removeCallbacks(reconnectTask)
                     val cur = currentItem
                     if (cur != null && !isVodItem(cur)) {
-                        exo.prepare()
-                        exo.playWhenReady = true
+                        if (state == Player.STATE_BUFFERING) {
+                            watchdogHandler.postDelayed(reconnectTask, 4500L)
+                        } else if (state == Player.STATE_ENDED) {
+                            watchdogHandler.postDelayed(reconnectTask, 500L)
+                        }
+                    }
+                }
+                override fun onPlayerError(error: PlaybackException) {
+                    watchdogHandler.removeCallbacks(reconnectTask)
+                    val cur = currentItem
+                    if (cur != null && !isVodItem(cur)) {
+                        watchdogHandler.postDelayed(reconnectTask, 1200L)
                     } else {
                         val msg = "Error: ${error.errorCodeName}"
                         Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
@@ -315,6 +338,8 @@ class MainActivity : AppCompatActivity() {
             playerView.player = exo
             player = exo
         }
+
+        
                 val isVod = isVodItem(item)
         vodHud.visibility = if (isVod) View.VISIBLE else View.GONE
         if (isVod) vodHud.bind(item)
