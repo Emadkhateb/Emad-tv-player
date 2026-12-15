@@ -146,15 +146,16 @@ object HomeDashboard {
                         }
                         canvas.drawLine(w / 2f + r * .65f, h / 2f + r * .88f, w * .88f, h * .84f, s)
                     }
-                    "recent" -> {
-                        canvas.drawArc(RectF(w * .22f, h * .22f, w * .78f, h * .78f), -60f, 300f, false, s)
+                                        "recent" -> {
+                        canvas.drawArc(RectF(w * .22f, h * .22f, w * .78f, h * .78f), -120f, 300f, false, s)
                         val p = Path().apply {
-                            moveTo(w * .52f, h * .12f)
-                            lineTo(w * .68f, h * .23f)
-                            lineTo(w * .52f, h * .34f)
+                            moveTo(w * .48f, h * .12f)
+                            lineTo(w * .32f, h * .23f)
+                            lineTo(w * .48f, h * .34f)
                         }
                         canvas.drawPath(p, s)
                     }
+
                     "pill_list" -> {
                         s.strokeWidth = dpf(1.8f)
                         canvas.drawRoundRect(RectF(w * .15f, h * .20f, w * .85f, h * .80f), dpf(3f), dpf(3f), s)
