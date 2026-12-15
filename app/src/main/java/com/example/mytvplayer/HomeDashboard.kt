@@ -267,12 +267,12 @@ object HomeDashboard {
             descendantFocusability = LinearLayout.FOCUS_BLOCK_DESCENDANTS
             background = cardBg()
             setPadding(dp(12), dp(16), dp(12), dp(16))
-            layoutParams = LinearLayout.LayoutParams(0, dp(235), 1f).apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(260), 1f).apply {
                 setMargins(dp(10), 0, dp(10), 0)
             }
             addView(View(context).apply {
                 background = icon(kind)
-                layoutParams = LinearLayout.LayoutParams(dp(64), dp(64))
+                layoutParams = LinearLayout.LayoutParams(dp(68), dp(68))
             })
             addView(TextView(context).apply {
                 text = title
