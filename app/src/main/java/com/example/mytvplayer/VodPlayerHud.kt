@@ -3,8 +3,8 @@ package com.example.mytvplayer
 import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.Color
-import android.graphics.Typeface
+import android.graphics.*
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
@@ -31,11 +31,11 @@ class VodPlayerHud(
 
     private val card: LinearLayout
     private val posterImg: ImageView
-    private val resText: TextView
     private val titleText: TextView
     private val timeText: TextView
     private val seekBar: SeekBar
-    private val playPauseBtn: TextView
+    private val playPauseBtn: FrameLayout
+    private var playIconKind = "pause"
     private var resizeIdx = 0
     private val handler = Handler(Looper.getMainLooper())
     private var isSeeking = false
@@ -55,55 +55,31 @@ class VodPlayerHud(
 
         card = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(Color.parseColor("#D9070D18"))
-            setPadding(dp(18), dp(12), dp(18), dp(12))
+            gravity = Gravity.BOTTOM
+            background = GradientDrawable(
+                GradientDrawable.Orientation.BOTTOM_TOP,
+                intArrayOf(
+                    Color.parseColor("#E606090F"),
+                    Color.parseColor("#B306090F"),
+                    Color.parseColor("#4D06090F"),
+                    Color.TRANSPARENT
+                )
+            )
+            setPadding(dp(22), dp(28), dp(22), dp(14))
             layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
-        }
-
-        val leftCol = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            layoutParams = LinearLayout.LayoutParams(dp(64), LayoutParams.WRAP_CONTENT).apply {
-                setMargins(0, 0, dp(16), 0)
-            }
         }
 
         posterImg = ImageView(context).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
             setBackgroundColor(Color.parseColor("#1E293B"))
-            layoutParams = LinearLayout.LayoutParams(dp(58), dp(82))
+            layoutParams = LinearLayout.LayoutParams(dp(68), dp(96)).apply {
+                setMargins(0, 0, dp(16), 0)
+            }
         }
-
-        resText = TextView(context).apply {
-            text = "1920 x 1080"
-            textSize = 9.5f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#E2E8F0"))
-            gravity = Gravity.CENTER
-            setPadding(0, dp(4), 0, 0)
-        }
-
-        leftCol.addView(posterImg)
-        leftCol.addView(resText)
 
         val rightCol = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
-        }
-
-        val headerRow = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.END or Gravity.CENTER_VERTICAL
-            layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
-        }
-
-        timeText = TextView(context).apply {
-            text = "00:00 / 00:00"
-            textSize = 12f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.WHITE)
-            layoutParams = LinearLayout.LayoutParams(-2, -2).apply { setMargins(0, 0, dp(14), 0) }
         }
 
         titleText = TextView(context).apply {
@@ -112,18 +88,26 @@ class VodPlayerHud(
             ellipsize = TextUtils.TruncateAt.END
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
+            layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+                setMargins(dp(4), 0, 0, dp(2))
+            }
         }
 
-        headerRow.addView(timeText)
-        headerRow.addView(titleText)
+        val seekRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+                setMargins(0, 0, 0, dp(8))
+            }
+        }
 
         seekBar = SeekBar(context).apply {
             max = 1000
             progressTintList = ColorStateList.valueOf(Color.WHITE)
             thumbTintList = ColorStateList.valueOf(Color.WHITE)
-            progressBackgroundTintList = ColorStateList.valueOf(Color.parseColor("#66FFFFFF"))
-            layoutParams = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
-                setMargins(0, dp(2), 0, dp(6))
+            progressBackgroundTintList = ColorStateList.valueOf(Color.parseColor("#55FFFFFF"))
+            layoutParams = LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply {
+                setMargins(0, 0, dp(10), 0)
             }
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
@@ -137,6 +121,16 @@ class VodPlayerHud(
             })
         }
 
+        timeText = TextView(context).apply {
+            text = "0:00/-0:00"
+            textSize = 10.5f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#E2E8F0"))
+        }
+
+        seekRow.addView(seekBar)
+        seekRow.addView(timeText)
+
         val controlsRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -148,30 +142,31 @@ class VodPlayerHud(
             layoutParams = LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
         }
 
-        val startBtn = circleBtn("|◀", 32, false) {
+        val startBtn = iconCircleBtn("start", 28, false) {
             getPlayer()?.seekTo(0L)
             showHud()
         }
 
-        val rewBtn = circleBtn("◀◀", 34, false) {
+        val rewBtn = iconCircleBtn("rew", 32, false) {
             getPlayer()?.let { it.seekTo((it.currentPosition - 15000L).coerceAtLeast(0L)) }
             showHud()
         }
 
-        playPauseBtn = circleBtn("❚❚", 40, true) {
+        playPauseBtn = iconCircleBtn("play_state", 44, true) {
             getPlayer()?.let {
                 if (it.isPlaying) it.pause() else it.play()
-                playPauseBtn.text = if (it.isPlaying) "❚❚" else "▶\uFE0E"
+                playIconKind = if (it.isPlaying) "pause" else "play"
+                playPauseBtn.getChildAt(0).invalidate()
             }
             showHud()
         }
 
-        val ffBtn = circleBtn("▶▶", 34, false) {
+        val ffBtn = iconCircleBtn("ff", 32, false) {
             getPlayer()?.let { it.seekTo(it.currentPosition + 15000L) }
             showHud()
         }
 
-        val endBtn = circleBtn("▶|", 32, false) {
+        val endBtn = iconCircleBtn("end", 28, false) {
             getPlayer()?.let { if (it.duration > 10000L) it.seekTo(it.duration - 5000L) }
             showHud()
         }
@@ -187,17 +182,17 @@ class VodPlayerHud(
             gravity = Gravity.CENTER_VERTICAL
         }
 
-        val audioBtn = circleBtn("A", 30, false) {
-                   getPlayer()?.let { PlayerExtras.pickTracks(context, it, C.TRACK_TYPE_AUDIO, "الصوت") }
+        val audioBtn = textCircleBtn("A", 26) {
+            getPlayer()?.let { PlayerExtras.pickTracks(context, it, C.TRACK_TYPE_AUDIO, "الصوت") }
             showHud()
         }
 
-        val ccBtn = circleBtn("CC", 30, false) {
-                   getPlayer()?.let { PlayerExtras.pickTracks(context, it, C.TRACK_TYPE_TEXT, "الترجمة") }
+        val ccBtn = textCircleBtn("CC", 26) {
+            getPlayer()?.let { PlayerExtras.pickTracks(context, it, C.TRACK_TYPE_TEXT, "الترجمة") }
             showHud()
         }
 
-        val aspectBtn = circleBtn("⛶\uFE0E", 30, false) {
+        val aspectBtn = iconCircleBtn("aspect", 26, false) {
             resizeIdx = (resizeIdx + 1) % 3
             playerView.resizeMode = when (resizeIdx) {
                 0 -> AspectRatioFrameLayout.RESIZE_MODE_FIT
@@ -207,7 +202,7 @@ class VodPlayerHud(
             showHud()
         }
 
-        val backBtn = circleBtn("↩\uFE0E", 30, false) {
+        val backBtn = iconCircleBtn("back", 26, false) {
             (context as? Activity)?.onBackPressed()
         }
 
@@ -219,11 +214,11 @@ class VodPlayerHud(
         controlsRow.addView(centerGroup)
         controlsRow.addView(toolsGroup)
 
-        rightCol.addView(headerRow)
-        rightCol.addView(seekBar)
+        rightCol.addView(titleText)
+        rightCol.addView(seekRow)
         rightCol.addView(controlsRow)
 
-        card.addView(leftCol)
+        card.addView(posterImg)
         card.addView(rightCol)
         addView(card)
     }
@@ -241,7 +236,8 @@ class VodPlayerHud(
 
     fun showHud() {
         card.visibility = VISIBLE
-        playPauseBtn.text = if (getPlayer()?.isPlaying == true) "❚❚" else "▶\uFE0E"
+        playIconKind = if (getPlayer()?.isPlaying == true) "pause" else "play"
+        playPauseBtn.getChildAt(0).invalidate()
         handler.removeCallbacks(hideRunnable)
         handler.postDelayed(hideRunnable, 5000)
         if (card.findFocus() == null) playPauseBtn.requestFocus()
@@ -260,13 +256,12 @@ class VodPlayerHud(
 
     private fun updateProgress() {
         val p = getPlayer() ?: return
-        val vs = p.videoSize
-        if (vs.width > 0 && vs.height > 0) resText.text = "${vs.width} x ${vs.height}"
         val dur = p.duration
         val pos = p.currentPosition
         if (dur > 0) {
             if (!isSeeking) seekBar.progress = ((pos * 1000L) / dur).toInt().coerceIn(0, 1000)
-            timeText.text = "${fmt(pos)} / ${fmt(dur)}"
+            val rem = (dur - pos).coerceAtLeast(0L)
+            timeText.text = "${fmt(pos)}/-${fmt(rem)}"
         }
     }
 
@@ -276,29 +271,141 @@ class VodPlayerHud(
         val m = (totalSec % 3600L) / 60L
         val s = totalSec % 60L
         return if (h > 0) String.format(Locale.US, "%d:%02d:%02d", h, m, s)
-        else String.format(Locale.US, "%02d:%02d", m, s)
+        else String.format(Locale.US, "%d:%02d", m, s)
     }
 
-    private fun circleBtn(label: String, sizeDp: Int, primary: Boolean, onClick: () -> Unit): TextView {
+    private fun hudIcon(kind: String, isPrimary: Boolean): Drawable = object : Drawable() {
+        private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = if (isPrimary) Color.WHITE else Color.parseColor("#3B82F6")
+            style = Paint.Style.FILL
+        }
+        private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = if (isPrimary) Color.WHITE else Color.parseColor("#3B82F6")
+            style = Paint.Style.STROKE
+            strokeWidth = dp(2).toFloat()
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        }
+        override fun draw(c: Canvas) {
+            val w = bounds.width().toFloat()
+            val h = bounds.height().toFloat()
+            val actual = if (kind == "play_state") playIconKind else kind
+            when (actual) {
+                "play" -> {
+                    val p = Path().apply {
+                        moveTo(w * .34f, h * .24f)
+                        lineTo(w * .76f, h * .50f)
+                        lineTo(w * .34f, h * .76f)
+                        close()
+                    }
+                    c.drawPath(p, fill)
+                }
+                "pause" -> {
+                    c.drawRect(w * .32f, h * .26f, w * .44f, h * .74f, fill)
+                    c.drawRect(w * .56f, h * .26f, w * .68f, h * .74f, fill)
+                }
+                "start" -> {
+                    c.drawRect(w * .28f, h * .28f, w * .36f, h * .72f, fill)
+                    val p = Path().apply {
+                        moveTo(w * .72f, h * .28f)
+                        lineTo(w * .40f, h * .50f)
+                        lineTo(w * .72f, h * .72f)
+                        close()
+                    }
+                    c.drawPath(p, fill)
+                }
+                "end" -> {
+                    c.drawRect(w * .64f, h * .28f, w * .72f, h * .72f, fill)
+                    val p = Path().apply {
+                        moveTo(w * .28f, h * .28f)
+                        lineTo(w * .60f, h * .50f)
+                        lineTo(w * .28f, h * .72f)
+                        close()
+                    }
+                    c.drawPath(p, fill)
+                }
+                "rew" -> {
+                    val p1 = Path().apply { moveTo(w * .50f, h * .28f); lineTo(w * .24f, h * .50f); lineTo(w * .50f, h * .72f); close() }
+                    val p2 = Path().apply { moveTo(w * .76f, h * .28f); lineTo(w * .50f, h * .50f); lineTo(w * .76f, h * .72f); close() }
+                    c.drawPath(p1, fill); c.drawPath(p2, fill)
+                }
+                "ff" -> {
+                    val p1 = Path().apply { moveTo(w * .24f, h * .28f); lineTo(w * .50f, h * .50f); lineTo(w * .24f, h * .72f); close() }
+                    val p2 = Path().apply { moveTo(w * .50f, h * .28f); lineTo(w * .76f, h * .50f); lineTo(w * .50f, h * .72f); close() }
+                    c.drawPath(p1, fill); c.drawPath(p2, fill)
+                }
+                "aspect" -> {
+                    c.drawArc(RectF(w * .26f, h * .26f, w * .74f, h * .74f), -45f, 270f, false, stroke)
+                    val p = Path().apply { moveTo(w * .64f, h * .20f); lineTo(w * .76f, h * .30f); lineTo(w * .62f, h * .36f); close() }
+                    c.drawPath(p, fill)
+                }
+                "back" -> {
+                    val p = Path().apply {
+                        moveTo(w * .46f, h * .28f)
+                        lineTo(w * .24f, h * .50f)
+                        lineTo(w * .46f, h * .72f)
+                    }
+                    c.drawPath(p, stroke)
+                    c.drawLine(w * .26f, h * .50f, w * .74f, h * .50f, stroke)
+                }
+            }
+        }
+        override fun setAlpha(alpha: Int) {}
+        override fun setColorFilter(cf: ColorFilter?) {}
+        @Deprecated("Deprecated in Java")
+        override fun getOpacity() = PixelFormat.TRANSLUCENT
+    }
+
+    private fun iconCircleBtn(kind: String, sizeDp: Int, isPrimary: Boolean, onClick: () -> Unit): FrameLayout {
+        return FrameLayout(context).apply {
+            isFocusable = true
+            isFocusableInTouchMode = true
+            descendantFocusability = FOCUS_BLOCK_DESCENDANTS
+            val bg = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(if (isPrimary) Color.parseColor("#60A5FA") else Color.parseColor("#E2E8F0"))
+                setStroke(dp(2), if (isPrimary) Color.WHITE else Color.TRANSPARENT)
+            }
+            background = bg
+            layoutParams = LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp)).apply {
+                setMargins(dp(7), 0, dp(7), 0)
+            }
+            addView(View(context).apply {
+                background = hudIcon(kind, isPrimary)
+                layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
+            })
+            setOnFocusChangeListener { _, f ->
+                bg.setColor(if (f) Color.parseColor("#60A5FA") else Color.parseColor("#E2E8F0"))
+                bg.setStroke(dp(2), if (f) Color.WHITE else Color.TRANSPARENT)
+                scaleX = if (f) 1.12f else 1f
+                scaleY = if (f) 1.12f else 1f
+            }
+            setOnClickListener { onClick() }
+        }
+    }
+
+    private fun textCircleBtn(label: String, sizeDp: Int, onClick: () -> Unit): TextView {
         return TextView(context).apply {
             text = label
-            textSize = if (primary) 15f else 11.5f
+            textSize = 10.5f
             gravity = Gravity.CENTER
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#0F172A"))
+            setTextColor(Color.parseColor("#1E3A8A"))
             isFocusable = true
             isFocusableInTouchMode = true
             val bg = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(Color.WHITE)
-                setStroke(dp(3), Color.TRANSPARENT)
+                setColor(Color.parseColor("#E2E8F0"))
+                setStroke(dp(2), Color.TRANSPARENT)
             }
             background = bg
             layoutParams = LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp)).apply {
-                setMargins(dp(6), 0, dp(6), 0)
+                setMargins(dp(5), 0, dp(5), 0)
             }
             setOnFocusChangeListener { _, f ->
-                bg.setStroke(dp(3), if (f) Color.parseColor("#F5C451") else Color.TRANSPARENT)
+                bg.setColor(if (f) Color.parseColor("#60A5FA") else Color.parseColor("#E2E8F0"))
+                bg.setStroke(dp(2), if (f) Color.WHITE else Color.TRANSPARENT)
+                setTextColor(if (f) Color.WHITE else Color.parseColor("#1E3A8A"))
                 scaleX = if (f) 1.12f else 1f
                 scaleY = if (f) 1.12f else 1f
             }
