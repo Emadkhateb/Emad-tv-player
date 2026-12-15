@@ -371,14 +371,7 @@ class MainActivity : AppCompatActivity() {
             player = exo
         }
              
-                        val msg = "Error: ${error.errorCodeName}"
-                        Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
-                    }
-                }
-            })
-            playerView.player = exo
-            player = exo
-        }
+                        
 
         
                 val isVod = isVodItem(item)
