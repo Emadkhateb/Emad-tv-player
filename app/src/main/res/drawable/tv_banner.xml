@@ -9,10 +9,11 @@
             <stroke android:width="3dp" android:color="#F5C451" />
         </shape>
     </item>
-    <item
-        android:width="90dp"
-        android:height="90dp"
+        <item
+        android:width="140dp"
+        android:height="140dp"
         android:gravity="center"
-        android:drawable="@drawable/ic_launcher" />
+        android:drawable="@drawable/app_logo" />
+
 </layer-list>
       
