@@ -19,9 +19,9 @@ object WallpaperArt {
 
     fun drawable(context: Context, key: String): Drawable {
         val resId = when (key) {
-            "bg_earth" -> R.drawable.bg_earth
-            "bg_balloons" -> R.drawable.bg_balloons
-            "bg_smoke" -> R.drawable.bg_smoke
+            "bg_earth" -> R.drawable.erath
+            "bg_balloons" -> R.drawable.balown
+            "bg_smoke" -> R.drawable.color
             else -> 0
         }
         if (resId != 0) {
