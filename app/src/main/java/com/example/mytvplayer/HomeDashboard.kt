@@ -300,7 +300,11 @@ object HomeDashboard {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_LTR
             setPadding(dp(24), dp(14), dp(24), dp(14))
-                  background = WallpaperArt.drawable(
+                            background = WallpaperArt.drawable(
+                context,
+                context.getSharedPreferences("emad_player", Context.MODE_PRIVATE).getString("home_bg", "bg_smoke") ?: "bg_smoke"
+            )
+
                 context.getSharedPreferences("emad_player", Context.MODE_PRIVATE).getString("home_bg","gold_smoke") ?: "gold_smoke"
             )
       
