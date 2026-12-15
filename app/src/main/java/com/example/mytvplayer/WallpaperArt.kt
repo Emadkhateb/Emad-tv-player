@@ -17,7 +17,9 @@ import android.widget.TextView
 object WallpaperArt {
     val keys = listOf("bg_smoke", "bg_earth", "bg_balloons", "gold_smoke", "teal_gold", "royal_waves")
 
-      fun drawable(context: Context, key: String): Drawable {
+          private val thumbCache = HashMap<String, Bitmap>()
+
+    fun drawable(context: Context, key: String, isThumb: Boolean = false): Drawable {
         val resId = when (key) {
             "bg_earth" -> R.drawable.erath
             "bg_balloons" -> R.drawable.balown
@@ -26,16 +28,19 @@ object WallpaperArt {
         }
         if (resId != 0) {
             try {
-                val opts = BitmapFactory.Options().apply {
-                    inSampleSize = 4
-                    inPreferredConfig = Bitmap.Config.RGB_565
+                val cacheKey = "${key}_$isThumb"
+                val bmp = thumbCache[cacheKey] ?: run {
+                    val opts = BitmapFactory.Options().apply {
+                        inSampleSize = if (isThumb) 8 else 2
+                        inPreferredConfig = Bitmap.Config.RGB_565
+                    }
+                    BitmapFactory.decodeResource(context.resources, resId, opts)?.also {
+                        thumbCache[cacheKey] = it
+                    }
                 }
-                val bmp = BitmapFactory.decodeResource(context.resources, resId, opts)
                 if (bmp != null) {
                     return object : BitmapDrawable(context.resources, bmp) {
-                        private val shade = Paint().apply {
-                            color = 0x4405070B
-                        }
+                        private val shade = Paint().apply { color = 0x4405070B }
                         override fun draw(canvas: Canvas) {
                             val b = bounds
                             if (b.width() <= 0 || b.height() <= 0) return
@@ -54,6 +59,8 @@ object WallpaperArt {
         }
         return fallbackDrawable(key)
     }
+
+      
 
     fun drawable(key: String): Drawable = fallbackDrawable(key)
 
@@ -114,7 +121,8 @@ object WallpaperArt {
                     layoutParams = LinearLayout.LayoutParams(0, dp(145), 1f).apply {
                         setMargins(dp(8), dp(8), dp(8), dp(8))
                     }
-                    addView(View(context).apply { background = drawable(context, key) })
+                                        addView(View(context).apply { background = drawable(context, key, true) })
+
                     setOnFocusChangeListener { _, hasFocus ->
                         background = GradientDrawable().apply {
                             cornerRadius = dpf(8f)
