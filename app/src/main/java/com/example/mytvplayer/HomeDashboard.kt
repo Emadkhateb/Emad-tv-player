@@ -42,12 +42,12 @@ object HomeDashboard {
 
         fun pillBg(): StateListDrawable {
             val f = GradientDrawable().apply {
-                cornerRadius = dpf(8f)
+                cornerRadius = dpf(4f)
                 setColor(Color.parseColor("#B87B28"))
                 setStroke(dp(2), Color.parseColor("#FDE68A"))
             }
             val n = GradientDrawable().apply {
-                cornerRadius = dpf(8f)
+                cornerRadius = dpf(4f)
                 setColor(Color.parseColor("#66121418"))
                 setStroke(dp(1), Color.parseColor("#33FFFFFF"))
             }
@@ -64,16 +64,17 @@ object HomeDashboard {
                 fun cardBg(): StateListDrawable {
             val focused = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.parseColor("#E09A2E"), Color.parseColor("#242832"))
+                           intArrayOf(Color.parseColor("#B3C88324"), Color.parseColor("#99181B22"))
+
             ).apply {
-                cornerRadius = dpf(16f)
+                cornerRadius = dpf(10f)
                 setStroke(dp(2), Color.parseColor("#FDE68A"))
             }
             val normal = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.parseColor("#B8761E"), Color.parseColor("#181B22"))
+                           intArrayOf(Color.parseColor("#88A66E1E"), Color.parseColor("#88181A20"))
             ).apply {
-                cornerRadius = dpf(16f)
+                cornerRadius = dpf(10f)
                 setStroke(dp(1), Color.parseColor("#33FFFFFF"))
             }
             return StateListDrawable().apply {
@@ -264,7 +265,7 @@ object HomeDashboard {
             descendantFocusability = LinearLayout.FOCUS_BLOCK_DESCENDANTS
             background = cardBg()
             setPadding(dp(12), dp(16), dp(12), dp(16))
-            layoutParams = LinearLayout.LayoutParams(0, dp(170), 1f).apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(190), 1f).apply {
                 setMargins(dp(10), 0, dp(10), 0)
             }
             addView(View(context).apply {
@@ -340,7 +341,7 @@ object HomeDashboard {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(-1, 0, 1f).apply {
-                setMargins(dp(24), 0, dp(24), 0)
+                setMargins(dp(36), 0, dp(36), 0)
             }
             addView(card("live", t("البث المباشر", "Live TV")) { onOpenLive(null) })
             addView(card("movies", t("الأفلام", "Movies")) { onOpenVod(t("الأفلام", "Movies"), false, null) })
