@@ -228,20 +228,28 @@ class LiveTvScreen(
         onSelectChannel(next)
     }
 
-    fun setFull(full: Boolean) {
+      fun setFull(full: Boolean) {
         isFull = full
         if (full) setPadding(0, 0, 0, 0) else setPadding(dp(14), dp(12), dp(14), dp(10))
-        groupHeaderText.visibility = if (full) GONE else VISIBLE
-        groupsScroll.visibility = if (full) GONE else VISIBLE
+        val mainRow = getChildAt(0) as? LinearLayout
+        val leftCol = mainRow?.getChildAt(0)
+        val rightPane = mainRow?.getChildAt(2)
+        leftCol?.visibility = if (full) GONE else VISIBLE
         channelsScroll.visibility = if (full) GONE else VISIBLE
         nowPlayingText.visibility = if (full) GONE else VISIBLE
         hintText.visibility = if (full) GONE else VISIBLE
         searchBox.visibility = if (full) GONE else VISIBLE
+        (rightPane?.layoutParams as? LayoutParams)?.apply {
+            width = if (full) LayoutParams.MATCH_PARENT else 0
+            weight = if (full) 1f else 0.42f
+        }
         (previewSlot.layoutParams as? LayoutParams)?.apply {
             height = if (full) LayoutParams.MATCH_PARENT else 0
-            weight = if (full) 0f else 0.62f
+            weight = if (full) 1f else 0.62f
             setMargins(0, 0, 0, if (full) 0 else dp(10))
         }
+        rightPane?.requestLayout()
+        previewSlot.requestLayout()
         if (full) {
             post { previewSlot.requestFocus() }
         } else {
@@ -253,6 +261,7 @@ class LiveTvScreen(
             }
         }
     }
+  
 
     fun handleBack(): Boolean {
         if (isFull) {
