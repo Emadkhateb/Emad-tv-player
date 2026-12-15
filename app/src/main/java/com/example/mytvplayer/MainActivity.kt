@@ -286,7 +286,7 @@ class MainActivity : AppCompatActivity() {
             val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
                 .setAllocator(alloc)
                 .setBufferDurationsMs(8000, 45000, 1200, 2500)
-                .setTargetBufferBytes(128 * 1024 * 1024)
+                .setTargetBufferBytes(256 * 1024 * 1024)
                 .setPrioritizeTimeOverSizeThresholds(true)
                 .build()
             val httpFactory = androidx.media3.datasource.DefaultHttpDataSource.Factory()
@@ -298,11 +298,14 @@ class MainActivity : AppCompatActivity() {
                 .setDataSourceFactory(httpFactory)
             val renderersFactory = androidx.media3.exoplayer.DefaultRenderersFactory(this)
                 .setEnableDecoderFallback(true)
-                .setExtensionRendererMode(androidx.media3.exoplayer.DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
+                .setExtensionRendererMode(androidx.media3.exoplayer.DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON4K)
             val exo = ExoPlayer.Builder(this, renderersFactory)
                 .setLoadControl(loadControl)
                 .setMediaSourceFactory(mediaFactory)
                 .build()
+                           exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon()
+                .setMaxVideoSize(3840, 2160).setForceHighestSupportedBitrate(true).build()
+ 
             val watchdogHandler = android.os.Handler(android.os.Looper.getMainLooper())
             val reconnectTask = Runnable {
                 val cur = currentItem
@@ -318,7 +321,7 @@ class MainActivity : AppCompatActivity() {
                     val cur = currentItem
                     if (cur != null && !isVodItem(cur)) {
                         if (state == Player.STATE_BUFFERING) {
-                            watchdogHandler.postDelayed(reconnectTask, 4500L)
+                            watchdogHandler.postDelayed(reconnectTask, 9000L)
                         } else if (state == Player.STATE_ENDED) {
                             watchdogHandler.postDelayed(reconnectTask, 500L)
                         }
