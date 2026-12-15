@@ -267,16 +267,16 @@ object HomeDashboard {
             descendantFocusability = LinearLayout.FOCUS_BLOCK_DESCENDANTS
             background = cardBg()
             setPadding(dp(12), dp(16), dp(12), dp(16))
-            layoutParams = LinearLayout.LayoutParams(0, dp(190), 1f).apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(235), 1f).apply {
                 setMargins(dp(10), 0, dp(10), 0)
             }
             addView(View(context).apply {
                 background = icon(kind)
-                layoutParams = LinearLayout.LayoutParams(dp(50), dp(50))
+                layoutParams = LinearLayout.LayoutParams(dp(64), dp(64))
             })
             addView(TextView(context).apply {
                 text = title
-                textSize = 15f
+                textSize = 18f
                 gravity = Gravity.CENTER
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(Color.parseColor("#F8FAFC"))
@@ -344,7 +344,7 @@ object HomeDashboard {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(-1, 0, 1f).apply {
-                setMargins(dp(36), 0, dp(36), 0)
+                setMargins(dp(10), 0, dp(10), 0)
             }
             addView(card("live", t("البث المباشر", "Live TV")) { onOpenLive(null) })
             addView(card("movies", t("الأفلام", "Movies")) { onOpenVod(t("الأفلام", "Movies"), false, null) })
