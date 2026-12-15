@@ -188,12 +188,12 @@ class VodPlayerHud(
         }
 
         val audioBtn = circleBtn("A", 30, false) {
-            getPlayer()?.let { PlayerExtras.pickTracks(context, it, C.TRACK_TYPE_AUDIO) }
+                   getPlayer()?.let { PlayerExtras.pickTracks(context, it, C.TRACK_TYPE_AUDIO, "الصوت") }
             showHud()
         }
 
         val ccBtn = circleBtn("CC", 30, false) {
-            getPlayer()?.let { PlayerExtras.pickTracks(context, it, C.TRACK_TYPE_TEXT) }
+                   getPlayer()?.let { PlayerExtras.pickTracks(context, it, C.TRACK_TYPE_TEXT, "الترجمة") }
             showHud()
         }
 
