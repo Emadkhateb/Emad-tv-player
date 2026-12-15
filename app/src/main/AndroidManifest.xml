@@ -10,8 +10,8 @@
 
     <application
         android:allowBackup="true"        android:usesCleartextTraffic="true"
-           android:icon="@drawable/ic_launcher"
-        android:roundIcon="@drawable/ic_launcher"
+           android:icon="@drawable/app_logo
+        android:roundIcon="@drawable/app_logo
                android:banner="@drawable/tv_banner"
         
  
