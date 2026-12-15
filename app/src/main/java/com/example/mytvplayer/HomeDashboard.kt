@@ -304,9 +304,6 @@ object HomeDashboard {
                 context,
                 context.getSharedPreferences("emad_player", Context.MODE_PRIVATE).getString("home_bg", "bg_smoke") ?: "bg_smoke"
             )
-
-                context.getSharedPreferences("emad_player", Context.MODE_PRIVATE).getString("home_bg","gold_smoke") ?: "gold_smoke"
-            )
       
         }
 
