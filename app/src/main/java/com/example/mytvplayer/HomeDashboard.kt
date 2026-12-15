@@ -216,7 +216,8 @@ object HomeDashboard {
                 })
                 addView(TextView(context).apply {
                     text = label
-                    textSize = 11.5f
+                    textSize = 11f
+                    maxLines = 1
                     setTypeface(null, Typeface.BOLD)
                     setTextColor(Color.parseColor("#F8FAFC"))
                 })
@@ -313,18 +314,18 @@ object HomeDashboard {
         }
         topBar.addView(View(context).apply {
             background = icon("logo8k")
-            layoutParams = LinearLayout.LayoutParams(dp(64), dp(48)).apply {
-                marginEnd = dp(8)
+            layoutParams = LinearLayout.LayoutParams(dp(54), dp(42)).apply {
+                marginEnd = dp(6)
             }
         })
                 topBar.addView(TextView(context).apply {
                         text = "EMAD TV"
 
-            textSize = 18f
+            textSize = 15f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#F5C451"))
             layoutParams = LinearLayout.LayoutParams(-2, -2).apply {
-                marginEnd = dp(24)
+                marginEnd = dp(10)
             }
         })
 
