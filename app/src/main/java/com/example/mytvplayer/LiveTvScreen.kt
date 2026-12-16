@@ -51,7 +51,7 @@ class LiveTvScreen(
         layoutDirection = View.LAYOUT_DIRECTION_LTR
         background = GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
-            intArrayOf(Color.parseColor("#182848"), Color.parseColor("#0D1526"))
+            intArrayOf(Color.parseColor("#141B29"), Color.parseColor("#0D1526"))
         )
         setPadding(dp(14), dp(12), dp(14), dp(10))
 
@@ -346,7 +346,7 @@ class LiveTvScreen(
             isFocusable = true
             isFocusableInTouchMode = true
             val bg = GradientDrawable().apply {
-                setColor(Color.parseColor(if (active) "#243B6B" else "#121E36"))
+                setColor(Color.parseColor(if (active) "#232F46" else "#101622"))
                 setStroke(dp(1), Color.parseColor(if (active) "#60A5FA" else "#1E293B"))
             }
             background = bg
@@ -379,7 +379,7 @@ class LiveTvScreen(
                 gravity = Gravity.CENTER
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(Color.WHITE)
-                setBackgroundColor(Color.parseColor("#162544"))
+                setBackgroundColor(Color.parseColor("#131B2B"))
                 setPadding(dp(4), dp(9), dp(4), dp(9))
                 layoutParams = LayoutParams(dp(46), LayoutParams.WRAP_CONTENT)
             }
@@ -387,7 +387,7 @@ class LiveTvScreen(
             val contentBox = LinearLayout(context).apply {
                 orientation = HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setBackgroundColor(Color.parseColor("#1B2D52"))
+                setBackgroundColor(Color.parseColor("#192338"))
                 setPadding(dp(8), dp(6), dp(8), dp(6))
                 layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, 1f)
             }
