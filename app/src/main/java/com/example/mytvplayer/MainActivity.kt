@@ -285,7 +285,7 @@ class MainActivity : AppCompatActivity() {
             val alloc = androidx.media3.exoplayer.upstream.DefaultAllocator(true, 64 * 1024)
             val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
                 .setAllocator(alloc)
-                .setBufferDurationsMs(12000, 60000, 1500, 3000)
+                .setBufferDurationsMs(4000, 45000, 350, 1200)
                 .setTargetBufferBytes(256 * 1024 * 1024)
                 .setPrioritizeTimeOverSizeThresholds(true)
                 .build()
