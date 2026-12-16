@@ -276,7 +276,7 @@ class MainActivity : AppCompatActivity() {
             val alloc = androidx.media3.exoplayer.upstream.DefaultAllocator(true, 64 * 1024)
             val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
                 .setAllocator(alloc)
-                .setBufferDurationsMs(4000, 45000, 350, 1200)
+                .setBufferDurationsMs(1500, 45000, 150, 800)
                 .setTargetBufferBytes(256 * 1024 * 1024)
                 .setPrioritizeTimeOverSizeThresholds(true)
                 .build()
@@ -379,7 +379,8 @@ class MainActivity : AppCompatActivity() {
 
         player?.apply {
         
-            
+                    setSeekParameters(androidx.media3.exoplayer.SeekParameters.NEXT_SYNC)
+    
             setMediaItem(MediaItem.fromUri(item.url))
             if (isVodItem(item)) {
                 val resumeMs = loadPlaybackPosition(item)
