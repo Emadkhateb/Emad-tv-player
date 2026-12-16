@@ -259,18 +259,19 @@ class MainActivity : AppCompatActivity() {
             return
         }
    
-               detachPlayerView()
-                playerView.useController = false
-
-                playerView.setKeepContentOnPlayerReset(true)
-
-        slot.addView(
-            playerView,
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
+              if (playerView.parent !== slot) {
+            detachPlayerView()
+            playerView.useController = false
+            playerView.setKeepContentOnPlayerReset(true)
+            slot.addView(
+                playerView,
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT
+                )
             )
-        )
+        }
+         
            if (player == null) {
             val alloc = androidx.media3.exoplayer.upstream.DefaultAllocator(true, 64 * 1024)
             val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
