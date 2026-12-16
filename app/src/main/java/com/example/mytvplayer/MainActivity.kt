@@ -367,6 +367,9 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             })
+                       playerView.setKeepContentOnPlayerReset(true)
+            playerView.setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
+ 
             playerView.player = exo
             player = exo
         }
@@ -385,7 +388,7 @@ class MainActivity : AppCompatActivity() {
 
         player?.apply {
         
-            clearMediaItems()
+            
             setMediaItem(MediaItem.fromUri(item.url))
             if (isVodItem(item)) {
                 val resumeMs = loadPlaybackPosition(item)
