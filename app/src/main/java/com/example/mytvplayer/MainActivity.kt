@@ -455,7 +455,7 @@ class MainActivity : AppCompatActivity() {
     }
 
        private fun loadM3u(url: String) {
-        val cacheFile = java.io.File(filesDir, "cached_playlist.m3u")
+        val cacheFile = java.io.File(filesDir, "cached_playlist_v2.m3u")
         val hasCache = cacheFile.exists() && cacheFile.length() > 1024L
         if (!hasCache) statusView.text = "جاري التحميل..."
         thread {
@@ -504,16 +504,18 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun parseM3uStream(stream: java.io.InputStream): ArrayList<ChannelItem> {
+      private fun parseM3uStream(stream: java.io.InputStream): ArrayList<ChannelItem> {
         val list = ArrayList<ChannelItem>(16000)
+        val groupRx = Regex("""group-title="([^"]*)"""", RegexOption.IGNORE_CASE)
+        val logoRx = Regex("""tvg-logo="([^"]*)"""", RegexOption.IGNORE_CASE)
         var title = ""
         var group = "عام"
         var logo = ""
         stream.bufferedReader(Charsets.UTF_8).forEachLine { raw ->
             val line = raw.trim()
             if (line.startsWith("#EXTINF:", true)) {
-                group = readAttr(line, "group-title").ifBlank { "عام" }
-                logo = readAttr(line, "tvg-logo")
+                group = groupRx.find(line)?.groupValues?.getOrNull(1)?.trim().orEmpty().ifBlank { "عام" }
+                logo = logoRx.find(line)?.groupValues?.getOrNull(1)?.trim().orEmpty()
                 title = line.substringAfterLast(",", "").trim()
             } else if (line.startsWith("http", true)) {
                 list.add(ChannelItem(title.ifBlank { "قناة" }, group, logo, line))
@@ -524,6 +526,8 @@ class MainActivity : AppCompatActivity() {
         }
         return list
     }
+  
+    
  
     
        private fun saveRecent(item: ChannelItem) {
