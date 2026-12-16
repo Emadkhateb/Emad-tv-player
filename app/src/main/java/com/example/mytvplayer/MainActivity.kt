@@ -454,49 +454,78 @@ class MainActivity : AppCompatActivity() {
         container.addView(homeView, if (idx >= 0) idx else 0)
     }
 
-    private fun loadM3u(url: String) {
-        statusView.text = "جاري التحميل..."
+       private fun loadM3u(url: String) {
+        val cacheFile = java.io.File(filesDir, "cached_playlist.m3u")
+        val hasCache = cacheFile.exists() && cacheFile.length() > 1024L
+        if (!hasCache) statusView.text = "جاري التحميل..."
         thread {
-            try {
-                    val fixedUrl = url.replace("type=m3u&", "type=m3u_plus&", ignoreCase = true)
-                                val conn = (URL(fixedUrl).openConnection() as java.net.HttpURLConnection).apply {
-                    connectTimeout = 20000
-                    readTimeout = 60000
-                    instanceFollowRedirects = true
-                    setRequestProperty("User-Agent", "IPTVSmartersPro")
-                }
-
-                val list = ArrayList<ChannelItem>()
-                var title = ""
-                var group = "عام"
-                                var logo = ""
-                conn.inputStream.bufferedReader(Charsets.UTF_8).forEachLine { raw ->
-                    val line = raw.trim()
-
-                          if (line.startsWith("#EXTINF:", true)) {
-                        group = readAttr(line, "group-title").ifBlank { "عام" }
-                        logo = readAttr(line, "tvg-logo")
-                        title = line.substringAfterLast(",", "").trim()
-                    } else if (line.startsWith("http", true)) {
-                        list.add(ChannelItem(title.ifBlank { "قناة" }, line, group, logo))
-                        title = ""
-                        group = "عام"
-                        logo = ""
+            if (hasCache) {
+                try {
+                    val cachedList = parseM3uStream(cacheFile.inputStream())
+                    if (cachedList.isNotEmpty()) {
+                        val balanced = balancePlaylist(cachedList)
+                        runOnUiThread {
+                            channels = balanced
+                            rebuildHome()
+                            statusView.text = "تم تحميل ${channels.size} قناة"
+                        }
                     }
-          
+                } catch (_: Exception) {}
+            }
+            try {
+                val fixedUrl = url.replace("type=m3u&", "type=m3u_plus&")
+                val conn = (java.net.URL(fixedUrl).openConnection() as java.net.HttpURLConnection).apply {
+                    connectTimeout = 20000
+                    readTimeout = 45000
+                    instanceFollowRedirects = true
+                    setRequestProperty("User-Agent", "IPTVSmartersPlayer")
                 }
-                runOnUiThread {
-                channels=balancePlaylist(list)
-                                        rebuildHome()
-
-
-                    statusView.text = "تم تحميل ${channels.size} قناة"
+                val tmpFile = java.io.File(filesDir, "cached_playlist.tmp")
+                conn.inputStream.use { input ->
+                    tmpFile.outputStream().use { output -> input.copyTo(output, 32 * 1024) }
+                }
+                if (tmpFile.length() > 1024L) {
+                    tmpFile.renameTo(cacheFile)
+                    val freshList = parseM3uStream(cacheFile.inputStream())
+                    if (freshList.isNotEmpty()) {
+                        val balanced = balancePlaylist(freshList)
+                        runOnUiThread {
+                            channels = balanced
+                            rebuildHome()
+                            statusView.text = "تم تحميل ${channels.size} قناة"
+                        }
+                    }
                 }
             } catch (e: Exception) {
-                runOnUiThread { statusView.text = "فشل: ${e.message}" }
+                if (!hasCache) {
+                    runOnUiThread { statusView.text = "فشل: ${e.message}" }
+                }
             }
         }
+    }
+
+    private fun parseM3uStream(stream: java.io.InputStream): ArrayList<ChannelItem> {
+        val list = ArrayList<ChannelItem>(16000)
+        var title = ""
+        var group = "عام"
+        var logo = ""
+        stream.bufferedReader(Charsets.UTF_8, 64 * 1024).forEachLine { raw ->
+            val line = raw.trim()
+            if (line.startsWith("#EXTINF:", true)) {
+                group = readAttr(line, "group-title").ifBlank { "عام" }
+                logo = readAttr(line, "tvg-logo")
+                title = line.substringAfterLast(",", "").trim()
+            } else if (line.startsWith("http", true)) {
+                list.add(ChannelItem(title.ifBlank { "قناة" }, group, logo, line))
+                title = ""
+                group = "عام"
+                logo = ""
+            }
         }
+        return list
+    }
+ 
+    
        private fun saveRecent(item: ChannelItem) {
         val prefs = getSharedPreferences("emad_player", Context.MODE_PRIVATE)
         val sep = "\u001F"
