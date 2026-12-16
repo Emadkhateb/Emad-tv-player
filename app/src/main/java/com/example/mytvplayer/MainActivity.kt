@@ -379,7 +379,6 @@ class MainActivity : AppCompatActivity() {
 
         player?.apply {
         
-                    setSeekParameters(androidx.media3.exoplayer.SeekParameters.NEXT_SYNC)
     
             setMediaItem(MediaItem.fromUri(item.url))
             if (isVodItem(item)) {
