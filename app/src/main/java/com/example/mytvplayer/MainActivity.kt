@@ -518,7 +518,8 @@ class MainActivity : AppCompatActivity() {
                 logo = logoRx.find(line)?.groupValues?.getOrNull(1)?.trim().orEmpty()
                 title = line.substringAfterLast(",", "").trim()
             } else if (line.startsWith("http", true)) {
-                list.add(ChannelItem(title.ifBlank { "قناة" }, group, logo, line))
+                                list.add(ChannelItem(title.ifBlank { "قناة" }, line, group, logo))
+
                 title = ""
                 group = "عام"
                 logo = ""
